@@ -13,9 +13,9 @@
     { id: 'screener', title: 'Reading a Token Screener', level: 'Beginner', color: 'linear-gradient(135deg,#f6b90f,#b98300)', icon: '#i-bars', blurb: 'Make sense of liquidity, volume and market cap.', lessons: [
       { t: 'Liquidity: the number that matters most', m: 5, b: 'Liquidity is how much money sits in the trading pool. Low liquidity means a small buy or sell moves the price a lot, and exiting can be impossible.' },
       { t: 'Volume vs market cap', m: 4, b: 'High volume relative to liquidity can mean real interest, or wash trading. Compare 24h volume with liquidity and transaction counts before trusting it.' },
-      { t: 'What the AI signal means', m: 3, b: 'The AI signal blends momentum, liquidity, holder behaviour and safety into one 0–100 score. It is a starting point for research, never a buy or sell instruction.' } ] },
+      { t: 'What the signal means', m: 3, b: 'The signal blends momentum, liquidity, holder behaviour and safety into one 0–100 score. It is a starting point for research, never a buy or sell instruction.' } ] },
     { id: 'rugs', title: 'Spotting Rug Pulls', level: 'Essential', color: 'linear-gradient(135deg,#e5484d,#8a1c1c)', icon: '#i-alert', blurb: 'The red flags that protect your money.', lessons: [
-      { t: 'Honeypots: you can buy but not sell', m: 5, b: 'A honeypot contract blocks or heavily taxes selling. Always run a honeypot check in the AI Investigator before buying a new token.' },
+      { t: 'Honeypots: you can buy but not sell', m: 5, b: 'A honeypot contract blocks or heavily taxes selling. Always run a honeypot check in the Investigator before buying a new token.' },
       { t: 'Locked vs unlocked liquidity', m: 5, b: 'If the developer can withdraw the liquidity pool, they can drain it. Look for liquidity locked for months, ideally with a reputable locker.' },
       { t: 'Whales, taxes and mint functions', m: 6, b: 'Check what share the top 10 wallets hold, whether the buy and sell tax is under about 5%, and whether the owner can mint new supply.' } ] },
     { id: 'defi', title: 'DeFi on BNB Chain', level: 'Intermediate', color: 'linear-gradient(135deg,#2563eb,#1e3a8a)', icon: '#i-droplet', blurb: 'Swaps, liquidity pools and staking safely.', lessons: [
@@ -47,7 +47,7 @@
     $('#acPct').textContent = pct + '%';
     $('#acGauge').style.setProperty('--p', pct);
     $('#acBar').style.setProperty('--p', pct);
-    $('#acText').textContent = n + ' of ' + tot + ' lessons complete' + (n === tot ? ' — well done!' : '');
+    $('#acText').textContent = n + ' of ' + tot + ' lessons complete' + (n === tot ? '. Well done!' : '');
   }
 
   function renderCourses() {

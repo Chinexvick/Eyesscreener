@@ -3,7 +3,7 @@
 Each src/pages/<name>.html starts with a front-matter block:
     ---
     title: Page title
-    key: nav key (home|screener|ai|risk|alerts|watchlist|academy|more)
+    key: nav key (home|screener|scan|risk|alerts|watchlist|academy|more)
     desc: meta description
     rail: true|false      (right column; default false)
     scripts: js/a.js js/b.js

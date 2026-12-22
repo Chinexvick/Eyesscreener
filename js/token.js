@@ -51,7 +51,7 @@
         (a.facts && a.facts.top10Pct != null ? '<div><dt>Top 10 holders</dt><dd>' + a.facts.top10Pct + '%</dd></div>' : '') + '</dl>' +
         '<div class="row" style="margin-top:16px"><button class="btn sm" id="tkWatch"></button><button class="btn ghost sm" id="tkCopy">Copy address</button>' +
         '<a class="btn ghost sm" href="/signal-alerts?chain=' + chain + '&address=' + address + '">Create alert</a>' +
-        '<a class="btn ghost sm" href="/ai-investigator?q=' + address + '">Full report</a></div>' +
+        '<a class="btn ghost sm" href="/investigator?q=' + address + '">Full report</a></div>' +
         '<div class="links-row" style="margin-top:12px"><a class="btn ghost sm" href="' + fmt.esc(t.links.explorer) + '" target="_blank" rel="noopener">Explorer <svg><use href="#i-external"/></svg></a>' +
         '<a class="btn ghost sm" href="' + fmt.esc(t.links.swap) + '" target="_blank" rel="noopener">Trade <svg><use href="#i-external"/></svg></a>' +
         (t.links.dexscreener ? '<a class="btn ghost sm" href="' + fmt.esc(t.links.dexscreener) + '" target="_blank" rel="noopener">DexScreener <svg><use href="#i-external"/></svg></a>' : '') + site + socials + '</div></div></div></div>' +

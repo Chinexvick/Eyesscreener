@@ -2,7 +2,7 @@
   'use strict';
   var D = window.DEX, $ = D.$, fmt = D.fmt;
   var cfg, plan = null, currency = 'BNB', mount = null;
-  var FEATS = ['Stock analysis & Stock Radar', 'Unlimited AI Investigator reports', 'Unlimited signal alerts', 'Unlimited watchlist', 'Priority access to new tools'];
+  var FEATS = ['Stock analysis & Stock Radar', 'Unlimited Investigator reports', 'Unlimited signal alerts', 'Unlimited watchlist', 'Priority access to new tools'];
 
   function plans() {
     var base = cfg.plans[0].usd / cfg.plans[0].days;
@@ -41,7 +41,7 @@
       D.store.set('dex-payer', payer); $('#proChoose').hidden = true;
       mount = window.DexPay.mount($('#payMount'), r.order, {
         onRestart: function () { $('#payMount').innerHTML = ''; $('#proChoose').hidden = false; },
-        doneHtml: function () { return '<a class="btn" href="/stocks">Open Stock Analysis</a><a class="btn ghost" href="/ai-investigator">Try unlimited reports</a>'; }
+        doneHtml: function () { return '<a class="btn" href="/stocks">Open Stock Analysis</a><a class="btn ghost" href="/investigator">Try unlimited reports</a>'; }
       });
     }).catch(function (x) { if (x.status === 401) return D.authModal('login'); err.textContent = x.message; err.hidden = false; }).then(function () { btn.disabled = false; btn.textContent = 'Continue to payment'; });
   });

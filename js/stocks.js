@@ -37,7 +37,7 @@
         '<div class="grid g4"><div class="card stat"><small>1 month</small><b class="' + (a.change1m >= 0 ? 'up' : 'down') + '">' + fmt.pct(a.change1m) + '</b></div><div class="card stat"><small>3 months</small><b class="' + (a.change3m >= 0 ? 'up' : 'down') + '">' + fmt.pct(a.change3m) + '</b></div>' +
         '<div class="card stat"><small>52-week range</small><b style="font-size:17px">' + money(a.low52) + ' – ' + money(a.high52) + '</b></div><div class="card stat"><small>Volatility (annual)</small><b>' + a.volatility.toFixed(0) + '%</b></div></div>' +
         '<div class="split"><div class="card pad"><h2 class="card-title"><svg><use href="#i-shield"/></svg>Checks</h2><ul class="flags">' + a.flags.map(function (f) { return '<li class="c-' + f.status + '"><span class="dot"><svg><use href="' + icon(f.status) + '"/></svg></span><div><b>' + f.label + '</b><small>' + fmt.esc(f.detail) + '</small></div></li>'; }).join('') + '</ul></div>' +
-        '<div class="card pad"><h2 class="card-title"><svg><use href="#i-brain"/></svg>Plain-English read</h2><p style="margin:0;line-height:1.6;font-size:14px">' + fmt.esc(a.outlook) + '</p></div></div></div>';
+        '<div class="card pad"><h2 class="card-title"><svg><use href="#i-brain"/></svg>Clear read</h2><p style="margin:0;line-height:1.6;font-size:14px">' + fmt.esc(a.outlook) + '</p></div></div></div>';
       D.lineChart($('#stChart'), a.series.map(function (p) { return { t: p.t, c: p.c }; }), { height: 230, fmt: money });
     }).catch(function (e) { out.innerHTML = e.status === 402 ? '' : unavailable(e); if (e.status === 402) gate(); }).then(function () { $('#stGo').disabled = false; });
   }

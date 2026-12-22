@@ -144,7 +144,7 @@
   }
   function needPro(feature) {
     modal('<div class="pro-modal"><div class="pro-crown"><svg><use href="#i-crown"/></svg></div><h2>' + fmt.esc(feature) + ' is a Pro feature</h2>' +
-      '<p class="muted">Go Pro from $10 for stock analysis, unlimited AI reports, unlimited alerts and more.</p>' +
+      '<p class="muted">Go Pro from $10 for stock analysis, unlimited reports, unlimited alerts and more.</p>' +
       '<div class="row" style="justify-content:center;margin-top:18px"><a class="btn" href="/pro">See Pro plans</a><button class="btn ghost" id="proLater">Not now</button></div></div>');
     $('#proLater').addEventListener('click', closeModal);
   }

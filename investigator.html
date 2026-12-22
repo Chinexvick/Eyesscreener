@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>AI Investigator — Dex Eyes</title>
-  <meta name="description" content="Paste a token name or contract address and get a plain-English safety report from live contract checks: honeypot, liquidity lock, taxes, holders and more." />
+  <title>Investigator | Dex Eyes</title>
+  <meta name="description" content="Paste a token name or contract address and get a safety report from live contract checks: honeypot, liquidity lock, taxes, holders and more." />
   <meta name="theme-color" content="#050805" />
   <meta property="og:site_name" content="Dex Eyes" />
-  <meta property="og:title" content="AI Investigator — Dex Eyes" />
-  <meta property="og:description" content="Paste a token name or contract address and get a plain-English safety report from live contract checks: honeypot, liquidity lock, taxes, holders and more." />
+  <meta property="og:title" content="Investigator | Dex Eyes" />
+  <meta property="og:description" content="Paste a token name or contract address and get a safety report from live contract checks: honeypot, liquidity lock, taxes, holders and more." />
   <meta property="og:image" content="/assets/brand/eyes-banner.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="/assets/brand/favicon.png" />
@@ -24,7 +24,7 @@
     try { document.documentElement.dataset.theme = localStorage.getItem('dex-theme') || 'dark'; } catch (e) { document.documentElement.dataset.theme = 'dark'; }
   </script>
 </head>
-<body data-page="ai">
+<body data-page="scan">
   <!-- Icon sprite -->
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
@@ -128,7 +128,7 @@
       <nav class="nav">
         <a href="/home" data-key="home"><svg><use href="#i-home"/></svg>Home</a>
         <a href="/" data-key="screener"><svg><use href="#i-bars"/></svg>Screener</a>
-        <a href="/ai-investigator" class=" active" aria-current="page" data-key="ai"><svg><use href="#i-brain"/></svg>AI Investigator</a>
+        <a href="/investigator" class=" active" aria-current="page" data-key="scan"><svg><use href="#i-brain"/></svg>Investigator</a>
         <a href="/risk-radar" data-key="risk"><svg><use href="#i-shield"/></svg>Risk Radar</a>
         <a href="/stocks" data-key="stocks"><svg><use href="#i-stocks"/></svg>Stocks<span class="pro-tag">PRO</span></a>
         <a href="/signal-alerts" data-key="alerts"><svg><use href="#i-bell"/></svg>Signal Alerts</a>
@@ -151,7 +151,7 @@
 
 
     <main class="page">
-      <div class="page-head"><div><h1>AI Investigator</h1><p>Paste a token name, symbol or contract address from any supported chain. Dex Eyes reads the contract, the liquidity and the holders, then explains what it found in plain English.</p></div></div>
+      <div class="page-head"><div><h1>Investigator</h1><p>Paste a token name, symbol or contract address from any supported chain. Dex Eyes reads the contract, the liquidity and the holders, then explains what it found in plain English.</p></div></div>
 
       <section class="card pad">
         <form class="ai-box" id="aiForm" autocomplete="off">
@@ -177,7 +177,7 @@
   <nav class="bottom-nav">
     <a href="/home" data-key="home"><svg><use href="#i-home"/></svg>Home</a>
     <a href="/" data-key="screener"><svg><use href="#i-bars"/></svg>Screener</a>
-    <a href="/ai-investigator" class=" active" aria-current="page" data-key="ai"><svg><use href="#i-brain"/></svg>AI</a>
+    <a href="/investigator" class=" active" aria-current="page" data-key="scan"><svg><use href="#i-brain"/></svg>Scan</a>
     <a href="/watchlist" data-key="watchlist"><svg><use href="#i-star"/></svg>Watchlist</a>
     <a href="/more" id="bnMore" data-key="more"><svg><use href="#i-grid"/></svg>More</a>
   </nav>
@@ -185,6 +185,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="/js/dex.js"></script>
-  <script src="js/ai.js"></script>
+  <script src="js/investigator.js"></script>
 </body>
 </html>

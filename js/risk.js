@@ -35,7 +35,7 @@
         '<a class="tok" href="' + D.tokenUrl(r.chain, r.address) + '">' + D.avatar({ symbol: r.symbol, logo: r.logo }, 'tok-ic') + '<div class="tok-txt"><b>' + fmt.esc(r.name) + '</b><small>' + fmt.esc(r.symbol) + ' · ' + fmt.money(r.liquidityUsd) + ' liquidity</small></div></a>' +
         (score != null ? '<div class="gauge sm c-' + colOf(r) + '" style="--p:' + score + '"><div><b>' + score + '</b></div></div>' : '<span class="pill unknown">n/a</span>') +
         '<div class="tags meterwrap">' + ((r.tags || []).map(function (t) { return '<span class="chip-s c-' + t.status + '">' + fmt.esc(t.tag) + '</span>'; }).join('') || (score != null ? '<span class="chip-s c-good">No issues found</span>' : '<span class="chip-s" style="--c:var(--muted)">Not scanned yet</span>')) + '</div>' +
-        '<div class="acts"><a class="act" href="/ai-investigator?q=' + r.address + '" aria-label="Investigate"><svg><use href="#i-brain"/></svg></a>' +
+        '<div class="acts"><a class="act" href="/investigator?q=' + r.address + '" aria-label="Investigate"><svg><use href="#i-brain"/></svg></a>' +
         '<button class="act star' + (w ? ' on' : '') + '" data-star="' + fmt.esc(r.chain + '|' + r.address + '|' + r.symbol) + '" aria-label="Toggle watchlist"><svg><use href="#i-star"/></svg></button></div></div>';
     }).join('') : '<div class="rr-empty">No tokens match these filters.</div>';
     if (scroll) { var el = $('#rList .rr-row'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
