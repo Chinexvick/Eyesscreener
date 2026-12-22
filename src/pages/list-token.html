@@ -1,0 +1,41 @@
+---
+title: List Your Token — Dex Eyes
+key: list
+desc: Get your token verified and listed on Dex Eyes for a one-time $30. Pay with BNB or USDT and go live within seconds of confirmation.
+scripts: js/pay.js js/list.js
+---
+<main class="page">
+      <div class="page-head"><div><h1>List your token</h1><p>Get the Dex Eyes listing badge, a place in the Listed tab and a contract-safety report on your token page. One-time fee of <b id="feeLbl">$30</b>, any supported chain.</p></div></div>
+      <section id="lsForm" class="card pad">
+        <h2 class="card-title"><svg><use href="#i-tag"/></svg>Token details</h2>
+        <form id="listForm" autocomplete="off">
+          <div class="form-grid">
+            <label class="field"><span>Chain</span><select class="select" id="lChain"></select></label>
+            <label class="field"><span>Contract address</span><input class="input mono" id="lAddr" placeholder="0x…" required spellcheck="false" /></label>
+            <label class="field"><span>Token name</span><input class="input" id="lName" maxlength="40" placeholder="Filled automatically if left blank" /></label>
+            <label class="field"><span>Symbol</span><input class="input" id="lSym" maxlength="12" placeholder="e.g. EYES" /></label>
+            <label class="field full"><span>Logo URL (https image link)</span><input class="input" id="lLogo" type="url" placeholder="https://…/logo.png" /></label>
+            <label class="field"><span>Website</span><input class="input" id="lWeb" type="url" placeholder="https://" /></label>
+            <label class="field"><span>X / Twitter</span><input class="input" id="lTw" type="url" placeholder="https://x.com/…" /></label>
+            <label class="field"><span>Telegram</span><input class="input" id="lTg" type="url" placeholder="https://t.me/…" /></label>
+            <label class="field full"><span>Short description (optional, 300 characters)</span><input class="input" id="lDesc" maxlength="300" /></label>
+          </div>
+          <div id="lPreview" style="margin-top:14px"></div>
+          <div class="note" style="margin-top:14px"><b>What you get:</b> LISTED badge, a spot in the Listed tab, safety report on your page, and visibility in search. Listing is not an endorsement and does not guarantee safety. Tokens flagged as scams may be removed.</div>
+          <p class="form-err" id="lErr" hidden style="margin-top:12px"></p>
+          <div class="row" style="margin-top:16px"><button class="btn" type="submit" id="lGo">Continue to payment</button></div>
+        </form>
+      </section>
+      <section id="lsPay" hidden>
+        <div class="card pad" id="lsPick">
+          <h2 class="card-title"><svg><use href="#i-wallet2"/></svg>Pay the listing fee</h2>
+          <div class="form-grid">
+            <div class="full"><div class="small muted" style="margin-bottom:8px">Pay with</div><div class="opt-grid" id="lCur"><button class="opt sel" data-c="BNB" type="button"><b>BNB</b><small>Native BNB on BNB Smart Chain</small></button><button class="opt" data-c="USDT" type="button"><b>USDT (BEP-20)</b><small>Tether on BNB Smart Chain</small></button></div></div>
+            <label class="field full"><span>The wallet address you will pay from</span><input class="input mono" id="lPayer" placeholder="0x…" spellcheck="false" /></label>
+          </div>
+          <p class="form-err" id="lErr2" hidden style="margin-top:12px"></p>
+          <div class="row" style="margin-top:16px"><button class="btn" id="lMk">Create order</button><button class="btn ghost" id="lBack" type="button">Back</button></div>
+        </div>
+        <div id="lMount" style="margin-top:14px"></div>
+      </section>
+    </main>

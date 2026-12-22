@@ -1,0 +1,13 @@
+{
+  "name": "Dex Eyes",
+  "short_name": "Dex Eyes",
+  "description": "Multi-chain token screener with risk analysis, stock analysis and alerts.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050805",
+  "theme_color": "#050805",
+  "icons": [
+    { "src": "/assets/brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/brand/icon-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

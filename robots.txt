@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Sitemap: https://eyesscreener.vercel.app/sitemap.xml

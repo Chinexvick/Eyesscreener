@@ -3,17 +3,25 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Home — EYES-Screener</title>
-  <meta name="description" content="Your BNB Chain command centre: market pulse, top movers, new pairs and every EYES tool in one place." />
-  <meta name="theme-color" content="#F5C518" />
-  <link rel="icon" href="/assets/img/logo.png" />
+  <title>Home — Dex Eyes</title>
+  <meta name="description" content="Your Dex Eyes command centre: live market pulse, top movers, new pairs, official tokens and every tool in one place." />
+  <meta name="theme-color" content="#050805" />
+  <meta property="og:site_name" content="Dex Eyes" />
+  <meta property="og:title" content="Home — Dex Eyes" />
+  <meta property="og:description" content="Your Dex Eyes command centre: live market pulse, top movers, new pairs, official tokens and every tool in one place." />
+  <meta property="og:image" content="/assets/brand/eyes-banner.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="/assets/brand/favicon.png" />
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/styles.css" />
   <link rel="stylesheet" href="/css/pages.css" />
+  <link rel="stylesheet" href="/css/dex.css" />
   <script>
-    try { var t = localStorage.getItem('eyes-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    try { document.documentElement.dataset.theme = localStorage.getItem('dex-theme') || 'dark'; } catch (e) { document.documentElement.dataset.theme = 'dark'; }
   </script>
 </head>
 <body data-page="home">
@@ -66,42 +74,47 @@
     <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></symbol>
     <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
     <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M5 19c-1 0-2-1-2-2 0-2 1-3 3-3l3 3c0 2-1 3-3 3zM9 15l-3-3c3-6 8-9 15-9 0 7-3 12-9 15z"/><circle cx="15" cy="9" r="1.5"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 18 2 7l5.500 4L12 4l4.500 7L22 7l-1 11z"/><path d="M3 21h18"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.500-7 8-7s8 3 8 7"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9"/></symbol>
+    <symbol id="i-stocks" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="M8 15v-4M8 9V7M13 17v-5M13 10V8M18 14v-3M18 9V6"/><rect x="6.500" y="9" width="3" height="6" rx=".5"/><rect x="11.500" y="10" width="3" height="7" rx=".5"/><rect x="16.500" y="9" width="3" height="5" rx=".5"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.500"/></symbol>
+    <symbol id="i-wallet2" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.400-5.700M20 4v5h-5"/></symbol>
   </svg>
 
   <!-- ===== Header ===== -->
   <header class="topbar">
     <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><svg><use href="#i-menu"/></svg></button>
-    <a class="brand" href="/" aria-label="EYES-Screener home">
-      <img class="brand-logo" src="/assets/img/logo.png" alt="" width="54" height="54" />
-      <span class="brand-text">
-        <span class="brand-name"><span class="g">EYES</span>-SCREENER</span>
-        <span class="brand-tag">See everything. Invest wisely.</span>
-      </span>
+    <a class="brand" href="/" aria-label="Dex Eyes home">
+      <img class="brand-logo" src="/assets/brand/dexeyes-logo.jpg" alt="Dex Eyes" width="150" height="50" />
     </a>
-    <label class="global-search">
+    <div class="global-search" id="gSearch">
       <svg><use href="#i-search"/></svg>
-      <input id="globalSearch" type="search" placeholder="Search token name, symbol or contract address..." autocomplete="off" />
-    </label>
+      <input id="globalSearch" type="search" placeholder="Search token name, symbol or contract address..." autocomplete="off" aria-label="Search tokens" />
+      <div class="search-pop" id="searchPop" hidden></div>
+    </div>
     <div class="topbar-right">
-      <div class="chain-select">
-        <span class="bnb-dot"><svg><use href="#bnb"/></svg></span>
+      <label class="chain-select" title="Chain">
+        <span class="chain-dot" id="chainDot"></span>
         <select id="chainSelect" aria-label="Select chain">
-          <option>BNB Chain</option>
-          <option disabled>Ethereum (soon)</option>
-          <option disabled>Base (soon)</option>
-          <option disabled>Solana (soon)</option>
+          <option value="bsc">BNB Chain</option>
+          <option value="ethereum">Ethereum</option>
+          <option value="base">Base</option>
+          <option value="polygon">Polygon</option>
+          <option value="arbitrum">Arbitrum</option>
+          <option value="optimism">Optimism</option>
+          <option value="avalanche">Avalanche</option>
         </select>
         <svg class="chev"><use href="#i-chev-down"/></svg>
-      </div>
+      </label>
       <button class="icon-btn" id="themeBtn" aria-label="Toggle theme"><svg><use href="#i-sun"/></svg></button>
-      <div class="notif-wrap">
-        <button class="icon-btn" id="notifBtn" aria-label="Notifications" aria-expanded="false"><svg><use href="#i-bell"/></svg><span class="badge">1</span></button>
-        <div class="notif-pop" id="notifPop" hidden>
-          <div class="notif-head">Notifications</div>
-          <div class="notif-item"><span class="dot"></span><div><b>TST</b> crossed +100% in 24h<br /><small>Signal Alerts · 4m ago</small></div></div>
-        </div>
+      <a class="icon-btn" href="/signal-alerts" id="alertsBtn" aria-label="Signal alerts"><svg><use href="#i-bell"/></svg><span class="badge" id="alertBadge" hidden>0</span></a>
+      <a class="btn-list" href="/list-token"><svg><use href="#i-plus"/></svg><span>List Token</span></a>
+      <div class="acct-wrap">
+        <button class="acct-btn" id="acctBtn" aria-haspopup="true" aria-expanded="false"><svg><use href="#i-user"/></svg><span id="acctLabel">Sign in</span></button>
+        <div class="acct-menu" id="acctMenu" hidden></div>
       </div>
-      <button class="btn-wallet" id="walletBtn"><svg><use href="#i-wallet"/></svg><span>Connect Wallet</span></button>
     </div>
   </header>
 
@@ -109,32 +122,29 @@
     <!-- ===== Sidebar ===== -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-head">
-        <img src="/assets/img/logo.png" alt="" width="40" height="40" />
-        <span class="brand-name sm"><span class="g">EYES</span>-SCREENER</span>
+        <img src="/assets/brand/dexeyes-logo.jpg" alt="Dex Eyes" height="40" class="sb-logo" />
         <button class="icon-btn" id="closeMenu" aria-label="Close menu"><svg><use href="#i-x"/></svg></button>
       </div>
       <nav class="nav">
         <a href="/home" class=" active" aria-current="page" data-key="home"><svg><use href="#i-home"/></svg>Home</a>
-        <a href="/" data-key="screener"><svg><use href="#i-bars"/></svg>EYES-Screener</a>
+        <a href="/" data-key="screener"><svg><use href="#i-bars"/></svg>Screener</a>
         <a href="/ai-investigator" data-key="ai"><svg><use href="#i-brain"/></svg>AI Investigator</a>
         <a href="/risk-radar" data-key="risk"><svg><use href="#i-shield"/></svg>Risk Radar</a>
+        <a href="/stocks" data-key="stocks"><svg><use href="#i-stocks"/></svg>Stocks<span class="pro-tag">PRO</span></a>
         <a href="/signal-alerts" data-key="alerts"><svg><use href="#i-bell"/></svg>Signal Alerts</a>
         <a href="/watchlist" data-key="watchlist"><svg><use href="#i-star"/></svg>Watchlist<span class="nav-count" id="navWatchCount" hidden></span></a>
         <a href="/academy" data-key="academy"><svg><use href="#i-cap"/></svg>Crypto Academy</a>
+        <a href="/list-token" data-key="list"><svg><use href="#i-tag"/></svg>List Your Token</a>
+        <a href="/pro" data-key="pro"><svg><use href="#i-crown"/></svg>Go Pro</a>
         <a href="/more" class="more" data-key="more"><svg><use href="#i-grid"/></svg>More<svg class="chev"><use href="#i-chev-right"/></svg></a>
       </nav>
-      <div class="promo">
-        <img src="/assets/img/promo-owl.jpg" alt="EYES owl mascot" />
-        <div class="promo-body">
-          <div class="promo-title">EYES</div>
-          <div class="promo-sub">Powered by nature</div>
-          <p>Smarter Research.<br />Better Decisions.</p>
-          <a href="/eyes" class="promo-btn">Explore $EYES Ecosystem <svg><use href="#i-arrow-right"/></svg></a>
-        </div>
-      </div>
+      <a class="promo" href="/eyes" aria-label="Explore $EYES">
+        <img src="/assets/brand/eyes-banner.jpg" alt="$EYES token" loading="lazy" />
+        <span class="promo-btn">Explore $EYES <svg><use href="#i-arrow-right"/></svg></span>
+      </a>
       <div class="sidebar-token">
-        <img src="/assets/img/avatar.png" alt="" width="36" height="36" />
-        <div><b>$EYES</b><small>The eye that sees beyond.</small></div>
+        <img src="/assets/brand/dexeyes-mark.png" alt="" width="36" height="36" />
+        <div><b>Dex Eyes</b><small>See. Analyse. Invest wisely.</small></div>
       </div>
     </aside>
     <div class="scrim" id="scrim"></div>
@@ -142,11 +152,11 @@
 
     <main class="page">
       <section class="home-hero">
-        <div class="art"><img src="/assets/img/hero-owl.jpg" alt="" /></div>
+        <div class="art"><img src="/assets/brand/eyes-banner.jpg" alt="$EYES" /></div>
         <div class="body">
-          <span class="eyebrow"><span class="live-dot"></span>Live on BNB Chain</span>
+          <span class="eyebrow"><span class="live-dot"></span>Live across 7 chains</span>
           <h1>See everything.<br /><em>Invest wisely.</em></h1>
-          <p>Scan every pair in real time, let AI explain the risks, and get alerted before the crowd. Research that keeps up with BNB Chain.</p>
+          <p>Scan pairs in real time, get plain-English contract checks, and be alerted before the crowd. Official tokens are listed and verified by Dex Eyes.</p>
           <div class="row">
             <a class="btn" href="/">Open Screener <svg><use href="#i-arrow-right"/></svg></a>
             <a class="btn ghost" href="/ai-investigator">Investigate a token</a>
@@ -155,10 +165,15 @@
       </section>
 
       <section class="grid g4">
-        <div class="card stat"><span class="ic"><svg><use href="#i-chart"/></svg></span><small>Total market cap</small><b>$72.4B</b><span class="delta up">+6.3% (24h)</span></div>
-        <div class="card stat"><span class="ic"><svg><use href="#i-bars"/></svg></span><small>24h volume</small><b>$6.8B</b><span class="delta up">+18.7%</span></div>
-        <div class="card stat"><span class="ic"><svg><use href="#i-sparkles"/></svg></span><small>Active pairs</small><b>12,482</b><span class="delta up">+11.2%</span></div>
-        <div class="card stat"><span class="ic"><svg><use href="#i-shield"/></svg></span><small>Flagged high risk</small><b id="hRisk">—</b><span class="delta muted">of tracked tokens</span></div>
+        <div class="card stat"><span class="ic"><svg><use href="#i-chart"/></svg></span><small>Crypto market cap</small><b id="hMcap">—</b><span class="delta" id="hMcapC">&nbsp;</span></div>
+        <div class="card stat"><span class="ic"><svg><use href="#i-bars"/></svg></span><small>24h global volume</small><b id="hVol">—</b><span class="delta muted">all crypto</span></div>
+        <div class="card stat"><span class="ic"><svg><use href="#bnb"/></svg></span><small>BNB price</small><b id="hBnb">—</b><span class="delta" id="hBnbC">&nbsp;</span></div>
+        <div class="card stat"><span class="ic"><svg><use href="#i-shield"/></svg></span><small>High-risk tokens flagged</small><b id="hRisk">—</b><span class="delta muted" id="hRiskSub">on the selected chain</span></div>
+      </section>
+
+      <section class="card pad">
+        <h2 class="card-title"><svg><use href="#i-star"/></svg>Officially listed<a class="sp" href="/">View all <svg><use href="#i-arrow-right"/></svg></a></h2>
+        <div class="grid g4" id="hListed"></div>
       </section>
 
       <section class="split">
@@ -174,12 +189,12 @@
 
       <div class="page-head"><div><h1 style="font-size:20px">Everything you need to research</h1></div></div>
       <section class="grid g3">
-        <a class="card tool-card" href="/"><span class="ic"><svg><use href="#i-bars"/></svg></span><h3>EYES-Screener</h3><p>Filter and sort every BNB Chain pair by liquidity, volume, market cap and AI signal.</p><span class="go">Open <svg><use href="#i-arrow-right"/></svg></span></a>
+        <a class="card tool-card" href="/"><span class="ic"><svg><use href="#i-bars"/></svg></span><h3>Screener</h3><p>Filter and sort listed and trending pairs by liquidity, volume, risk and signal.</p><span class="go">Open <svg><use href="#i-arrow-right"/></svg></span></a>
         <a class="card tool-card" href="/ai-investigator"><span class="ic"><svg><use href="#i-brain"/></svg></span><h3>AI Investigator</h3><p>Paste a name or contract and get a plain-English safety report in seconds.</p><span class="go">Investigate <svg><use href="#i-arrow-right"/></svg></span></a>
         <a class="card tool-card" href="/risk-radar"><span class="ic"><svg><use href="#i-radar"/></svg></span><h3>Risk Radar</h3><p>Spot honeypots, unlocked liquidity, high taxes and whale-heavy tokens at a glance.</p><span class="go">Scan <svg><use href="#i-arrow-right"/></svg></span></a>
+        <a class="card tool-card" href="/stocks"><span class="ic"><svg><use href="#i-stocks"/></svg></span><h3>Stock Analysis <span class="pro-tag" style="margin-left:6px">PRO</span></h3><p>Trend, volatility, drawdown and momentum for major stocks, in plain English.</p><span class="go">Open <svg><use href="#i-arrow-right"/></svg></span></a>
         <a class="card tool-card" href="/signal-alerts"><span class="ic"><svg><use href="#i-bell"/></svg></span><h3>Signal Alerts</h3><p>Set price, momentum and risk alerts and watch the live signal feed.</p><span class="go">Set alerts <svg><use href="#i-arrow-right"/></svg></span></a>
-        <a class="card tool-card" href="/watchlist"><span class="ic"><svg><use href="#i-star"/></svg></span><h3>Watchlist</h3><p>Keep the tokens you care about in one place with live price changes.</p><span class="go">Open <svg><use href="#i-arrow-right"/></svg></span></a>
-        <a class="card tool-card" href="/academy"><span class="ic"><svg><use href="#i-cap"/></svg></span><h3>Crypto Academy</h3><p>Short lessons on reading charts, avoiding rug pulls and using DeFi safely.</p><span class="go">Start learning <svg><use href="#i-arrow-right"/></svg></span></a>
+        <a class="card tool-card" href="/list-token"><span class="ic"><svg><use href="#i-tag"/></svg></span><h3>List Your Token</h3><p>Get verified, badged and featured on Dex Eyes for a one-time $30.</p><span class="go">List now <svg><use href="#i-arrow-right"/></svg></span></a>
       </section>
       <p class="disclaimer">Data on this site is for information only and is not financial advice. Always do your own research.</p>
     </main>
@@ -196,9 +211,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-
-  <script src="/js/data.js"></script>
-  <script src="/js/common.js"></script>
+  <script src="/js/dex.js"></script>
   <script src="js/home.js"></script>
 </body>
 </html>

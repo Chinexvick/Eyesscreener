@@ -1,22 +1,27 @@
 ---
-title: AI Investigator — EYES-Screener
+title: AI Investigator — Dex Eyes
 key: ai
-desc: Paste a token name or contract address and get a plain-English AI safety report: honeypot, liquidity lock, taxes, holders and more.
+desc: Paste a token name or contract address and get a plain-English safety report from live contract checks: honeypot, liquidity lock, taxes, holders and more.
 scripts: js/ai.js
 ---
 <main class="page">
-      <div class="page-head"><div><h1>AI Investigator</h1><p>Paste a token name, symbol or BNB Chain contract address. The investigator checks the contract, liquidity and holders, then explains what it found in plain English.</p></div></div>
+      <div class="page-head"><div><h1>AI Investigator</h1><p>Paste a token name, symbol or contract address from any supported chain. Dex Eyes reads the contract, the liquidity and the holders, then explains what it found in plain English.</p></div></div>
 
       <section class="card pad">
         <form class="ai-box" id="aiForm" autocomplete="off">
           <label class="field" style="flex:1"><span class="sr" hidden>Token</span>
-            <input class="input" id="aiInput" list="aiList" placeholder="Token name, symbol or 0x… contract address" /></label>
-          <datalist id="aiList"></datalist>
-          <button class="btn" type="submit"><svg><use href="#i-brain"/></svg>Investigate</button>
+            <input class="input" id="aiInput" placeholder="Token name, symbol or 0x… contract address" /></label>
+          <button class="btn" type="submit" id="aiGo"><svg><use href="#i-brain"/></svg>Investigate</button>
         </form>
-        <div class="suggest" id="aiSuggest"><small>Try:</small></div>
+        <div class="suggest" id="aiSuggest"><small>Try:</small>
+          <button type="button" class="chip" data-s="0xcbb6afd32a53485681104f97cf52d2b0d28ef92f">$EYES</button>
+          <button type="button" class="chip" data-s="CAKE">CAKE</button>
+          <button type="button" class="chip" data-s="PEPE">PEPE</button>
+          <button type="button" class="chip" data-s="SNOWCAT">SNOWCAT</button>
+        </div>
+        <p class="update-note" id="aiQuota" style="margin:10px 0 0"></p>
       </section>
 
       <section id="aiOut" aria-live="polite"></section>
-      <p class="disclaimer">Reports are generated from on-chain style heuristics and demo data. They are not a guarantee of safety and not financial advice.</p>
+      <p class="disclaimer">Reports use live contract-security and DEX data and a rule-based analysis. They are not a guarantee of safety and not financial advice.</p>
     </main>

@@ -1,0 +1,400 @@
+/* Dex Eyes shared front-end: API client, accounts, chain selector, search, watchlist, UI helpers. */
+(function () {
+  'use strict';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  // ---------- storage ----------
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  // ---------- chains ----------
+  var CHAINS = {
+    bsc: { name: 'BNB Chain', short: 'BSC', color: '#F3BA2F', native: 'BNB' },
+    ethereum: { name: 'Ethereum', short: 'ETH', color: '#627EEA', native: 'ETH' },
+    base: { name: 'Base', short: 'BASE', color: '#0052FF', native: 'ETH' },
+    polygon: { name: 'Polygon', short: 'POL', color: '#8247E5', native: 'POL' },
+    arbitrum: { name: 'Arbitrum', short: 'ARB', color: '#28A0F0', native: 'ETH' },
+    optimism: { name: 'Optimism', short: 'OP', color: '#FF0420', native: 'ETH' },
+    avalanche: { name: 'Avalanche', short: 'AVAX', color: '#E84142', native: 'AVAX' }
+  };
+  var chain = store.get('dex-chain', 'bsc');
+  if (!CHAINS[chain]) chain = 'bsc';
+
+  // ---------- formatting ----------
+  var fmt = {
+    price: function (p) {
+      if (p == null || isNaN(p)) return '—';
+      p = Number(p);
+      if (p >= 1000) return '$' + p.toLocaleString('en-US', { maximumFractionDigits: 0 });
+      if (p >= 1) return '$' + p.toFixed(2);
+      if (p === 0) return '$0';
+      var dec = Math.min(12, Math.ceil(-Math.log10(p)) + 3);
+      return '$' + p.toFixed(dec).replace(/(\.\d*?[1-9])0+$/, '$1').replace(/\.0+$/, '');
+    },
+    money: function (n) {
+      if (n == null || isNaN(n)) return '—';
+      n = Number(n);
+      if (n >= 1e12) return '$' + (n / 1e12).toFixed(2) + 'T';
+      if (n >= 1e9) return '$' + (n / 1e9).toFixed(2) + 'B';
+      if (n >= 1e6) return '$' + (n / 1e6).toFixed(2) + 'M';
+      if (n >= 1e3) return '$' + (n / 1e3).toFixed(1) + 'K';
+      return '$' + n.toFixed(0);
+    },
+    count: function (n) { if (n == null) return '—'; return n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : String(Math.round(n)); },
+    pct: function (n) { return n == null || isNaN(n) ? '—' : (n >= 0 ? '+' : '') + Number(n).toFixed(2) + '%'; },
+    esc: function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); },
+    short: function (a) { return a ? a.slice(0, 6) + '…' + a.slice(-4) : ''; },
+    age: function (ms) {
+      if (!ms) return '—';
+      var m = Math.max(1, Math.round((Date.now() - ms) / 60000));
+      if (m < 60) return m + 'm'; if (m < 1440) return Math.round(m / 60) + 'h';
+      var d = Math.round(m / 1440); return d < 60 ? d + 'd' : Math.round(d / 30) + 'mo';
+    },
+    date: function (iso) { try { return new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }); } catch (e) { return ''; } }
+  };
+
+  // ---------- api ----------
+  function api(path, opts) {
+    opts = opts || {};
+    var init = { method: opts.method || 'GET', credentials: 'same-origin', headers: { Accept: 'application/json' } };
+    if (opts.body !== undefined) { init.method = opts.method || 'POST'; init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opts.body); }
+    return fetch('/api/' + path.replace(/^\//, ''), init).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null; try { j = t ? JSON.parse(t) : {}; } catch (e) {}
+        if (!r.ok) { var err = new Error((j && j.error) || 'Request failed (' + r.status + ')'); err.status = r.status; err.code = j && j.code; throw err; }
+        return j;
+      });
+    });
+  }
+  var config = null;
+  function getConfig() { return config ? Promise.resolve(config) : api('config').then(function (c) { config = c; return c; }); }
+
+  // ---------- user ----------
+  var user = null, userReady;
+  function setUser(u) { user = u; userReady = Promise.resolve(u); renderAccount(); document.dispatchEvent(new CustomEvent('dex:user', { detail: u })); }
+  function loadUser() { userReady = api('auth/me').then(function (r) { setUser(r.user); return r.user; }).catch(function () { setUser(null); return null; }); return userReady; }
+  function ready() { return userReady || loadUser(); }
+  var isPro = function () { return Boolean(user && user.isPro); };
+
+  // ---------- toast / modal ----------
+  var toastTimer;
+  function toast(msg) {
+    var el = $('#toast'); if (!el) return;
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.classList.remove('show'); }, 3200);
+  }
+
+  function modal(html, opts) {
+    closeModal();
+    var wrap = document.createElement('div');
+    wrap.className = 'modal-wrap'; wrap.id = 'modalWrap';
+    wrap.innerHTML = '<div class="modal-card' + (opts && opts.wide ? ' wide' : '') + '" role="dialog" aria-modal="true">' +
+      '<button class="modal-x" aria-label="Close"><svg><use href="#i-x"/></svg></button>' + html + '</div>';
+    document.body.appendChild(wrap);
+    document.body.classList.add('modal-open');
+    wrap.addEventListener('mousedown', function (e) { if (e.target === wrap) closeModal(); });
+    $('.modal-x', wrap).addEventListener('click', closeModal);
+    return wrap;
+  }
+  function closeModal() { var w = $('#modalWrap'); if (w) w.remove(); document.body.classList.remove('modal-open'); }
+
+  // ---------- auth modal ----------
+  function authModal(mode, after) {
+    mode = mode || 'signup';
+    var w = modal(
+      '<div class="auth-modal"><img class="auth-logo" src="/assets/brand/dexeyes-mark.png" alt="" width="56" height="56" />' +
+      '<div class="seg-inline" id="authTabs"><button data-m="signup">Create account</button><button data-m="login">Sign in</button></div>' +
+      '<form id="authForm" autocomplete="on" novalidate>' +
+      '<label class="field" id="fName"><span>Name</span><input class="input" name="name" autocomplete="name" placeholder="Your name" /></label>' +
+      '<label class="field"><span>Email</span><input class="input" type="email" name="email" autocomplete="email" placeholder="you@example.com" required /></label>' +
+      '<label class="field"><span>Password</span><input class="input" type="password" name="password" autocomplete="current-password" placeholder="At least 8 characters, with a number" required /></label>' +
+      '<p class="form-err" id="authErr" hidden></p>' +
+      '<button class="btn wide-btn" type="submit" id="authGo">Create account</button></form>' +
+      '<p class="muted small" style="text-align:center;margin:14px 0 0">By continuing you agree this is not financial advice.</p></div>');
+    var form = $('#authForm', w), err = $('#authErr', w), go = $('#authGo', w);
+    function setMode(m) {
+      mode = m;
+      $$('#authTabs button', w).forEach(function (b) { b.classList.toggle('active', b.dataset.m === m); });
+      $('#fName', w).hidden = m !== 'signup';
+      go.textContent = m === 'signup' ? 'Create account' : 'Sign in';
+      form.password.autocomplete = m === 'signup' ? 'new-password' : 'current-password';
+      err.hidden = true;
+    }
+    $('#authTabs', w).addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); err.hidden = true;
+      go.disabled = true; var old = go.textContent; go.textContent = 'Please wait…';
+      var body = { email: form.email.value, password: form.password.value };
+      if (mode === 'signup') body.name = form.name.value;
+      api('auth/' + (mode === 'signup' ? 'signup' : 'login'), { body: body }).then(function (r) {
+        setUser(r.user); closeModal(); toast(mode === 'signup' ? 'Welcome to Dex Eyes, ' + r.user.name.split(' ')[0] + '!' : 'Welcome back, ' + r.user.name.split(' ')[0] + '!');
+        if (after) after(r.user);
+      }).catch(function (x) { err.textContent = x.message; err.hidden = false; go.disabled = false; go.textContent = old; });
+    });
+    setMode(mode);
+    setTimeout(function () { (mode === 'signup' ? form.name : form.email).focus(); }, 50);
+  }
+
+  function requireLogin(after) {
+    return ready().then(function (u) { if (u) { after && after(u); return u; } authModal('signup', after); return null; });
+  }
+  function needPro(feature) {
+    modal('<div class="pro-modal"><div class="pro-crown"><svg><use href="#i-crown"/></svg></div><h2>' + fmt.esc(feature) + ' is a Pro feature</h2>' +
+      '<p class="muted">Go Pro from $10 for stock analysis, unlimited AI reports, unlimited alerts and more.</p>' +
+      '<div class="row" style="justify-content:center;margin-top:18px"><a class="btn" href="/pro">See Pro plans</a><button class="btn ghost" id="proLater">Not now</button></div></div>');
+    $('#proLater').addEventListener('click', closeModal);
+  }
+
+  // ---------- account button ----------
+  function renderAccount() {
+    var label = $('#acctLabel'), menu = $('#acctMenu'), btn = $('#acctBtn');
+    if (!btn) return;
+    if (!user) { label.textContent = 'Sign in'; btn.classList.remove('on'); menu.innerHTML = ''; return; }
+    label.textContent = user.name.split(' ')[0];
+    btn.classList.add('on');
+    menu.innerHTML =
+      '<div class="am-head"><b>' + fmt.esc(user.name) + '</b><small>' + fmt.esc(user.email) + '</small>' +
+      (user.isPro ? '<span class="chip-s c-good">Pro until ' + fmt.date(user.proUntil) + '</span>' : '<span class="chip-s" style="--c:var(--muted)">Free plan</span>') + '</div>' +
+      '<a href="/account"><svg><use href="#i-user"/></svg>My account</a>' +
+      (user.isPro ? '' : '<a href="/pro"><svg><use href="#i-crown"/></svg>Go Pro</a>') +
+      '<a href="/list-token"><svg><use href="#i-tag"/></svg>List a token</a>' +
+      (user.isAdmin ? '<a href="/admin"><svg><use href="#i-shield"/></svg>Admin</a>' : '') +
+      '<button id="logoutBtn"><svg><use href="#i-logout"/></svg>Sign out</button>';
+    $('#logoutBtn').addEventListener('click', function () {
+      api('auth/logout', { method: 'POST', body: {} }).then(function () { setUser(null); toast('Signed out'); if (/^\/(account|admin)/.test(location.pathname)) location.href = '/'; });
+    });
+  }
+
+  // ---------- watchlist ----------
+  var wKey = function (c, a) { return c + ':' + String(a).toLowerCase(); };
+  var watch = {
+    list: function () { return store.get('dex-watch', []); },
+    has: function (c, a) { return watch.list().some(function (w) { return w.k === wKey(c, a); }); },
+    toggle: function (c, a, label) {
+      var l = watch.list(), k = wKey(c, a), i = l.findIndex(function (w) { return w.k === k; });
+      if (i >= 0) l.splice(i, 1);
+      else {
+        if (!isPro() && l.length >= (config ? config.freeLimits.watchlist : 10)) { needPro('A watchlist over ' + (config ? config.freeLimits.watchlist : 10) + ' tokens'); return 'blocked'; }
+        l.push({ k: k, chain: c, address: a, label: label || '' });
+      }
+      store.set('dex-watch', l); syncCounts();
+      return i < 0;
+    }
+  };
+  function syncCounts() {
+    var n = watch.list().length, el = $('#navWatchCount');
+    if (el) { el.textContent = n; el.hidden = n === 0; }
+  }
+
+  // ---------- avatars / pills ----------
+  function hue(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; }
+  function avatar(t, cls) {
+    cls = cls || 'tok-ic';
+    var sym = (t.symbol || '?').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?';
+    var fall = '<span class="' + cls + ' letter" style="--tc:hsl(' + hue(t.symbol || t.name || '?') + ' 55% 42%)">' + fmt.esc(sym) + '</span>';
+    if (!t.logo) return fall;
+    return '<span class="' + cls + '-wrap" style="display:contents"><img class="' + cls + '" src="' + fmt.esc(t.logo) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=this.nextElementSibling.outerHTML" />' + '<template>' + fall + '</template></span>';
+  }
+  function riskPill(r) {
+    if (!r) return '<span class="pill unknown">Unknown</span>';
+    return '<span class="pill ' + r.level + '">' + ({ low: 'Low', medium: 'Medium', high: 'High', unknown: 'Unknown' }[r.level] || r.level) + '</span>';
+  }
+  function signalColor(v) { var t = Math.max(0, Math.min(1, (v - 45) / 40)); return 'hsl(' + (45 + t * 97).toFixed(0) + ' 78% 45%)'; }
+  function ring(v) {
+    if (v == null) return '<span class="muted">—</span>';
+    return '<span class="ring" style="--p:' + v + ';--c:' + signalColor(v) + '"><span>' + v + '</span></span>';
+  }
+  function chainTag(c) { var x = CHAINS[c]; return x ? '<span class="chain-tag" style="--cc:' + x.color + '">' + x.short + '</span>' : ''; }
+  function tokenUrl(c, a) { return '/token?chain=' + encodeURIComponent(c) + '&address=' + encodeURIComponent(a); }
+
+  function copy(text) {
+    var done = function () { toast('Copied'); };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { toast(text); }); else toast(text);
+  }
+
+
+  // ---------- shared renderers ----------
+  function loadingRows(n, cols) { var h = ''; for (var i = 0; i < n; i++) { h += '<tr>' + new Array(cols + 1).join('<td><div class="skel"></div></td>') + '</tr>'; } return h; }
+  function actsHtml(r) {
+    var on = watch.has(r.chain, r.address);
+    return '<div class="acts"><button class="act star' + (on ? ' on' : '') + '" data-star="' + fmt.esc(r.chain + '|' + r.address + '|' + (r.symbol || '')) + '" aria-label="Toggle watchlist" aria-pressed="' + on + '"><svg><use href="#i-star"/></svg></button>' +
+      '<a class="act" href="/signal-alerts?chain=' + r.chain + '&address=' + r.address + '" aria-label="Create alert"><svg><use href="#i-bell"/></svg></a></div>';
+  }
+  // One screener row. opts.rank adds a rank cell.
+  function rowHtml(r, rank) {
+    var tags = (r.official ? '<span class="tok-badge">OFFICIAL</span>' : r.listed ? '<span class="tok-badge">LISTED</span>' : '');
+    return '<tr data-k="' + fmt.esc(r.chain + ':' + r.address.toLowerCase()) + '">' +
+      (rank != null ? '<td class="c-rank">' + rank + '</td>' : '') +
+      '<td class="c-token"><a class="tok" href="' + tokenUrl(r.chain, r.address) + '">' + avatar({ symbol: r.symbol, name: r.name, logo: r.logo }, 'tok-ic') +
+      '<div class="tok-txt"><b>' + fmt.esc(r.name) + tags + '</b><small>' + fmt.esc(r.symbol) + chainTag(r.chain) + '</small></div></a></td>' +
+      '<td class="c-price">' + (r.noPair ? '<span class="muted">No pair yet</span>' : fmt.price(r.priceUsd)) + '</td>' +
+      '<td class="c-chg ' + (r.change24h == null ? '' : r.change24h >= 0 ? 'up' : 'down') + '">' + fmt.pct(r.change24h) + '</td>' +
+      '<td class="c-liq">' + fmt.money(r.liquidityUsd) + '</td><td class="c-vol">' + fmt.money(r.volume24h) + '</td><td class="c-mcap">' + fmt.money(r.marketCap) + '</td>' +
+      '<td class="c-tx">' + fmt.count(r.txns24h) + '</td>' +
+      '<td class="c-center c-risk">' + riskPill(r.risk) + '</td><td class="c-center c-sig">' + ring(r.signal) + '</td>' +
+      '<td class="m-stats"><div><small>Liquidity</small><b>' + fmt.money(r.liquidityUsd) + '</b></div><div><small>Volume</small><b>' + fmt.money(r.volume24h) + '</b></div><div><small>Mkt cap</small><b>' + fmt.money(r.marketCap) + '</b></div><div><small>Txns</small><b>' + fmt.count(r.txns24h) + '</b></div></td>' +
+      '<td class="c-act c-center">' + actsHtml(r) + '</td></tr>';
+  }
+  // Delegated star clicks inside a container
+  function bindStars(root, after) {
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-star]'); if (!b) return;
+      var p = b.dataset.star.split('|'), on = watch.toggle(p[0], p[1], p[2]);
+      if (on === 'blocked') return;
+      b.classList.toggle('on', watch.has(p[0], p[1])); b.setAttribute('aria-pressed', watch.has(p[0], p[1]));
+      toast(watch.has(p[0], p[1]) ? p[2] + ' added to Watchlist' : p[2] + ' removed from Watchlist');
+      if (after) after();
+    });
+  }
+
+  // SVG line/area chart. points: [{t, c}], opts: {height, up}
+  function lineChart(el, pts, opts) {
+    opts = opts || {};
+    var w = el.clientWidth || 600, h = el.clientHeight || opts.height || 220;
+    if (!pts || pts.length < 2) { el.innerHTML = '<div class="state-box" style="padding:60px 12px">No chart data for this range yet</div>'; return; }
+    var vals = pts.map(function (p) { return p.c; }), mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+    var xy = pts.map(function (p, i) { return [(i / (pts.length - 1)) * (w - 8) + 2, h - 16 - ((p.c - mn) / (mx - mn || 1)) * (h - 36)]; });
+    var line = xy.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+    var up = vals[vals.length - 1] >= vals[0], c = up ? 'var(--up)' : 'var(--down)', last = xy[xy.length - 1], id = 'g' + Math.random().toString(36).slice(2, 7);
+    var grid = [0.25, 0.5, 0.75].map(function (g) { return '<line x1="0" x2="' + w + '" y1="' + (h * g).toFixed(0) + '" y2="' + (h * g).toFixed(0) + '" stroke="var(--line)" />'; }).join('');
+    el.classList.add('cand-chart');
+    el.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Price chart"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c + '" stop-opacity=".28"/><stop offset="1" stop-color="' + c + '" stop-opacity="0"/></linearGradient></defs>' + grid +
+      '<path d="' + line + ' L' + last[0].toFixed(1) + ' ' + h + ' L2 ' + h + ' Z" fill="url(#' + id + ')" stroke="none"/><path d="' + line + '" fill="none" stroke="' + c + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="4" fill="' + c + '" stroke="var(--card)" stroke-width="2"/></svg><div class="chart-tip"></div>';
+    var tip = $('.chart-tip', el), svg = $('svg', el);
+    svg.addEventListener('mousemove', function (e) {
+      var r = svg.getBoundingClientRect(), i = Math.max(0, Math.min(pts.length - 1, Math.round(((e.clientX - r.left) / r.width) * (pts.length - 1))));
+      tip.textContent = (opts.fmt ? opts.fmt(pts[i].c) : fmt.price(pts[i].c)) + ' · ' + (typeof pts[i].t === 'number' ? new Date(pts[i].t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : pts[i].t);
+    });
+    svg.addEventListener('mouseleave', function () { tip.textContent = ''; });
+  }
+
+  function errorBox(e, retry) {
+    return '<div class="state-box"><h3>' + (e && e.status === 429 ? 'Slow down a moment' : 'Something went wrong') + '</h3><p>' + fmt.esc((e && e.message) || 'Please try again.') + '</p>' + (retry ? '<button class="btn sm" data-retry>Try again</button>' : '') + '</div>';
+  }
+  // Re-run fn every ms while the tab is visible
+  function every(fn, ms) { setInterval(function () { if (!document.hidden) fn(); }, ms); }
+
+  // ---------- chrome ----------
+  function setTheme(t) { document.documentElement.dataset.theme = t; try { localStorage.setItem('dex-theme', t); } catch (e) {} var u = $('#themeBtn use'); if (u) u.setAttribute('href', t === 'dark' ? '#i-moon' : '#i-sun'); document.dispatchEvent(new CustomEvent('dex:theme')); }
+  function paintChain() {
+    var sel = $('#chainSelect'), dot = $('#chainDot');
+    if (sel) sel.value = chain;
+    if (dot) dot.style.background = CHAINS[chain].color;
+  }
+  function setNav(open) { document.body.classList.toggle('nav-open', open); }
+
+  function bindSearch() {
+    var input = $('#globalSearch'), pop = $('#searchPop'), timer, seq = 0;
+    if (!input) return;
+    function hide() { pop.hidden = true; }
+    function render(rows, q) {
+      if (!rows.length) { pop.innerHTML = '<div class="sp-empty">No tokens found for “' + fmt.esc(q) + '”</div>'; pop.hidden = false; return; }
+      pop.innerHTML = rows.map(function (r) {
+        return '<a class="sp-row" href="' + tokenUrl(r.chain, r.address) + '">' + avatar(r, 'tok-ic') +
+          '<span class="sp-txt"><b>' + fmt.esc(r.name) + '</b><small>' + fmt.esc(r.symbol) + ' · ' + (CHAINS[r.chain] ? CHAINS[r.chain].name : r.chain) + (r.liquidityUsd != null ? ' · ' + fmt.money(r.liquidityUsd) + ' liq' : '') + '</small></span>' +
+          (r.listed ? '<span class="chip-s c-good">Listed</span>' : '') + '</a>';
+      }).join('');
+      pop.hidden = false;
+    }
+    input.addEventListener('input', function () {
+      var q = input.value.trim(); clearTimeout(timer);
+      if (q.length < 2) return hide();
+      timer = setTimeout(function () {
+        var my = ++seq;
+        pop.innerHTML = '<div class="sp-empty">Searching…</div>'; pop.hidden = false;
+        api('search?q=' + encodeURIComponent(q)).then(function (r) { if (my === seq) render(r.results, q); }).catch(function () { if (my === seq) { pop.innerHTML = '<div class="sp-empty">Search is unavailable right now</div>'; } });
+      }, 300);
+    });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { var a = $('.sp-row', pop); if (a) { location.href = a.getAttribute('href'); } }
+      if (e.key === 'Escape') hide();
+    });
+    document.addEventListener('click', function (e) { if (!e.target.closest('#gSearch')) hide(); });
+  }
+
+  function bindChrome() {
+    var menu = $('#menuBtn'), close = $('#closeMenu'), scrim = $('#scrim'), more = $('#bnMore');
+    if (menu) menu.addEventListener('click', function () { setNav(true); });
+    if (close) close.addEventListener('click', function () { setNav(false); });
+    if (scrim) scrim.addEventListener('click', function () { setNav(false); });
+    if (more) more.addEventListener('click', function (e) { if (window.matchMedia('(max-width: 1024px)').matches) { e.preventDefault(); setNav(true); } });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setNav(false); closeModal(); var m = $('#acctMenu'); if (m) m.hidden = true; } });
+
+    var tb = $('#themeBtn');
+    if (tb) tb.addEventListener('click', function () { setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); });
+    setTheme(document.documentElement.dataset.theme || 'dark');
+
+    var sel = $('#chainSelect');
+    if (sel) sel.addEventListener('change', function () { chain = sel.value; store.set('dex-chain', chain); paintChain(); document.dispatchEvent(new CustomEvent('dex:chain', { detail: chain })); });
+    paintChain();
+
+    var ab = $('#acctBtn'), am = $('#acctMenu');
+    if (ab) ab.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (!user) return authModal('login');
+      am.hidden = !am.hidden; ab.setAttribute('aria-expanded', !am.hidden);
+    });
+    document.addEventListener('click', function (e) { if (am && !e.target.closest('.acct-wrap')) am.hidden = true; });
+
+    bindSearch();
+    syncCounts();
+  }
+
+  // ---------- alerts (evaluated against live quotes while a page is open) ----------
+  var alerts = {
+    rules: function () { return store.get('dex-alerts', []); },
+    save: function (r) { store.set('dex-alerts', r); },
+    test: function (rule, q) {
+      if (!q || q.noPair) return false;
+      var v = Number(rule.value);
+      switch (rule.cond) {
+        case 'priceAbove': return q.priceUsd != null && q.priceUsd > v;
+        case 'priceBelow': return q.priceUsd != null && q.priceUsd < v;
+        case 'changeAbove': return q.change24h != null && q.change24h > v;
+        case 'signalAbove': return q.signal != null && q.signal > v;
+        case 'liqBelow': return q.liquidityUsd != null && q.liquidityUsd < v;
+        case 'riskHigh': return Boolean(q.risk && q.risk.level === 'high');
+      }
+      return false;
+    },
+    // Resolves to [{rule, quote, hit}]
+    evaluate: function (rules) {
+      rules = (rules || alerts.rules()).filter(function (r) { return r.on; });
+      if (!rules.length) return Promise.resolve([]);
+      var seen = {}, toks = [];
+      rules.forEach(function (r) { var k = r.chain + ':' + r.address.toLowerCase(); if (!seen[k]) { seen[k] = 1; toks.push({ chain: r.chain, address: r.address }); } });
+      return api('quotes', { body: { tokens: toks } }).then(function (res) {
+        var by = {}; res.rows.forEach(function (x) { by[x.chain + ':' + x.address.toLowerCase()] = x; });
+        return rules.map(function (r) { var q = by[r.chain + ':' + r.address.toLowerCase()]; return { rule: r, quote: q, hit: alerts.test(r, q) }; });
+      });
+    }
+  };
+  function refreshAlertBadge() {
+    var b = $('#alertBadge'); if (!b || !alerts.rules().some(function (r) { return r.on; })) return;
+    alerts.evaluate().then(function (res) { var n = res.filter(function (x) { return x.hit; }).length; b.textContent = n; b.hidden = n === 0; }).catch(function () {});
+  }
+
+  function init() {
+    bindChrome();
+    getConfig().then(function () { syncCounts(); }).catch(function () {});
+    ready();
+    refreshAlertBadge();
+  }
+
+  window.DEX = {
+    $: $, $$: $$, store: store, fmt: fmt, api: api, config: getConfig, CHAINS: CHAINS,
+    chain: function () { return chain; }, setChain: function (c) { chain = c; store.set('dex-chain', c); paintChain(); },
+    user: function () { return user; }, ready: ready, isPro: isPro, loadUser: loadUser, setUser: setUser,
+    authModal: authModal, requireLogin: requireLogin, needPro: needPro, modal: modal, closeModal: closeModal, toast: toast,
+    alerts: alerts, watch: watch, avatar: avatar, riskPill: riskPill, ring: ring, chainTag: chainTag, tokenUrl: tokenUrl, copy: copy, signalColor: signalColor,
+    loadingRows: loadingRows, rowHtml: rowHtml, actsHtml: actsHtml, bindStars: bindStars, lineChart: lineChart, errorBox: errorBox, every: every,
+    on: function (ev, fn) { document.addEventListener('dex:' + ev, fn); }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();

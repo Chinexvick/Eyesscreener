@@ -2,7 +2,14 @@
   "buildCommand": "echo fetching-remote-assets && sh tools/fetch_remote_assets.sh",
   "outputDirectory": ".",
   "cleanUrls": true,
+  "functions": { "api/[...slug].js": { "maxDuration": 30 } },
+  "crons": [{ "path": "/api/cron/sweep", "schedule": "0 3 * * *" }],
   "headers": [
-    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] }
+    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] },
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+      { "key": "X-Frame-Options", "value": "SAMEORIGIN" }
+    ] }
   ]
 }

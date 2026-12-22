@@ -1,15 +1,14 @@
 ---
-title: Watchlist — EYES-Screener
+title: Watchlist — Dex Eyes
 key: watchlist
-desc: Your saved BNB Chain tokens with live price, liquidity, risk and AI signal.
+desc: Your saved tokens across chains with live price, liquidity, risk and signal.
 scripts: js/watchlist.js
 ---
 <main class="page">
       <div class="page-head">
-        <div><h1>Watchlist</h1><p>Tokens you have starred. Saved in this browser.</p></div>
-        <form class="row" id="wForm" autocomplete="off" style="flex-wrap:nowrap">
-          <input class="input" id="wAdd" list="wList" placeholder="Add token by symbol…" style="width:220px" />
-          <datalist id="wList"></datalist>
+        <div><h1>Watchlist</h1><p>Tokens you have starred, with live data. Saved in this browser.</p></div>
+        <form class="row" id="wForm" autocomplete="off" style="flex-wrap:nowrap;position:relative">
+          <input class="input" id="wAdd" placeholder="Add by name, symbol or 0x…" style="width:260px" />
           <button class="btn" type="submit"><svg><use href="#i-plus"/></svg>Add</button>
         </form>
       </div>
@@ -17,7 +16,7 @@ scripts: js/watchlist.js
       <section class="card" id="wCard">
         <div class="table-wrap" style="padding:6px 6px 8px">
           <table class="wl-table">
-            <thead><tr><th>Token</th><th>Price</th><th>24h %</th><th>Liquidity</th><th>24h Volume</th><th class="c-center">Risk</th><th class="c-center">AI Signal</th><th class="c-center">Actions</th></tr></thead>
+            <thead><tr><th>Token</th><th>Price</th><th>24h %</th><th>Liquidity</th><th>24h Volume</th><th class="c-center">Risk</th><th class="c-center">Signal</th><th class="c-center">Actions</th></tr></thead>
             <tbody id="wBody"></tbody>
           </table>
         </div>
@@ -26,4 +25,5 @@ scripts: js/watchlist.js
           <p>Star tokens in the screener, or add one above, to track them here.</p><a class="btn" href="/">Browse the screener</a>
         </div>
       </section>
+      <p class="disclaimer" id="wLimit"></p>
     </main>

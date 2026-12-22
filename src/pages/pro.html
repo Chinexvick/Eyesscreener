@@ -1,0 +1,37 @@
+---
+title: Go Pro — Dex Eyes
+key: pro
+desc: Dex Eyes Pro from $10: stock analysis, unlimited AI reports, unlimited alerts and watchlist. Pay with BNB or USDT, verified in seconds.
+scripts: js/pay.js js/pro.js
+---
+<main class="page">
+      <div class="page-head"><div><h1>Dex Eyes Pro</h1><p>Unlock stock analysis, unlimited AI reports, unlimited alerts and a bigger watchlist. Pay once with BNB or USDT, no subscription.</p></div></div>
+      <section id="proPlans">
+        <div class="price-grid" id="planGrid"></div>
+        <div class="card pad" style="margin-top:16px">
+          <h2 class="card-title"><svg><use href="#i-crown"/></svg>Free vs Pro</h2>
+          <div class="table-wrap"><table class="compare">
+            <thead><tr><th>Feature</th><th>Free</th><th>Pro</th></tr></thead>
+            <tbody>
+              <tr><td>Screener, token pages, Risk Radar</td><td>✓</td><td>✓</td></tr>
+              <tr><td>AI Investigator reports</td><td id="cmpAi">5 / day</td><td>Unlimited</td></tr>
+              <tr><td>Signal alerts</td><td id="cmpAl">3</td><td>Unlimited</td></tr>
+              <tr><td>Watchlist size</td><td id="cmpWl">10 tokens</td><td>Unlimited</td></tr>
+              <tr><td>Stock analysis &amp; Stock Radar</td><td>—</td><td>✓</td></tr>
+            </tbody></table></div>
+        </div>
+      </section>
+      <section id="proPay" hidden>
+        <div class="card pad" id="proChoose">
+          <h2 class="card-title"><svg><use href="#i-wallet2"/></svg>Pay for <span id="chosenPlan"></span></h2>
+          <div class="form-grid">
+            <div class="full"><div class="small muted" style="margin-bottom:8px">Pay with</div><div class="opt-grid" id="curOpts"><button class="opt sel" data-c="BNB" type="button"><b>BNB</b><small>Native BNB on BNB Smart Chain</small></button><button class="opt" data-c="USDT" type="button"><b>USDT (BEP-20)</b><small>Tether on BNB Smart Chain</small></button></div></div>
+            <label class="field full"><span>The wallet address you will pay from</span><input class="input mono" id="payer" placeholder="0x…" spellcheck="false" autocomplete="off" /></label>
+          </div>
+          <p class="note" style="margin:10px 0 0">We match your payment to your account by this sender address, so use the same wallet when you send.</p>
+          <p class="form-err" id="ordErr" hidden style="margin-top:12px"></p>
+          <div class="row" style="margin-top:16px"><button class="btn" id="mkOrder">Continue to payment</button><button class="btn ghost" id="backPlans" type="button">Back</button></div>
+        </div>
+        <div id="payMount" style="margin-top:14px"></div>
+      </section>
+    </main>

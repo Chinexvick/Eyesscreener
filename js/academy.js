@@ -1,7 +1,7 @@
 (function () {
   'use strict';
-  var E = window.EYES, fmt = E.fmt, $ = E.$, $$ = E.$$;
-  var KEY = 'eyes-academy';
+  var E = window.DEX, fmt = E.fmt, $ = E.$, $$ = E.$$;
+  var KEY = 'dex-academy';
   var done = E.store.get(KEY, {});
   var open = null;
 

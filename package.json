@@ -1,0 +1,17 @@
+{
+  "name": "dex-eyes",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Dex Eyes: multi-chain token screener with risk analysis, stock analysis and Pro plans",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.0"
+  }
+}

@@ -1,0 +1,4 @@
+app/
+test/
+node_modules/
+.github/

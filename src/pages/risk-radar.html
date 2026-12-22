@@ -1,11 +1,11 @@
 ---
-title: Risk Radar — EYES-Screener
+title: Risk Radar — Dex Eyes
 key: risk
-desc: Scan BNB Chain tokens for honeypots, unlocked liquidity, high taxes, mint functions and whale-heavy supply.
+desc: Scan tokens across chains for honeypots, unlocked liquidity, high taxes, mint functions and whale-heavy supply.
 scripts: js/risk.js
 ---
 <main class="page">
-      <div class="page-head"><div><h1>Risk Radar</h1><p>Every tracked token, scored for safety. The further out a dot sits, the riskier the token. Filter by the red flags you care about.</p></div></div>
+      <div class="page-head"><div><h1>Risk Radar</h1><p>Listed, trending and brand-new tokens on your selected chain, scored for contract safety from live GoPlus data. The further out a dot sits, the riskier the token. Filter by the red flags you care about.</p></div></div>
 
       <section class="radar-top">
         <div class="card pad">
@@ -22,7 +22,7 @@ scripts: js/risk.js
           <div class="card pad">
             <h2 class="card-title"><svg><use href="#i-sliders"/></svg>Filters</h2>
             <div class="scroll-x" id="rLevel"><div class="seg-inline">
-              <button class="active" data-l="all">All</button><button data-l="High">High</button><button data-l="Medium">Medium</button><button data-l="Low">Low</button></div></div>
+              <button class="active" data-l="all">All</button><button data-l="high">High</button><button data-l="medium">Medium</button><button data-l="low">Low</button></div></div>
             <div class="chips" style="padding:14px 0 0;flex-wrap:wrap" id="rFlags">
               <button class="chip" data-f="honeypot">Honeypot</button>
               <button class="chip" data-f="lp">Unlocked liquidity</button>
@@ -39,5 +39,5 @@ scripts: js/risk.js
         <div class="rr-list" id="rList"></div>
         <div class="row" style="justify-content:center;padding:12px"><button class="btn ghost sm" id="rMore">Show more</button></div>
       </section>
-      <p class="disclaimer">Scores come from demo heuristics and are not a guarantee. Always verify contracts yourself.</p>
+      <p class="disclaimer">Scores come from live contract-security data and a rule-based model. They are not a guarantee. Always verify contracts yourself. Looking for stocks? See <a href="/stocks" style="text-decoration:underline">Stock Radar</a> (Pro).</p>
     </main>

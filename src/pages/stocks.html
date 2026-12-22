@@ -1,0 +1,25 @@
+---
+title: Stock Analysis — Dex Eyes
+key: stocks
+desc: Dex Eyes Pro stock analysis and Stock Radar: trend, volatility, drawdown and momentum for major stocks in plain English.
+scripts: js/stocks.js
+---
+<main class="page">
+      <div class="page-head"><div><h1>Stock Analysis <span class="pro-tag" style="vertical-align:middle">PRO</span></h1><p>Search any listed stock for a plain-English read of its trend, volatility, drawdown and momentum, or scan a radar of major names ranked by calmness.</p></div></div>
+      <div id="stGate"></div>
+      <div id="stApp" hidden>
+        <section class="card pad">
+          <form class="ai-box" id="stForm" autocomplete="off">
+            <label class="field" style="flex:1"><span class="sr" hidden>Symbol</span><input class="input" id="stInput" placeholder="Stock symbol, e.g. AAPL, NVDA, TSLA" maxlength="15" /></label>
+            <button class="btn" type="submit" id="stGo"><svg><use href="#i-stocks"/></svg>Analyse</button>
+          </form>
+          <div class="suggest" id="stSuggest"><small>Popular:</small></div>
+        </section>
+        <section id="stOut" aria-live="polite" style="margin-top:14px"></section>
+        <section class="card" style="margin-top:14px;padding-bottom:6px">
+          <h2 class="card-title" style="padding:18px 18px 0"><svg><use href="#i-radar"/></svg>Stock Radar<span class="sp" style="color:var(--muted)">calmest first</span></h2>
+          <div class="table-wrap" style="padding:6px 6px 8px"><table class="wl-table"><thead><tr><th>Stock</th><th>Price</th><th>1d</th><th>1m</th><th>Volatility</th><th>Trend</th><th class="c-center">Safety</th></tr></thead><tbody id="stRadar"></tbody></table></div>
+        </section>
+        <p class="disclaimer">Based on past daily prices from Twelve Data. Rule-based and educational only, not investment advice.</p>
+      </div>
+    </main>

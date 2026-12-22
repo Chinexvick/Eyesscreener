@@ -54,15 +54,23 @@ def main():
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>{meta["title"]}</title>
   <meta name="description" content="{meta["desc"]}" />
-  <meta name="theme-color" content="#F5C518" />
-  <link rel="icon" href="/assets/img/logo.png" />
+  <meta name="theme-color" content="#050805" />
+  <meta property="og:site_name" content="Dex Eyes" />
+  <meta property="og:title" content="{meta["title"]}" />
+  <meta property="og:description" content="{meta["desc"]}" />
+  <meta property="og:image" content="/assets/brand/eyes-banner.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="/assets/brand/favicon.png" />
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/styles.css" />
   <link rel="stylesheet" href="/css/pages.css" />
+  <link rel="stylesheet" href="/css/dex.css" />
   <script>
-    try {{ var t = localStorage.getItem('eyes-theme'); if (t) document.documentElement.dataset.theme = t; }} catch (e) {{}}
+    try {{ document.documentElement.dataset.theme = localStorage.getItem('dex-theme') || 'dark'; }} catch (e) {{ document.documentElement.dataset.theme = 'dark'; }}
   </script>
 </head>
 <body data-page="{key}">
@@ -74,8 +82,7 @@ def main():
   </div>
 
   {nav(bottom)}
-  <script src="/js/data.js"></script>
-  <script src="/js/common.js"></script>
+  <script src="/js/dex.js"></script>
 {scripts}</body>
 </html>
 """

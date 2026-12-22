@@ -1,77 +1,97 @@
 (function () {
   'use strict';
-  var E = window.EYES, D = E.data, fmt = E.fmt, $ = E.$;
-  var KEY = 'eyes-alerts';
-  var rules = E.store.get(KEY, null);
-  if (!rules) { rules = [{ id: 1, sym: 'TST', cond: 'changeAbove', val: 100, on: true }, { id: 2, sym: 'FLOKI', cond: 'priceBelow', val: 0.00015, on: true }]; E.store.set(KEY, rules); }
-
-  var COND = {
-    priceAbove: { label: function (v) { return 'price goes above ' + fmt.price(v); }, test: function (t, v) { return t.price > v; } },
-    priceBelow: { label: function (v) { return 'price falls below ' + fmt.price(v); }, test: function (t, v) { return t.price < v; } },
-    changeAbove: { label: function (v) { return '24h change is above ' + v + '%'; }, test: function (t, v) { return t.change > v; } },
-    signalAbove: { label: function (v) { return 'AI signal is above ' + v; }, test: function (t, v) { return t.signal > v; } },
-    liqBelow: { label: function (v) { return 'liquidity falls below ' + fmt.money(v); }, test: function (t, v) { return t.liq < v; } },
-    riskHigh: { label: function () { return 'risk becomes High'; }, test: function (t) { return t.risk === 'High'; } }
+  var D = window.DEX, $ = D.$, fmt = D.fmt, A = D.alerts;
+  var picked = null, results = [], cfg = null;
+  var LABEL = {
+    priceAbove: function (v) { return 'price goes above ' + fmt.price(v); }, priceBelow: function (v) { return 'price falls below ' + fmt.price(v); },
+    changeAbove: function (v) { return '24h change above ' + v + '%'; }, signalAbove: function (v) { return 'signal above ' + v; },
+    liqBelow: function (v) { return 'liquidity falls below ' + fmt.money(v); }, riskHigh: function () { return 'risk becomes High'; }
   };
 
-  $('#aList').innerHTML = D.tokens.slice(0, 80).map(function (t) { return '<option value="' + fmt.esc(t.symbol) + '">' + fmt.esc(t.name) + '</option>'; }).join('');
-  var pre = new URLSearchParams(location.search).get('s');
-  if (pre) $('#aToken').value = pre;
-  $('#aCond').addEventListener('change', function () { $('#aVal').disabled = this.value === 'riskHigh'; $('#aVal').required = this.value !== 'riskHigh'; });
-  $('#aVal').required = true;
-
-  function save() { E.store.set(KEY, rules); }
-
   function renderRules() {
-    $('#aCount').textContent = rules.length ? rules.length + ' active' : '';
+    var rules = A.rules();
+    $('#aCount').textContent = rules.length ? rules.length + ' saved' : '';
     $('#aRules').innerHTML = rules.length ? rules.map(function (r) {
-      var t = E.find(r.sym), hit = t && r.on && COND[r.cond].test(t, r.val);
-      return '<div class="rule" data-id="' + r.id + '">' + (t ? E.avatar(t, 'tok-ic') : '') +
-        '<div class="txt"><b>' + fmt.esc(r.sym) + '</b> ' + COND[r.cond].label(r.val) +
-        '<small>' + (hit ? '<span class="t-good">● Triggered now</span> · ' : '') + (t ? 'Now ' + fmt.price(t.price) + ' · ' + fmt.pct(t.change) : 'Token not found') + '</small></div>' +
+      var res = results.filter(function (x) { return x.rule.id === r.id; })[0], q = res && res.quote;
+      return '<div class="rule" data-id="' + r.id + '">' + D.avatar({ symbol: r.symbol, logo: q && q.logo }, 'tok-ic') +
+        '<div class="txt"><b>' + fmt.esc(r.symbol) + '</b>' + D.chainTag(r.chain) + ' ' + LABEL[r.cond](r.value) +
+        '<small>' + (res && res.hit ? '<span class="t-good">● Triggered now</span> · ' : '') + (q && !q.noPair ? 'Now ' + fmt.price(q.priceUsd) + ' · ' + fmt.pct(q.change24h) : r.on ? 'Checking…' : 'Paused') + '</small></div>' +
         '<button class="switch" role="switch" aria-checked="' + r.on + '" data-act="toggle" aria-label="Enable alert"></button>' +
         '<button class="act" data-act="del" aria-label="Delete alert"><svg><use href="#i-trash"/></svg></button></div>';
     }).join('') : '<div class="empty-state"><div class="big"><svg><use href="#i-bell"/></svg></div><h3>No alerts yet</h3><p>Create your first alert above and we will flag it when the condition is met.</p></div>';
+    $('#aLimit').textContent = cfg ? (D.isPro() ? 'Pro: unlimited alerts.' : 'Free plan: up to ' + cfg.freeLimits.alerts + ' alerts. Go Pro for unlimited.') : '';
   }
 
-  // Signal feed from current data: a mix of momentum, safety and discovery signals.
+  function check() {
+    return A.evaluate().then(function (res) {
+      results = res;
+      var feed = D.store.get('dex-feed', []), changed = false;
+      res.forEach(function (x) {
+        var id = x.rule.id;
+        if (x.hit && !x.rule.fired) { x.rule.fired = Date.now(); feed.unshift({ t: Date.now(), c: 'good', i: '#i-bell', title: x.rule.symbol + ': ' + LABEL[x.rule.cond](x.rule.value), d: 'Your alert was triggered. Now ' + fmt.price(x.quote.priceUsd) + ' (' + fmt.pct(x.quote.change24h) + ' 24h).' }); changed = true; D.toast('Alert: ' + x.rule.symbol + ' ' + LABEL[x.rule.cond](x.rule.value)); }
+        else if (!x.hit && x.rule.fired) { x.rule.fired = 0; changed = true; }
+      });
+      if (changed) { var all = A.rules(); res.forEach(function (x) { var m = all.filter(function (r) { return r.id === x.rule.id; })[0]; if (m) m.fired = x.rule.fired; }); A.save(all); D.store.set('dex-feed', feed.slice(0, 30)); }
+      renderRules(); renderFeed();
+      var b = $('#alertBadge'); var n = res.filter(function (x) { return x.hit; }).length; if (b) { b.textContent = n; b.hidden = !n; }
+    }).catch(function () { renderRules(); });
+  }
+
+  var market = [];
+  function ago(t) { var m = Math.max(1, Math.round((Date.now() - t) / 60000)); return m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; }
   function renderFeed() {
-    var items = [], bySig = D.tokens.slice().sort(function (a, b) { return b.signal - a.signal; });
-    var up = D.tokens.slice().sort(function (a, b) { return b.change - a.change; });
-    var hi = D.tokens.filter(function (t) { return t.risk === 'High'; });
-    items.push({ c: 'good', i: '#i-trend-up', t: up[0].symbol + ' is up ' + fmt.pct(up[0].change).replace('+', '') + ' in 24h', d: 'Strongest mover on ' + fmt.money(up[0].vol) + ' of volume.', m: 3 });
-    items.push({ c: 'good', i: '#i-brain', t: 'AI signal ' + bySig[0].signal + ' on ' + bySig[0].symbol, d: 'Highest AI score across tracked BNB Chain pairs.', m: 9 });
-    if (hi[0]) items.push({ c: 'bad', i: '#i-alert', t: 'Risk warning: ' + hi[0].symbol, d: 'Liquidity is mostly unlocked and taxes are high. Be careful.', m: 14 });
-    items.push({ c: 'warn', i: '#i-sparkles', t: D.pairs[1].base + '/' + D.pairs[1].quote + ' new pair', d: 'Listed ' + D.pairs[1].mins + ' minutes ago. Early liquidity is thin.', m: D.pairs[1].mins + 6 });
-    items.push({ c: 'good', i: '#i-droplet', t: 'Liquidity added to ' + up[2].symbol, d: 'Pool depth is now ' + fmt.money(up[2].liq) + '.', m: 31 });
-    if (hi[1]) items.push({ c: 'bad', i: '#i-lock', t: hi[1].symbol + ' liquidity unlocked', d: 'Deployer can withdraw liquidity at any time.', m: 52 });
-    $('#aFeed').innerHTML = items.map(function (x) {
-      return '<li class="c-' + x.c + '"><span class="ic"><svg><use href="' + x.i + '"/></svg></span><div><b>' + fmt.esc(x.t) + '</b><p>' + fmt.esc(x.d) + '</p></div><time>' + fmt.ago(x.m) + '</time></li>';
-    }).join('');
+    var own = D.store.get('dex-feed', []).map(function (x) { return { c: x.c, i: x.i, t: x.title, d: x.d, when: ago(x.t) }; });
+    $('#aFeed').innerHTML = own.concat(market).map(function (x) {
+      return '<li class="c-' + x.c + '"><span class="ic"><svg><use href="' + x.i + '"/></svg></span><div><b>' + fmt.esc(x.t) + '</b><p>' + fmt.esc(x.d) + '</p></div><time>' + fmt.esc(x.when) + '</time></li>';
+    }).join('') || '<li class="muted" style="padding:10px 0">Loading signals…</li>';
+  }
+  function loadMarketFeed() {
+    var c = D.chain();
+    Promise.all([D.api('tokens?chain=' + c + '&tab=gainers'), D.api('tokens?chain=' + c + '&tab=trending'), D.api('tokens?chain=' + c + '&tab=new')]).then(function (r) {
+      var up = r[0].rows[0], trend = r[1].rows, fresh = r[2].rows[0], items = [];
+      var best = trend.slice().sort(function (a, b) { return (b.signal || 0) - (a.signal || 0); })[0], risky = trend.filter(function (t) { return t.risk && t.risk.level === 'high'; })[0];
+      if (up) items.push({ c: 'good', i: '#i-trend-up', t: up.symbol + ' is up ' + fmt.pct(up.change24h).replace('+', '') + ' in 24h', d: 'Top gainer with ' + fmt.money(up.volume24h) + ' of volume and ' + fmt.money(up.liquidityUsd) + ' liquidity.', when: 'live' });
+      if (best) items.push({ c: 'good', i: '#i-brain', t: 'Signal ' + best.signal + ' on ' + best.symbol, d: 'Highest Dex Eyes signal among trending tokens on ' + D.CHAINS[c].name + '.', when: 'live' });
+      if (risky) items.push({ c: 'bad', i: '#i-alert', t: 'Risk warning: ' + risky.symbol, d: 'Trending, but the contract checks flag it as high risk: ' + ((risky.tags || []).map(function (t) { return t.tag; }).join(', ') || 'see report') + '.', when: 'live' });
+      if (fresh) items.push({ c: 'warn', i: '#i-sparkles', t: fresh.symbol + ' new pair', d: 'Listed ' + fmt.age(fresh.createdAt) + ' ago with ' + fmt.money(fresh.liquidityUsd) + ' liquidity. Early pools are thin and risky.', when: fmt.age(fresh.createdAt) });
+      market = items; renderFeed();
+    }).catch(function () { market = []; renderFeed(); });
   }
 
+  // token picker
+  function resolveToken(q) {
+    if (picked && picked.q === q) return Promise.resolve(picked);
+    return D.api('search?q=' + encodeURIComponent(q)).then(function (r) { var t = r.results[0]; return t ? { q: q, chain: t.chain, address: t.address, symbol: t.symbol, name: t.name } : null; });
+  }
   $('#aForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    var t = E.find($('#aToken').value);
-    if (!t) { E.toast('Pick a token from the list'); return; }
-    var cond = $('#aCond').value, val = parseFloat($('#aVal').value);
-    if (cond !== 'riskHigh' && isNaN(val)) { E.toast('Enter a value'); return; }
-    rules.unshift({ id: Date.now(), sym: t.symbol, cond: cond, val: cond === 'riskHigh' ? 0 : val, on: true });
-    save(); renderRules();
-    E.toast('Alert added for ' + t.symbol);
-    $('#aVal').value = '';
-    if (COND[cond].test(t, val)) setTimeout(function () { E.toast(t.symbol + ' already meets this condition'); }, 2800);
+    var q = $('#aToken').value.trim(), cond = $('#aCond').value, val = parseFloat($('#aVal').value);
+    if (cond !== 'riskHigh' && !isFinite(val)) return D.toast('Enter a value for this alert');
+    var rules = A.rules();
+    if (!D.isPro() && cfg && rules.length >= cfg.freeLimits.alerts) return D.needPro('More than ' + cfg.freeLimits.alerts + ' alerts');
+    resolveToken(q).then(function (t) {
+      if (!t) return D.toast('We could not find “' + q + '”');
+      rules.unshift({ id: Date.now(), chain: t.chain, address: t.address, symbol: t.symbol, cond: cond, value: cond === 'riskHigh' ? 0 : val, on: true });
+      A.save(rules); $('#aToken').value = ''; $('#aVal').value = ''; $('#aPicked').textContent = ''; picked = null; D.toast('Alert added for ' + t.symbol); renderRules(); check();
+    }).catch(function (x) { D.toast(x.message); });
   });
-
+  $('#aCond').addEventListener('change', function () { $('#aVal').disabled = this.value === 'riskHigh'; });
   $('#aRules').addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b) return;
-    var id = +b.closest('.rule').dataset.id, i = rules.findIndex(function (r) { return r.id === id; });
-    if (b.dataset.act === 'toggle') rules[i].on = !rules[i].on;
-    else { rules.splice(i, 1); E.toast('Alert deleted'); }
-    save(); renderRules();
+    var id = +b.closest('.rule').dataset.id, rules = A.rules(), i = rules.findIndex(function (r) { return r.id === id; });
+    if (i < 0) return;
+    if (b.dataset.act === 'toggle') rules[i].on = !rules[i].on; else { rules.splice(i, 1); D.toast('Alert deleted'); }
+    A.save(rules); renderRules(); check();
   });
 
-  renderRules(); renderFeed();
-  var fired = rules.filter(function (r) { var t = E.find(r.sym); return r.on && t && COND[r.cond].test(t, r.val); });
-  if (fired.length) setTimeout(function () { E.toast(fired.length + ' alert' + (fired.length > 1 ? 's' : '') + ' triggered'); }, 600);
+  // prefill from ?chain=&address=
+  var qs = new URLSearchParams(location.search);
+  if (/^0x[0-9a-fA-F]{40}$/.test(qs.get('address') || '')) {
+    $('#aToken').value = qs.get('address');
+    D.api('token?chain=' + (qs.get('chain') || 'bsc') + '&address=' + qs.get('address')).then(function (t) { picked = { q: t.address, chain: t.chain, address: t.address, symbol: t.symbol, name: t.name }; $('#aToken').value = t.address; $('#aPicked').textContent = t.name + ' (' + t.symbol + ') on ' + t.chainName; }).catch(function () {});
+  }
+  D.config().then(function (c) { cfg = c; renderRules(); });
+  D.on('user', renderRules); D.on('chain', loadMarketFeed);
+  renderRules(); renderFeed(); loadMarketFeed(); check();
+  D.every(check, 45000); D.every(loadMarketFeed, 120000);
 })();
