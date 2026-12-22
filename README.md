@@ -1,52 +1,28 @@
-# EYES-Screener
+# Dex Eyes
 
-BNB Chain token screener — *See everything. Invest wisely.*
+Multi-chain token screener (BNB Chain, Ethereum, Base, Polygon, Arbitrum, Optimism, Avalanche) with live DEX data, GoPlus contract-security checks, plain-English reports, alerts, Pro stock analysis and manual BNB/USDT payments for Pro plans and token listings.
 
-A static site (HTML + CSS + vanilla JS, no build step) built from the design in
-`assets/design/mockup.jpg`.
+## Layout
+- `src/` + `tools/build_pages.py`: static page generator (`python3 tools/build_pages.py` writes the root `*.html`).
+- `js/`, `css/`: front end (`js/dex.js` is the shared core).
+- `api/[...slug].js` → `lib/router.js`: Vercel serverless API (one function).
+- `lib/`: config (official tokens, plans, fees), providers, risk model, payments verifier, auth.
+- `test/`: `npm test` (payment logic against an in-memory Postgres and a simulated chain).
+- `tools/dev_server.mjs`: local server with in-memory DB: `node tools/dev_server.mjs 3000`.
+- `app/`: Flutter app (still on the old branding).
 
-## Run
+## Environment variables (Vercel, server side only)
+| Name | Purpose |
+|---|---|
+| `DATABASE_URL` | Neon/Postgres (added by the Vercel Neon integration). Tables are created automatically. |
+| `SESSION_SECRET` | Signs login cookies |
+| `COINGECKO_API_KEY` | CoinGecko demo key |
+| `TWELVEDATA_API_KEY` | Stock analysis (Pro) |
+| `PAYMENT_WALLET` | Receiving wallet (defaults to the Dex Eyes wallet) |
+| `CRON_SECRET` | Protects `/api/cron/sweep` (daily re-check of pending payments) |
+| `ADMIN_EMAILS` | Comma separated admin accounts |
 
-```sh
-python3 -m http.server 8000   # then open http://localhost:8000
-```
+## Payments
+Users create an order (price locked for 60 min), send BNB or USDT (BEP-20) from the wallet they entered, then paste the transaction hash. The server checks the receipt on BNB Chain: success status, recipient, sender, amount within $1 of the price (over or under), 3 confirmations, not older than the order, hash never used before. The order then unlocks Pro or lists the token in one atomic database statement.
 
-Any static host works (Vercel, Netlify, GitHub Pages, Cloudflare Pages).
-
-## Pages
-
-| Route | What it is |
-| --- | --- |
-| `/` | EYES-Screener: filterable, sortable token table with market overview |
-| `/home` | Overview: market stats, top movers, new pairs, tool shortcuts |
-| `/ai-investigator` | Paste a name or contract, get an AI-style safety report |
-| `/risk-radar` | Radar and list of tokens scored for safety, filterable by red flag |
-| `/signal-alerts` | Create price / momentum / risk alerts and see the signal feed |
-| `/watchlist` | Starred tokens (saved in the browser) |
-| `/academy` | Courses with saved progress and a glossary |
-| `/token?s=TST` | Token detail: chart, stats and risk breakdown |
-| `/more`, `/eyes`, `/settings` | Hub, $EYES ecosystem preview, theme and data controls |
-
-Everything responsive: desktop 3-column, tablet, and a phone layout with a slide-out menu,
-bottom nav and card-style tables. Light and dark themes.
-
-## Structure
-
-```
-src/partials/            shared header, sidebar, bottom nav, icon sprite
-src/pages/*.html         one source file per page (front-matter + <main>)
-tools/build_pages.py     assembles src/ into the root *.html files  ->  python3 tools/build_pages.py
-index.html, home.html …  generated output (committed, served as-is)
-css/styles.css           base styles, theme tokens, screener
-css/pages.css            inner-page styles
-js/data.js               demo market data (swap for a real feed with the same shape)
-js/common.js             shared helpers, risk model, theme, menu, wallet
-js/app.js, ai.js, …      one script per page
-assets/img/              images (tokens/ = real logos)
-tools/fetch_token_logos.py    downloads real token logos
-tools/fetch_remote_assets.sh  build step: pulls Higgsfield-generated banner art (see vercel.json)
-tools/extract_assets.py       crops fallback images from the mockup
-```
-
-Edit a page in `src/`, run `python3 tools/build_pages.py`, commit both. Market data and risk
-scores are demo data; to go live replace `EYES_DATA.tokens` and `EYES.analyse` with a real provider.
+Official tokens live in `lib/config.js` (`OFFICIAL_TOKENS`); entries with `pending` are not shown until a verified contract is added.
