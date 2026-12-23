@@ -42,6 +42,7 @@
         (o.status === 'paid' ? '<div class="row" style="margin-top:14px;gap:10px">' + (opts.doneHtml ? opts.doneHtml(o) : '') + '</div>' : '') +
         (o.status === 'expired' ? '<div class="row" style="margin-top:14px"><button class="btn" id="payRestart">Start a new order</button></div>' : '');
       bind();
+      if (o.status === 'paid' && opts.afterRender) opts.afterRender(o);
     }
 
     function bind() {

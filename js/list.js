@@ -39,7 +39,8 @@
       D.store.set('dex-payer', payer); $('#lsPick').hidden = true;
       mount = window.DexPay.mount($('#lMount'), r.order, {
         onRestart: function () { $('#lMount').innerHTML = ''; $('#lsPick').hidden = false; },
-        doneHtml: function (o) { return '<a class="btn" href="' + D.tokenUrl(o.meta.chain, o.meta.address) + '">View your token page</a><a class="btn ghost" href="/">Open the Listed tab</a>'; }
+        afterRender: function (o) { var el = document.getElementById('annPanel'); if (el && D.cards && o.meta) D.cards.panel(el, o.meta.chain, o.meta.address); },
+        doneHtml: function (o) { return '<a class="btn" href="' + D.tokenUrl(o.meta.chain, o.meta.address) + '">View your token page</a><a class="btn ghost" href="/">Open the Listed tab</a><div id="annPanel" style="flex:1 0 100%;margin-top:6px"></div>'; }
       });
     }).catch(function (x) { if (x.status === 401) return D.authModal('login'); err.textContent = x.message; err.hidden = false; }).then(function () { btn.disabled = false; btn.textContent = 'Create order'; });
   });

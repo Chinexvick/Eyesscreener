@@ -52,18 +52,25 @@
     c.beginPath(); pts.forEach(function (p, i) { i ? c.lineTo(X(i), Y(p)) : c.moveTo(X(i), Y(p)); }); c.strokeStyle = col; c.lineWidth = 4; c.lineJoin = 'round'; c.stroke();
     c.fillStyle = col; c.beginPath(); c.arc(X(pts.length - 1), Y(pts[pts.length - 1]), 7, 0, Math.PI * 2); c.fill();
   }
-  function save(cv, name) {
-    cv.toBlob(function (b) {
-      if (!b) return D.toast('Could not create the image');
-      var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-    }, 'image/png');
+  function download(b, name) {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+  // opt.blob: resolve with { blob, name } instead of downloading, so the caller can preview or share it.
+  function save(cv, name, opt) {
+    return new Promise(function (res, rej) {
+      cv.toBlob(function (b) {
+        if (!b) { D.toast('Could not create the image'); return rej(new Error('image')); }
+        if (opt && opt.blob) return res({ blob: b, name: name });
+        download(b, name); res({ blob: b, name: name });
+      }, 'image/png');
+    });
   }
   var slug = function (t) { return String(t.symbol || 'token').toLowerCase().replace(/[^a-z0-9]+/g, '-'); };
   function brandLogo() { return load('/assets/brand/dexeyes-logo.jpg'); }
 
   // ---- 24h PNL card ----
-  function pnl(t, candles) {
+  function pnl(t, candles, opt) {
     var m = t.market || {}, ch = m.change && m.change.h24 != null ? m.change.h24 : t.change24h, up = (ch || 0) >= 0, col = up ? GREEN : RED;
     return Promise.all([logoImage(t), brandLogo()]).then(function (r) {
       var b = base(), c = b.c; brand(c, r[1], HOST + ' · 24h performance');
@@ -79,12 +86,12 @@
       chip(c, 60, 500, 262, 'Volume 24h', fmt.money(vol)); chip(c, 342, 500, 262, 'Liquidity', fmt.money(liq)); chip(c, 624, 500, 262, 'Market cap', fmt.money(mc));
       chip(c, 906, 500, 234, 'Safety score', t.analysis && t.analysis.score != null ? t.analysis.score + '/100' : 'n/a');
       c.fillStyle = '#6d7d71'; c.font = '500 15px ' + FONT; c.fillText(new Date().toUTCString().slice(0, 22) + ' UTC · Live DEX data. Not financial advice.', 62, 634);
-      save(b.cv, 'dexeyes-' + slug(t) + '-24h.png');
+      return save(b.cv, 'dexeyes-' + slug(t) + '-24h.png', opt);
     });
   }
 
   // ---- Listing announcement card ----
-  function listing(t) {
+  function listing(t, opt) {
     var m = t.market || {};
     return Promise.all([logoImage(t), brandLogo()]).then(function (r) {
       var b = base(), c = b.c, sym = '$' + (t.symbol || '').toUpperCase(), cinfo = D.CHAINS[t.chain] || {}, chain = cinfo.name || t.chain, addr = t.address || '';
@@ -121,7 +128,7 @@
       chip(c, 624, 442, 262, 'Liquidity', fmt.money(m.liquidityUsd != null ? m.liquidityUsd : t.liquidityUsd)); chip(c, 906, 442, 234, '24h change', pct(ch), ch == null ? null : ch >= 0 ? GREEN : RED);
       c.fillStyle = '#6d7d71'; c.font = '500 15px ' + FONT; c.fillText('Verified and tracked on Dex Eyes · Live DEX data. Not financial advice.', 62, 614);
       c.textAlign = 'right'; c.fillStyle = GOLD; c.font = '700 16px ' + FONT; c.fillText('See. Analyse. Invest wisely.', W - 52, 614); c.textAlign = 'left';
-      save(b.cv, 'dexeyes-' + slug(t) + '-listing.png');
+      return save(b.cv, 'dexeyes-' + slug(t) + '-listing.png', opt);
     });
   }
   // Ready-to-post text to go with the image.
@@ -132,5 +139,29 @@
       'Price ' + price(m.priceUsd != null ? m.priceUsd : t.priceUsd) + ' · Market cap ' + fmt.money(m.marketCap != null ? m.marketCap : t.marketCap) + ' · Liquidity ' + fmt.money(m.liquidityUsd != null ? m.liquidityUsd : t.liquidityUsd) + (ch != null ? ' · 24h ' + pct(ch) : '') + '\n\n' +
       'Contract: ' + (t.address || '') + '\nSee the full safety report: ' + ORIGIN + '/token?chain=' + t.chain + '&address=' + (t.address || '') + '\n\n#' + chain.replace(/\s+/g, '') + ' #' + (t.symbol || 'token') + ' #DexEyes';
   }
-  D.cards = { pnl: pnl, listing: listing, caption: caption };
+  // Share through the phone's share sheet when it can send files, otherwise download the image.
+  function share(out, text) {
+    var file = new File([out.blob], out.name, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      return navigator.share({ files: [file], text: text || '' }).catch(function (e) { if (e && e.name !== 'AbortError') download(out.blob, out.name); });
+    }
+    download(out.blob, out.name); return Promise.resolve();
+  }
+  // "Your listing is live" panel: builds the announcement image right away with Share / Download / Copy text.
+  function panel(el, chain, address) {
+    el.innerHTML = '<div class="card pad ann"><h3 style="margin:0 0 4px">Your listing announcement is ready</h3><p class="muted small" style="margin:0 0 12px">Share it on X, Telegram or WhatsApp, or download it and post it anywhere.</p><div class="ann-box"><span class="spin"></span></div></div>';
+    var box = el.querySelector('.ann-box');
+    return D.api('token?chain=' + encodeURIComponent(chain) + '&address=' + encodeURIComponent(address)).then(function (t) {
+      t.chain = t.chain || chain; t.address = t.address || address;
+      return listing(t, { blob: true }).then(function (out) {
+        var url = URL.createObjectURL(out.blob);
+        box.innerHTML = '<img class="ann-img" alt="Listing announcement" src="' + url + '" /><div class="row" style="gap:10px;margin-top:12px;flex-wrap:wrap"><button class="btn" id="annShare" type="button">Share</button><button class="btn ghost" id="annDl" type="button">Download image</button><button class="btn ghost" id="annCap" type="button">Copy post text</button></div>';
+        var text = caption(t);
+        box.querySelector('#annShare').addEventListener('click', function () { share(out, text); });
+        box.querySelector('#annDl').addEventListener('click', function () { download(out.blob, out.name); });
+        box.querySelector('#annCap').addEventListener('click', function () { D.copy(text); });
+      });
+    }).catch(function () { box.innerHTML = '<p class="muted small" style="margin:0">We could not build the image just now. Open your token page and use <b>Listing card</b>.</p>'; });
+  }
+  D.cards = { pnl: pnl, listing: listing, caption: caption, share: share, panel: panel };
 })();
