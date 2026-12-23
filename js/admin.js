@@ -16,6 +16,15 @@
     }
   };
   var body = $('#adBody');
+  // Announcement cards reuse the public card generator; it is loaded only when first needed.
+  function money(n) { if (n == null) return '—'; return n >= 1e9 ? '$' + (n / 1e9).toFixed(2) + 'B' : n >= 1e6 ? '$' + (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? '$' + (n / 1e3).toFixed(1) + 'K' : '$' + Number(n).toFixed(2); }
+  function cards() {
+    if (window.DEX && window.DEX.cards) return Promise.resolve(window.DEX.cards);
+    D.fmt = { money: money, short: fmt.short }; D.copy = function (t) { return navigator.clipboard.writeText(t).then(function () { D.toast('Copied'); }); };
+    window.DEX = D;
+    return new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = '/js/cards.js'; sc.onload = function () { res(D.cards); }; sc.onerror = function () { rej(new Error('Could not load the card maker')); }; document.head.appendChild(sc); });
+  }
+  function listingToken(l) { return D.api('token?chain=' + encodeURIComponent(l.chain) + '&address=' + encodeURIComponent(l.address)); }
   var TABS = [['overview', 'Overview'], ['orders', 'Payments'], ['flags', 'Flagged'], ['users', 'Members'], ['wallets', 'Wallets'], ['listings', 'Listings'], ['audit', 'Activity log']];
   var tab = 'overview', filt = { status: 'all', q: '', flagged: '' };
   function usd(n) { return '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
@@ -184,15 +193,22 @@
 
   function vListings(v) {
     D.api('admin/listings').then(function (r) {
+      window.__listings = r.listings;
       v.innerHTML = '<div class="card pad"><h2 class="card-title">Add a listing (free)</h2><form id="fList" class="form-grid"><label class="field"><span>Chain</span><select class="input" id="lc">' + Object.keys(D.CHAINS).map(function (k) { return '<option value="' + k + '">' + E(D.CHAINS[k].name) + '</option>'; }).join('') + '</select></label><label class="field"><span>Contract address</span><input class="input mono" id="la" required /></label><label class="field"><span>Name</span><input class="input" id="ln" required maxlength="40" /></label><label class="field"><span>Symbol</span><input class="input" id="ls" required maxlength="12" /></label><label class="field"><span>Logo URL</span><input class="input" id="ll" placeholder="https://…" /></label><label class="field"><span>Website</span><input class="input" id="lw" placeholder="https://…" /></label><label class="field full"><span>Description</span><input class="input" id="ld" maxlength="300" /></label></form><p class="form-err" id="lErr" hidden></p><button class="btn" id="lAdd" type="button" style="margin-top:10px">Add listing</button></div>' +
-        '<div class="card pad" style="margin-top:14px"><h2 class="card-title">Community listings</h2>' + (r.listings.map(function (l) { return '<div class="order-row"><div class="grow"><b>' + E(l.name) + ' (' + E(l.symbol) + ')</b><small>' + E(l.chain) + ' · <span class="mono">' + fmt.short(l.address) + '</span> · ' + E(l.email || 'admin') + ' · ' + dt(l.created_at) + '</small></div>' + chip(l.status) + '<a class="btn ghost sm" href="/token?chain=' + E(l.chain) + '&address=' + E(l.address) + '">Open</a><button class="btn ghost sm" data-l="' + l.id + '" data-s="' + (l.status === 'live' ? 'hidden' : 'live') + '">' + (l.status === 'live' ? 'Hide' : 'Show') + '</button><button class="btn ghost sm" data-d="' + l.id + '">Delete</button></div>'; }).join('') || '<p class="muted">No community listings yet.</p>') + '</div>';
+        '<div class="card pad" style="margin-top:14px"><h2 class="card-title">Community listings</h2>' + (r.listings.map(function (l) { return '<div class="order-row"><div class="grow"><b>' + E(l.name) + ' (' + E(l.symbol) + ')</b><small>' + E(l.chain) + ' · <span class="mono">' + fmt.short(l.address) + '</span> · ' + E(l.email || 'admin') + ' · ' + dt(l.created_at) + '</small></div>' + chip(l.status) + '<a class="btn ghost sm" href="/token?chain=' + E(l.chain) + '&address=' + E(l.address) + '">Open</a><button class="btn ghost sm" data-c="' + l.id + '">Announcement image</button><button class="btn ghost sm" data-t="' + l.id + '">Copy post text</button><button class="btn ghost sm" data-l="' + l.id + '" data-s="' + (l.status === 'live' ? 'hidden' : 'live') + '">' + (l.status === 'live' ? 'Hide' : 'Show') + '</button><button class="btn ghost sm" data-d="' + l.id + '">Delete</button></div>'; }).join('') || '<p class="muted">No community listings yet.</p>') + '</div>';
       $('#lAdd').addEventListener('click', function () {
         var err = $('#lErr'); err.hidden = true;
         D.api('admin/listings', { body: { chain: $('#lc').value, address: $('#la').value.trim(), name: $('#ln').value, symbol: $('#ls').value, logoUrl: $('#ll').value, website: $('#lw').value, description: $('#ld').value } }).then(function () { toast('Listed'); view(); }).catch(function (x) { err.textContent = x.message; err.hidden = false; });
       });
     }).catch(loadErr);
     v.onclick = function (e) {
-      var b = e.target.closest('[data-l]'), d = e.target.closest('[data-d]');
+      var b = e.target.closest('[data-l]'), d = e.target.closest('[data-d]'), cd = e.target.closest('[data-c]'), tx2 = e.target.closest('[data-t]');
+      var pick = function (id) { return (window.__listings || []).filter(function (x) { return String(x.id) === String(id); })[0]; };
+      if (cd || tx2) {
+        var btn = cd || tx2, l = pick(btn.dataset.c || btn.dataset.t); if (!l) return; btn.disabled = true;
+        Promise.all([cards(), listingToken(l)]).then(function (r) { var t = r[1]; t.chain = t.chain || l.chain; t.address = t.address || l.address; return cd ? r[0].listing(t) : D.copy(r[0].caption(t)); }).catch(fail).then(function () { btn.disabled = false; });
+        return;
+      }
       if (b) D.api('admin/listings/' + b.dataset.l + '/status', { body: { status: b.dataset.s } }).then(view).catch(fail);
       if (d && window.confirm('Delete this listing permanently?')) D.api('admin/listings/' + d.dataset.d + '/delete', { body: {} }).then(view).catch(fail);
     };

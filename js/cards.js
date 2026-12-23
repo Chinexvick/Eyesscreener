@@ -36,10 +36,10 @@
     else { c.fillStyle = '#1d2a20'; c.fillRect(x, y, s, s); c.fillStyle = GOLD; c.font = '800 ' + Math.round(s * .42) + 'px ' + FONT; c.textAlign = 'center'; c.fillText((t.symbol || '?').slice(0, 2).toUpperCase(), x + s / 2, y + s * .64); c.textAlign = 'left'; }
     c.restore(); c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 2; c.beginPath(); c.arc(x + s / 2, y + s / 2, s / 2, 0, Math.PI * 2); c.stroke();
   }
-  function chip(c, x, y, w, label, value) {
+  function chip(c, x, y, w, label, value, col) {
     c.fillStyle = 'rgba(255,255,255,.06)'; rr(c, x, y, w, 86, 16); c.fill(); c.strokeStyle = 'rgba(255,255,255,.10)'; c.lineWidth = 1; c.stroke();
     c.fillStyle = '#93a398'; c.font = '500 16px ' + FONT; c.fillText(label, x + 20, y + 32);
-    c.fillStyle = '#f1f5f2'; c.font = '700 26px ' + FONT; c.fillText(value, x + 20, y + 66);
+    c.fillStyle = col || '#f1f5f2'; c.font = '700 26px ' + FONT; c.fillText(value, x + 20, y + 66);
   }
   function spark(c, pts, x, y, w, h, up) {
     if (!pts || pts.length < 2) return;
@@ -86,18 +86,50 @@
   function listing(t) {
     var m = t.market || {};
     return Promise.all([logoImage(t), brandLogo()]).then(function (r) {
-      var b = base(), c = b.c; brand(c, r[1], location.host);
-      c.fillStyle = 'rgba(246,192,27,.16)'; rr(c, 60, 130, 300, 46, 23); c.fill(); c.fillStyle = GOLD; c.font = '800 20px ' + FONT; c.fillText('★  NEW LISTING ON DEX EYES', 82, 161);
-      badge(c, r[0], t, 60, 210, 170);
-      c.fillStyle = '#f1f5f2'; c.font = '800 70px ' + FONT; c.fillText((t.name || t.symbol || '').slice(0, 18), 262, 270);
-      c.fillStyle = GOLD; c.font = '700 34px ' + FONT; c.fillText('$' + (t.symbol || '').toUpperCase() + '  ·  ' + ((D.CHAINS[t.chain] || {}).name || t.chain), 264, 320);
-      c.fillStyle = '#9fb0a4'; c.font = '500 22px ' + FONT; c.fillText('Contract  ' + fmt.short(t.address || ''), 264, 366);
+      var b = base(), c = b.c, sym = '$' + (t.symbol || '').toUpperCase(), cinfo = D.CHAINS[t.chain] || {}, chain = cinfo.name || t.chain, addr = t.address || '';
+      // faint grid texture
+      c.strokeStyle = 'rgba(255,255,255,.035)'; c.lineWidth = 1; for (var gx = 60; gx < W; gx += 60) { c.beginPath(); c.moveTo(gx, 20); c.lineTo(gx, H - 20); c.stroke(); } for (var gy = 60; gy < H; gy += 60) { c.beginPath(); c.moveTo(20, gy); c.lineTo(W - 20, gy); c.stroke(); }
+      // gold accent bar along the top edge
+      var bar = c.createLinearGradient(14, 0, W - 14, 0); bar.addColorStop(0, 'rgba(246,192,27,0)'); bar.addColorStop(.5, GOLD); bar.addColorStop(1, 'rgba(246,192,27,0)'); c.fillStyle = bar; c.fillRect(120, 14, W - 240, 4);
+      // logo with glow and rings
+      var cx = 985, cy = 245, g = c.createRadialGradient(cx, cy, 20, cx, cy, 300); g.addColorStop(0, 'rgba(246,192,27,.42)'); g.addColorStop(.55, 'rgba(246,192,27,.09)'); g.addColorStop(1, 'rgba(246,192,27,0)'); c.fillStyle = g; c.fillRect(640, 0, 560, 560);
+      [190, 158].forEach(function (rad, k) { c.strokeStyle = 'rgba(246,192,27,' + (k ? .5 : .2) + ')'; c.lineWidth = k ? 3 : 2; c.setLineDash(k ? [] : [4, 10]); c.beginPath(); c.arc(cx, cy, rad, 0, Math.PI * 2); c.stroke(); }); c.setLineDash([]);
+      badge(c, r[0], t, cx - 125, cy - 125, 250);
+      c.strokeStyle = GOLD; c.lineWidth = 6; c.beginPath(); c.arc(cx, cy, 127, 0, Math.PI * 2); c.stroke();
+      // verified tick on the logo
+      c.fillStyle = GREEN; c.beginPath(); c.arc(cx + 92, cy + 92, 26, 0, Math.PI * 2); c.fill(); c.strokeStyle = '#07100a'; c.lineWidth = 5; c.stroke();
+      c.strokeStyle = '#07100a'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(cx + 81, cy + 92); c.lineTo(cx + 90, cy + 101); c.lineTo(cx + 105, cy + 82); c.stroke(); c.lineCap = 'butt';
+      brand(c, r[1], location.host);
+      // badge pill sized to its text
+      c.font = '800 20px ' + FONT; var label = '★  NOW LISTED ON DEX EYES', pw = c.measureText(label).width + 44;
+      c.fillStyle = 'rgba(246,192,27,.16)'; rr(c, 60, 126, pw, 46, 23); c.fill(); c.strokeStyle = 'rgba(246,192,27,.5)'; c.lineWidth = 1.5; c.stroke();
+      c.fillStyle = GOLD; c.fillText(label, 82, 156);
+      // name (shrinks to fit the left column)
+      var name = (t.name || t.symbol || ''), size = 84; c.font = '800 ' + size + 'px ' + FONT; while (c.measureText(name).width > 640 && size > 38) { size -= 4; c.font = '800 ' + size + 'px ' + FONT; }
+      c.fillStyle = '#f1f5f2'; c.fillText(name, 60, 262);
+      c.fillStyle = GOLD; c.font = '800 40px ' + FONT; c.fillText(sym, 60, 316);
+      var sw = c.measureText(sym).width; c.font = '700 20px ' + FONT; var cw = c.measureText(chain).width + 46, cxp = 60 + sw + 22;
+      c.fillStyle = 'rgba(255,255,255,.08)'; rr(c, cxp, 286, cw, 40, 20); c.fill(); c.fillStyle = cinfo.color || '#9fb0a4'; c.beginPath(); c.arc(cxp + 18, 306, 6, 0, Math.PI * 2); c.fill(); c.fillStyle = '#dfe8e2'; c.fillText(chain, cxp + 30, 313);
+      // full contract address, never shortened
+      c.font = '500 22px ui-monospace, "SF Mono", Menlo, Consolas, monospace'; var aw = Math.min(c.measureText(addr).width, 760);
+      c.fillStyle = 'rgba(255,255,255,.06)'; rr(c, 60, 346, aw + 184, 56, 14); c.fill(); c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 1; c.stroke();
+      c.fillStyle = GOLD; c.font = '800 14px ' + FONT; c.fillText('CONTRACT', 78, 380);
+      c.fillStyle = '#e6eee9'; c.font = '500 22px ui-monospace, "SF Mono", Menlo, Consolas, monospace'; c.fillText(addr, 182, 382, 760);
       var ch = m.change && m.change.h24 != null ? m.change.h24 : t.change24h;
-      chip(c, 60, 470, 262, 'Price', price(m.priceUsd != null ? m.priceUsd : t.priceUsd)); chip(c, 342, 470, 262, 'Market cap', fmt.money(m.marketCap != null ? m.marketCap : t.marketCap));
-      chip(c, 624, 470, 262, 'Liquidity', fmt.money(m.liquidityUsd != null ? m.liquidityUsd : t.liquidityUsd)); chip(c, 906, 470, 234, '24h', pct(ch));
+      chip(c, 60, 442, 262, 'Price', price(m.priceUsd != null ? m.priceUsd : t.priceUsd)); chip(c, 342, 442, 262, 'Market cap', fmt.money(m.marketCap != null ? m.marketCap : t.marketCap));
+      chip(c, 624, 442, 262, 'Liquidity', fmt.money(m.liquidityUsd != null ? m.liquidityUsd : t.liquidityUsd)); chip(c, 906, 442, 234, '24h change', pct(ch), ch == null ? null : ch >= 0 ? GREEN : RED);
       c.fillStyle = '#6d7d71'; c.font = '500 15px ' + FONT; c.fillText('Verified and tracked on Dex Eyes · Live DEX data. Not financial advice.', 62, 614);
+      c.textAlign = 'right'; c.fillStyle = GOLD; c.font = '700 16px ' + FONT; c.fillText('See. Analyse. Invest wisely.', W - 52, 614); c.textAlign = 'left';
       save(b.cv, 'dexeyes-' + slug(t) + '-listing.png');
     });
   }
-  D.cards = { pnl: pnl, listing: listing };
+  // Ready-to-post text to go with the image.
+  function caption(t) {
+    var m = t.market || {}, chain = (D.CHAINS[t.chain] || {}).name || t.chain, sym = '$' + (t.symbol || '').toUpperCase();
+    var ch = m.change && m.change.h24 != null ? m.change.h24 : t.change24h;
+    return '★ NEW LISTING ON DEX EYES\n\n' + (t.name || sym) + ' (' + sym + ') on ' + chain + ' is now live on Dex Eyes.\n' +
+      'Price ' + price(m.priceUsd != null ? m.priceUsd : t.priceUsd) + ' · Market cap ' + fmt.money(m.marketCap != null ? m.marketCap : t.marketCap) + ' · Liquidity ' + fmt.money(m.liquidityUsd != null ? m.liquidityUsd : t.liquidityUsd) + (ch != null ? ' · 24h ' + pct(ch) : '') + '\n\n' +
+      'Contract: ' + (t.address || '') + '\nSee the full safety report: ' + location.origin + '/token?chain=' + t.chain + '&address=' + (t.address || '') + '\n\n#' + chain.replace(/\s+/g, '') + ' #' + (t.symbol || 'token') + ' #DexEyes';
+  }
+  D.cards = { pnl: pnl, listing: listing, caption: caption };
 })();

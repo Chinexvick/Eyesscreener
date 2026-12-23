@@ -68,7 +68,7 @@
         '<div class="card pad"><dl class="kv"><div><dt>Contract</dt><dd class="mono" style="font-size:12px">' + fmt.short(address) + '</dd></div><div><dt>Holders</dt><dd>' + (t.holders && t.holders.count ? t.holders.count.toLocaleString('en-US') : '—') + '</dd></div>' +
         (a.facts && a.facts.ageDays != null ? '<div><dt>Pair age</dt><dd>' + (a.facts.ageDays > 60 ? Math.round(a.facts.ageDays / 30) + ' months' : a.facts.ageDays + ' days') + '</dd></div>' : '') +
         (a.facts && a.facts.top10Pct != null ? '<div><dt>Top 10 holders</dt><dd>' + a.facts.top10Pct + '%</dd></div>' : '') + '</dl>' +
-        '<div class="row" style="margin-top:16px"><button class="btn sm" id="tkWatch"></button><button class="btn ghost sm" id="tkCopy">Copy address</button><button class="btn ghost sm" id="tkPnl">Download 24h card</button>' + (t.listed || t.official ? '<button class="btn ghost sm" id="tkList">Listing card</button>' : '') +
+        '<div class="row" style="margin-top:16px"><button class="btn sm" id="tkWatch"></button><button class="btn ghost sm" id="tkCopy">Copy address</button><button class="btn ghost sm" id="tkPnl">Download 24h card</button>' + (t.listed || t.official ? '<button class="btn ghost sm" id="tkList">Listing card</button><button class="btn ghost sm" id="tkCap">Copy post text</button>' : '') +
         '<a class="btn ghost sm" href="/signal-alerts?chain=' + chain + '&address=' + address + '">Create alert</a>' +
         '<a class="btn ghost sm" href="/investigator?q=' + address + '">Full report</a></div>' +
         '<div class="links-row" style="margin-top:12px"><a class="btn ghost sm" href="' + fmt.esc(t.links.explorer) + '" target="_blank" rel="noopener">Explorer <svg><use href="#i-external"/></svg></a>' +
@@ -93,6 +93,7 @@
       });
     }
     card('#tkPnl', 'pnl'); card('#tkList', 'listing');
+    if ($('#tkCap')) $('#tkCap').addEventListener('click', function () { D.copy(D.cards.caption(Object.assign({ address: address, chain: chain }, t))); });
     $('#tkTf').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; D.$$('#tkTf button').forEach(function (x) { x.classList.toggle('active', x === b); }); tf = b.dataset.tf; loadChart(); });
     D.$$('#tkTf button').forEach(function (x) { x.classList.toggle('active', x.dataset.tf === tf); });
     loadChart();
