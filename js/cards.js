@@ -2,6 +2,7 @@
 (function () {
   var D = window.DEX, fmt = D.fmt;
   var W = 1200, H = 675, GOLD = '#f6c01b', GREEN = '#3ddc6b', RED = '#ff5a5f';
+  var HOST = /^(localhost|127\.)/.test(location.hostname) ? 'eyesscreener.vercel.app' : location.host, ORIGIN = /^(localhost|127\.)/.test(location.hostname) ? 'https://eyesscreener.vercel.app' : location.origin;
   var FONT = 'Inter, "Segoe UI", system-ui, sans-serif';
 
   function load(src) {
@@ -11,7 +12,7 @@
   function logoImage(t) {
     var list = [t.logo].concat(t.logoAlts || []).filter(Boolean);
     return list.reduce(function (p, u) {
-      return p.then(function (found) { return found || load('/api/img?u=' + encodeURIComponent(u)); });
+      return p.then(function (found) { return found || load(u.charAt(0) === '/' ? u : '/api/img?u=' + encodeURIComponent(u)); });
     }, Promise.resolve(null));
   }
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
@@ -65,7 +66,7 @@
   function pnl(t, candles) {
     var m = t.market || {}, ch = m.change && m.change.h24 != null ? m.change.h24 : t.change24h, up = (ch || 0) >= 0, col = up ? GREEN : RED;
     return Promise.all([logoImage(t), brandLogo()]).then(function (r) {
-      var b = base(), c = b.c; brand(c, r[1], location.host + ' · 24h performance');
+      var b = base(), c = b.c; brand(c, r[1], HOST + ' · 24h performance');
       badge(c, r[0], t, 60, 130, 96);
       c.fillStyle = '#f1f5f2'; c.font = '800 44px ' + FONT; c.fillText((t.name || t.symbol || '').slice(0, 22), 176, 168);
       c.fillStyle = '#93a398'; c.font = '600 22px ' + FONT; c.fillText((t.symbol || '') + ' · ' + ((D.CHAINS[t.chain] || {}).name || t.chain), 178, 204);
@@ -99,13 +100,13 @@
       // verified tick on the logo
       c.fillStyle = GREEN; c.beginPath(); c.arc(cx + 92, cy + 92, 26, 0, Math.PI * 2); c.fill(); c.strokeStyle = '#07100a'; c.lineWidth = 5; c.stroke();
       c.strokeStyle = '#07100a'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(cx + 81, cy + 92); c.lineTo(cx + 90, cy + 101); c.lineTo(cx + 105, cy + 82); c.stroke(); c.lineCap = 'butt';
-      brand(c, r[1], location.host);
+      brand(c, r[1], HOST);
       // badge pill sized to its text
       c.font = '800 20px ' + FONT; var label = '★  NOW LISTED ON DEX EYES', pw = c.measureText(label).width + 44;
       c.fillStyle = 'rgba(246,192,27,.16)'; rr(c, 60, 126, pw, 46, 23); c.fill(); c.strokeStyle = 'rgba(246,192,27,.5)'; c.lineWidth = 1.5; c.stroke();
       c.fillStyle = GOLD; c.fillText(label, 82, 156);
       // name (shrinks to fit the left column)
-      var name = (t.name || t.symbol || ''), size = 84; c.font = '800 ' + size + 'px ' + FONT; while (c.measureText(name).width > 640 && size > 38) { size -= 4; c.font = '800 ' + size + 'px ' + FONT; }
+      var name = String(t.name || t.symbol || '').replace(/^\$/, ''), size = 84; c.font = '800 ' + size + 'px ' + FONT; while (c.measureText(name).width > 640 && size > 38) { size -= 4; c.font = '800 ' + size + 'px ' + FONT; }
       c.fillStyle = '#f1f5f2'; c.fillText(name, 60, 262);
       c.fillStyle = GOLD; c.font = '800 40px ' + FONT; c.fillText(sym, 60, 316);
       var sw = c.measureText(sym).width; c.font = '700 20px ' + FONT; var cw = c.measureText(chain).width + 46, cxp = 60 + sw + 22;
@@ -129,7 +130,7 @@
     var ch = m.change && m.change.h24 != null ? m.change.h24 : t.change24h;
     return '★ NEW LISTING ON DEX EYES\n\n' + (t.name || sym) + ' (' + sym + ') on ' + chain + ' is now live on Dex Eyes.\n' +
       'Price ' + price(m.priceUsd != null ? m.priceUsd : t.priceUsd) + ' · Market cap ' + fmt.money(m.marketCap != null ? m.marketCap : t.marketCap) + ' · Liquidity ' + fmt.money(m.liquidityUsd != null ? m.liquidityUsd : t.liquidityUsd) + (ch != null ? ' · 24h ' + pct(ch) : '') + '\n\n' +
-      'Contract: ' + (t.address || '') + '\nSee the full safety report: ' + location.origin + '/token?chain=' + t.chain + '&address=' + (t.address || '') + '\n\n#' + chain.replace(/\s+/g, '') + ' #' + (t.symbol || 'token') + ' #DexEyes';
+      'Contract: ' + (t.address || '') + '\nSee the full safety report: ' + ORIGIN + '/token?chain=' + t.chain + '&address=' + (t.address || '') + '\n\n#' + chain.replace(/\s+/g, '') + ' #' + (t.symbol || 'token') + ' #DexEyes';
   }
   D.cards = { pnl: pnl, listing: listing, caption: caption };
 })();
