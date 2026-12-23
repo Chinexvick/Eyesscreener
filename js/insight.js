@@ -188,6 +188,38 @@
       '<p class="muted small" style="margin:-4px 0 10px">Estimated loss from buying and then selling, including tax and price impact. Based on current liquidity' + (x.sensibleBuyUsd ? '; about ' + fmt.money(x.sensibleBuyUsd) + ' moves the price 1%' : '') + '. Estimate only: real pools differ.</p>' + rows + '</div>';
   }
 
-  D.insight = { rules: rules, whales: whales, compact: compact, analyst: analyst, holderMap: holderMap, cost: cost,
-    all: function (t) { return analyst(t) + holderMap(t) + '<div class="split">' + rules(t) + cost(t) + '</div>' + whales(t); } };
+
+  // ---- Token profile: everything known about the contract ----
+  function profile(t) {
+    var p = t.profile; if (!p) return '';
+    var m = t.market || {}, E = fmt.esc, ex = D.CHAINS[t.chain] || {};
+    function row(k, v) { return v == null || v === '' ? '' : '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>'; }
+    function addr(a) { return a ? '<a class="mono" style="font-size:12px" target="_blank" rel="noopener" href="' + E(t.links.explorer.replace(/\/token\/.*/, '/address/') + a) + '">' + fmt.short(a) + '</a>' : null; }
+    function yn(v, good) { return v == null ? null : '<span class="' + ((v === good) ? 'up' : 'down') + '">' + (v ? 'Yes' : 'No') + '</span>'; }
+    var big = D.avatar({ symbol: t.symbol, name: t.name, logo: t.logo, logoAlts: t.logoAlts }, 'tk-ic-xl');
+    var tags = (p.categories || []).map(function (c) { return '<span class="chip-s" style="--c:#8a8a8a">' + E(c) + '</span>'; }).join('') + (p.verified ? '<span class="listed-badge">VERIFIED PROFILE</span>' : '');
+    var links = p.websites.map(function (u) { return '<a class="btn ghost sm" href="' + E(u) + '" target="_blank" rel="noopener nofollow">' + E(u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '')) + '</a>'; }).join('') +
+      p.socials.map(function (x) { return '<a class="btn ghost sm" href="' + E(x.url) + '" target="_blank" rel="noopener nofollow">' + E(x.type) + '</a>'; }).join('') +
+      (p.coingeckoId ? '<a class="btn ghost sm" href="https://www.coingecko.com/en/coins/' + E(p.coingeckoId) + '" target="_blank" rel="noopener nofollow">CoinGecko</a>' : '');
+    var age = p.createdAt ? fmt.date(new Date(p.createdAt).toISOString()) + ' (' + Math.max(0, Math.floor((Date.now() - p.createdAt) / 864e5)) + ' days ago)' : null;
+    var facts = row('Name', E(t.name)) + row('Symbol', E(t.symbol)) + row('Network', E(t.chainName)) +
+      row('Contract', '<span class="mono" style="font-size:12px;word-break:break-all">' + E(t.address) + '</span> <button class="btn ghost sm" data-copy="' + E(t.address) + '" type="button">Copy</button>') +
+      row('Decimals', p.decimals) + row('Total supply', p.totalSupply != null ? Number(p.totalSupply).toLocaleString('en-US', { maximumFractionDigits: 0 }) : null) +
+      row('Price', m.priceUsd != null ? fmt.price(m.priceUsd) : null) + row('Market cap / FDV', m.marketCap != null ? fmt.money(m.marketCap) : null) +
+      row('Holders', p.holderCount ? Number(p.holderCount).toLocaleString('en-US') : null) + row('LP holders', p.lpHolderCount) +
+      row('First trading pair', age) + row('Deployer', addr(p.deployer) && (addr(p.deployer) + (p.deployerPct != null ? ' · holds ' + Number(p.deployerPct).toFixed(2) + '%' : ''))) +
+      row('Owner', p.owner ? (/^0x0{40}$/.test(p.owner) || /dead$/i.test(p.owner) ? 'Renounced' : addr(p.owner)) : null) +
+      row('Source code verified', yn(p.flags.openSource, true)) + row('Upgradeable proxy', yn(p.flags.proxy, false)) + row('Can mint more', yn(p.flags.mintable, false)) +
+      row('Honeypot', yn(p.flags.honeypot, false)) + row('Data-source score', p.gtScore != null ? Math.round(p.gtScore) + '/100' : null);
+    var pools = p.pairs && p.pairs.length ? '<div class="table-wrap" style="margin-top:14px"><table class="wl-table"><thead><tr><th>Pool</th><th>Liquidity</th><th>24h volume</th><th>Price</th><th>Opened</th></tr></thead><tbody>' +
+      p.pairs.map(function (x) { return '<tr><td><a href="' + E(x.url || '#') + '" target="_blank" rel="noopener"><b>' + E(t.symbol) + ' / ' + E(x.quote || '?') + '</b></a><small class="muted" style="display:block">' + E(x.dex || '') + (x.version ? ' ' + E(x.version) : '') + '</small></td><td>' + fmt.money(x.liquidityUsd) + '</td><td>' + fmt.money(x.volume24h) + '</td><td>' + (x.priceUsd != null ? fmt.price(x.priceUsd) : '—') + '</td><td>' + (x.createdAt ? fmt.date(new Date(x.createdAt).toISOString()) : '—') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '';
+    return '<div class="card pad tk-profile"><h2 class="card-title"><svg><use href="#i-info"/></svg>Token profile</h2>' +
+      '<div class="tp-top">' + big + '<div style="min-width:0;flex:1"><h3 style="margin:0">' + E(t.name) + ' <small class="muted">' + E(t.symbol) + '</small></h3><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">' + tags + '</div>' +
+      (p.description ? '<p style="margin:10px 0 0;font-size:14px;line-height:1.6">' + E(p.description) + '</p>' : '<p class="muted" style="margin:10px 0 0;font-size:13.5px">No project description has been published for this token yet.</p>') +
+      (links ? '<div class="links-row" style="margin-top:12px">' + links + '</div>' : '') + '</div></div>' +
+      '<dl class="kv tp-kv" style="margin-top:16px">' + facts + '</dl>' + pools + '</div>';
+  }
+
+  D.insight = { rules: rules, whales: whales, compact: compact, analyst: analyst, holderMap: holderMap, cost: cost, profile: profile,
+    all: function (t) { return profile(t) + analyst(t) + holderMap(t) + '<div class="split">' + rules(t) + cost(t) + '</div>' + whales(t); } };
 })();

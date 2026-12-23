@@ -201,6 +201,7 @@
     return '<img class="' + cls + '" src="' + fmt.esc(srcs[0]) + '" alt="" loading="lazy" referrerpolicy="no-referrer" data-alts="' + fmt.esc(srcs.slice(1).join('|')) + '" data-sym="' + fmt.esc(sym) + '" data-tc="' + tc + '" onerror="DEX.imgFail(this)" onload="if(this.naturalWidth&&this.naturalWidth<8)DEX.imgFail(this)" />';
   }
   // Try the next image source, then fall back to a letter avatar.
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-copy]'); if (b) copy(b.dataset.copy); });
   function imgFail(img) {
     var alts = (img.getAttribute('data-alts') || '').split('|').filter(Boolean);
     if (alts.length) { img.setAttribute('data-alts', alts.slice(1).join('|')); img.src = alts[0]; return; }
