@@ -5,8 +5,26 @@
   var body = $('#tkBody'), tf = '24H', t = null, candles = null;
 
   function icon(s) { return s === 'good' ? '#i-check' : s === 'warn' ? '#i-alert' : '#i-x'; }
+  function setMeta(sel, attr, val) {
+    var el = document.head.querySelector(sel);
+    if (!el) { el = document.createElement(sel.indexOf('link') === 0 ? 'link' : 'meta'); var m = sel.match(/\[(\w+(?::\w+)?)="([^"]+)"\]/); if (m) el.setAttribute(m[1], m[2]); document.head.appendChild(el); }
+    el.setAttribute(attr, val);
+  }
+  function seo(title, desc, noindex) {
+    document.title = title;
+    var url = location.origin + '/token?chain=' + encodeURIComponent(chain) + '&address=' + encodeURIComponent((address || '').toLowerCase());
+    setMeta('meta[name="description"]', 'content', desc);
+    setMeta('meta[property="og:title"]', 'content', title);
+    setMeta('meta[property="og:description"]', 'content', desc);
+    setMeta('meta[name="twitter:title"]', 'content', title);
+    setMeta('meta[name="twitter:description"]', 'content', desc);
+    setMeta('meta[property="og:url"]', 'content', url);
+    setMeta('link[rel="canonical"]', 'href', url);
+    setMeta('meta[name="robots"]', 'content', noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large');
+  }
   function notFound(msg, status) {
-    document.title = 'Token not found — Dex Eyes';
+    document.title = 'Token not found | Dex Eyes';
+    seo('Token not found | Dex Eyes', 'This token could not be found.', true);
     body.innerHTML = '<div class="card not-found"><div class="empty-state"><div class="big"><svg><use href="#i-search"/></svg></div><h3>' + (status === 404 || !address ? 'Token not found' : 'Could not load this token') + '</h3><p>' + fmt.esc(msg) + '</p><a class="btn" href="/">Back to the screener</a></div></div>';
   }
   if (!/^0x[0-9a-fA-F]{40}$/.test(address) || !D.CHAINS[chain]) return notFound('That link does not point to a valid token. Search for it in the box above.');
@@ -17,7 +35,8 @@
     var logo = D.avatar({ symbol: t.symbol, name: t.name, logo: t.logo, logoAlts: t.logoAlts }, 'tk-ic-lg');
     var socials = (t.links.socials || []).map(function (s) { return '<a class="btn ghost sm" href="' + fmt.esc(s.url) + '" target="_blank" rel="noopener nofollow">' + fmt.esc(s.type) + '</a>'; }).join('');
     var site = t.links.website ? '<a class="btn ghost sm" href="' + fmt.esc(t.links.website) + '" target="_blank" rel="noopener nofollow">Website</a>' : '';
-    document.title = t.name + ' (' + t.symbol + ') — Dex Eyes';
+    var seoDesc = t.name + ' (' + t.symbol + ') on ' + t.chainName + ': live price' + (m.priceUsd != null ? ' ' + fmt.price(m.priceUsd) : '') + ', safety score ' + (a.score == null ? 'n/a' : a.score + '/100') + ', buy and sell tax, max buy, max wallet, top holders and whale moves. Free token report by Dex Eyes.';
+    seo(t.name + ' (' + t.symbol + ') price, risk and holders | Dex Eyes', seoDesc, false);
     $('#tkCrumb').textContent = t.name;
     var chg = m.change ? m.change.h24 : null;
 
