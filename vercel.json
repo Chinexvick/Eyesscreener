@@ -3,7 +3,7 @@
   "outputDirectory": ".",
   "cleanUrls": true,
   "functions": {
-    "api/[...slug].js": {
+    "api/index.js": {
       "maxDuration": 30
     }
   },
@@ -46,6 +46,12 @@
       "source": "/ai-investigator",
       "destination": "/investigator",
       "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "/api/index?__p=:path*"
     }
   ]
 }
