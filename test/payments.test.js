@@ -107,7 +107,7 @@ test('a payment made before the order existed is rejected', async () => {
 test('listing order creates a live listing once paid; duplicate listings are refused', async () => {
   const user = await setup();
   setRpcHandler(fakeChain({ [H(12)]: bnbTx({ bnb: 0.06 }) }));
-  const token = { chain: 'bsc', address: '0xcbb6afd32a53485681104f97cf52d2b0d28ef92f', name: 'Test Coin', symbol: 'tst', website: 'https://example.com', logoUrl: 'javascript:alert(1)' };
+  const token = { chain: 'bsc', address: '0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82', name: 'Test Coin', symbol: 'tst', website: 'https://example.com', logoUrl: 'javascript:alert(1)' };
   const o = await createOrder(user, { kind: 'listing', currency: 'BNB', payer: PAYER, token });
   assert.equal(o.usd, 30);
   assert.equal(o.meta.logo_url, null, 'unsafe URLs are dropped');
@@ -117,6 +117,7 @@ test('listing order creates a live listing once paid; duplicate listings are ref
   assert.equal(l.symbol, 'TST');
   assert.equal(l.status, 'live');
   await assert.rejects(() => createOrder(user, { kind: 'listing', currency: 'BNB', payer: PAYER, token }), /already listed/);
+  await assert.rejects(() => createOrder(user, { kind: 'listing', currency: 'BNB', payer: PAYER, token: { chain: 'bsc', address: '0xcbb6afd32a53485681104f97cf52d2b0d28ef92f' } }), /already an official/);
 });
 
 test('another account cannot claim a payer wallet that has an open order', async () => {

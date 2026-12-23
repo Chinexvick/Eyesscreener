@@ -27,7 +27,7 @@
         '<div><dt>Market cap</dt><dd>' + fmt.money(m.marketCap) + '</dd></div><div><dt>Holders</dt><dd>' + (t.holders && t.holders.count ? t.holders.count.toLocaleString('en-US') : '—') + '</dd></div>' +
         '<div><dt>Dex Eyes signal</dt><dd>' + (t.signal != null ? t.signal + '/100' : '—') + '</dd></div><div><dt>Top 10 holders</dt><dd>' + (a.facts.top10Pct != null ? a.facts.top10Pct + '%' : '—') + '</dd></div></dl></div>' +
       (watchOut.length ? '<div class="card pad"><h2 class="card-title"><svg><use href="#i-alert"/></svg>What to watch out for</h2><ul class="tick-list">' + watchOut.slice(0, 6).map(function (w) { return '<li><svg><use href="#i-alert"/></svg><span>' + fmt.esc(w) + '</span></li>'; }).join('') + '</ul></div>' : '') + '</div></div>' : '') +
-      '<div class="split">' + D.insight.rules(t) + D.insight.whales(t) + '</div>' +
+      D.insight.all(t) +
       others + '</div>';
     var wb = $('#aiWatch'); function paint() { wb.textContent = D.watch.has(t.chain, t.address) ? 'Remove from watchlist' : 'Add to watchlist'; }
     wb.addEventListener('click', function () { var on = D.watch.toggle(t.chain, t.address, t.symbol); if (on === 'blocked') return; paint(); D.toast(on ? 'Added to Watchlist' : 'Removed from Watchlist'); }); paint();
