@@ -68,7 +68,7 @@
         '<div class="card pad"><dl class="kv"><div><dt>Contract</dt><dd class="mono" style="font-size:12px">' + fmt.short(address) + '</dd></div><div><dt>Holders</dt><dd>' + (t.holders && t.holders.count ? t.holders.count.toLocaleString('en-US') : '—') + '</dd></div>' +
         (a.facts && a.facts.ageDays != null ? '<div><dt>Pair age</dt><dd>' + (a.facts.ageDays > 60 ? Math.round(a.facts.ageDays / 30) + ' months' : a.facts.ageDays + ' days') + '</dd></div>' : '') +
         (a.facts && a.facts.top10Pct != null ? '<div><dt>Top 10 holders</dt><dd>' + a.facts.top10Pct + '%</dd></div>' : '') + '</dl>' +
-        '<div class="row" style="margin-top:16px"><button class="btn sm" id="tkWatch"></button><button class="btn ghost sm" id="tkCopy">Copy address</button>' +
+        '<div class="row" style="margin-top:16px"><button class="btn sm" id="tkWatch"></button><button class="btn ghost sm" id="tkCopy">Copy address</button><button class="btn ghost sm" id="tkPnl">Download 24h card</button>' + (t.listed || t.official ? '<button class="btn ghost sm" id="tkList">Listing card</button>' : '') +
         '<a class="btn ghost sm" href="/signal-alerts?chain=' + chain + '&address=' + address + '">Create alert</a>' +
         '<a class="btn ghost sm" href="/investigator?q=' + address + '">Full report</a></div>' +
         '<div class="links-row" style="margin-top:12px"><a class="btn ghost sm" href="' + fmt.esc(t.links.explorer) + '" target="_blank" rel="noopener">Explorer <svg><use href="#i-external"/></svg></a>' +
@@ -83,6 +83,16 @@
     wl.addEventListener('click', function () { var on = D.watch.toggle(chain, address, t.symbol); if (on === 'blocked') return; paintW(); D.toast(on ? t.name + ' added to Watchlist' : t.name + ' removed from Watchlist'); });
     paintW();
     $('#tkCopy').addEventListener('click', function () { D.copy(address); });
+    function card(id, kind) {
+      var b = $(id); if (!b) return;
+      b.addEventListener('click', function () {
+        b.disabled = true; var old = b.textContent; b.textContent = 'Preparing…';
+        var done = function () { b.disabled = false; b.textContent = old; };
+        var run = function (cs) { return D.cards[kind](t, cs); };
+        (kind === 'pnl' && !candles && t.market && t.market.pairAddress ? D.api('chart?chain=' + chain + '&pool=' + t.market.pairAddress + '&tf=24H').then(function (c) { return run(c.candles); }, function () { return run(null); }) : run(candles)).then(done, function () { done(); D.toast('Could not create the image'); });
+      });
+    }
+    card('#tkPnl', 'pnl'); card('#tkList', 'listing');
     $('#tkTf').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; D.$$('#tkTf button').forEach(function (x) { x.classList.toggle('active', x === b); }); tf = b.dataset.tf; loadChart(); });
     D.$$('#tkTf button').forEach(function (x) { x.classList.toggle('active', x.dataset.tf === tf); });
     loadChart();
