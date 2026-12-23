@@ -28,35 +28,49 @@
   function fail(e) { toast(e.message || 'Something went wrong'); }
 
   // ---------- sign in / first-time setup ----------
+  // One sign-in. Step 1 email, then (first time only) setup key and create password, otherwise password.
   function authView(note) {
-    body.innerHTML = '<div class="card pad" style="max-width:460px;margin:0 auto"><div class="seg-inline" id="adMode"><button data-m="in" class="active">Sign in</button><button data-m="setup">First-time setup</button></div>' +
-      (note ? '<p class="note" style="margin:12px 0 0">' + E(note) + '</p>' : '') +
-      '<form id="adForm" autocomplete="on" style="margin-top:14px"><div class="form-grid">' +
-      '<label class="field full"><span>Admin email</span><input class="input" id="adEmail" type="email" autocomplete="username" required /></label>' +
-      '<label class="field full" id="rowKey" hidden><span>Setup key</span><input class="input mono" id="adKey" type="password" autocomplete="off" spellcheck="false" /></label>' +
-      '<label class="field full"><span id="pwLabel">Password</span><input class="input" id="adPass" type="password" autocomplete="current-password" required /></label>' +
-      '<label class="field full" id="rowPass2" hidden><span>Repeat password</span><input class="input" id="adPass2" type="password" autocomplete="new-password" /></label></div>' +
-      '<p class="note" id="adHelp" style="margin:10px 0 0"></p><p class="form-err" id="adErr" hidden style="margin-top:10px"></p>' +
-      '<button class="btn wide-btn" id="adGo" type="submit" style="margin-top:14px">Sign in</button></form></div>';
-    var mode = 'in';
-    function paint() {
-      $('#rowKey').hidden = $('#rowPass2').hidden = mode === 'in';
-      $('#pwLabel').textContent = mode === 'in' ? 'Password' : 'Create a password';
-      $('#adPass').autocomplete = mode === 'in' ? 'current-password' : 'new-password';
-      $('#adGo').textContent = mode === 'in' ? 'Sign in' : 'Create admin access';
-      $('#adHelp').textContent = mode === 'in' ? '' : 'Use the admin email and the private setup key you were given. Choose a password of at least 10 characters with a letter and a number. This only works once, for the approved admin email.';
-      D.$$('#adMode button').forEach(function (b) { b.classList.toggle('active', b.dataset.m === mode); });
+    var email = '', ticket = '';
+    body.innerHTML = '<div class="au-wrap"><div class="au-card"><img class="au-logo" src="/assets/brand/dexeyes-mark.png" alt="" width="64" height="64" /><div id="auHead"></div><div id="auBody"></div><p class="au-foot">Restricted area. Every attempt is logged.</p></div></div>';
+    function head(t, sub) { $('#auHead').innerHTML = '<h1 class="au-h">' + E(t) + '</h1><p class="au-sub">' + E(sub) + '</p>' + (note ? '<p class="au-note">' + E(note) + '</p>' : ''); note = ''; }
+    function form(html, btn, submit, back) {
+      $('#auBody').innerHTML = '<form id="auForm" autocomplete="on">' + html + '<p class="au-err" id="auErr" hidden></p><button class="au-btn" id="auGo" type="submit">' + E(btn) + '</button>' + (back ? '<button class="au-link" id="auBack" type="button">Use a different email</button>' : '') + '</form>';
+      var f = $('#auForm'), first = f.querySelector('input'); if (first) first.focus();
+      if (back) $('#auBack').addEventListener('click', stepEmail);
+      f.addEventListener('submit', function (e) {
+        e.preventDefault(); var err = $('#auErr'), go = $('#auGo'); err.hidden = true; go.disabled = true; var old = go.textContent; go.textContent = 'Please wait…';
+        Promise.resolve().then(submit).catch(function (x) { err.textContent = x.message; err.hidden = false; go.disabled = false; go.textContent = old; });
+      });
     }
-    $('#adMode').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { mode = b.dataset.m; paint(); } });
-    $('#adForm').addEventListener('submit', function (e) {
-      e.preventDefault(); var err = $('#adErr'); err.hidden = true;
-      var email = $('#adEmail').value.trim(), pass = $('#adPass').value;
-      if (mode === 'setup' && pass !== $('#adPass2').value) { err.textContent = 'The two passwords do not match.'; err.hidden = false; return; }
-      var go = $('#adGo'); go.disabled = true;
-      var req = mode === 'in' ? D.api('admin/login', { body: { email: email, password: pass } }) : D.api('admin/setup', { body: { email: email, key: $('#adKey').value, password: pass } });
-      req.then(start).catch(function (x) { err.textContent = x.message; err.hidden = false; go.disabled = false; });
-    });
-    paint();
+    function stepEmail() {
+      head('Admin sign in', 'Enter your admin email to continue.');
+      form('<label class="au-f"><span>Email</span><input id="auEmail" type="email" autocomplete="username" placeholder="you@example.com" required value="' + E(email) + '" /></label>', 'Continue', function () {
+        email = $('#auEmail').value.trim().toLowerCase();
+        return D.api('admin/start', { body: { email: email } }).then(function (r) { r.step === 'key' ? stepKey() : stepPassword(); });
+      });
+    }
+    function stepKey() {
+      head('First-time setup', 'This is the first time this email is used. Enter the private setup key you were given.');
+      form('<div class="au-who">' + E(email) + '</div><label class="au-f"><span>Setup key</span><input id="auKey" type="password" autocomplete="off" spellcheck="false" required /></label>', 'Next', function () {
+        return D.api('admin/key', { body: { email: email, key: $('#auKey').value } }).then(function (r) { ticket = r.ticket; stepCreate(); });
+      }, true);
+    }
+    function stepCreate() {
+      head('Create your password', 'Key accepted. Choose a password you will use from now on.');
+      form('<div class="au-who">' + E(email) + '</div><label class="au-f"><span>New password</span><input id="auP1" type="password" autocomplete="new-password" minlength="10" required /><small>At least 10 characters, with a letter and a number.</small></label>' +
+        '<label class="au-f"><span>Repeat password</span><input id="auP2" type="password" autocomplete="new-password" required /></label>', 'Save and sign in', function () {
+        var p1 = $('#auP1').value, p2 = $('#auP2').value;
+        if (p1 !== p2) throw new Error('The two passwords do not match.');
+        return D.api('admin/setup', { body: { email: email, ticket: ticket, password: p1, password2: p2 } }).then(start);
+      });
+    }
+    function stepPassword() {
+      head('Welcome back', 'Enter your password to open the console.');
+      form('<div class="au-who">' + E(email) + '</div><label class="au-f"><span>Password</span><input id="auPw" type="password" autocomplete="current-password" required /></label>', 'Sign in', function () {
+        return D.api('admin/login', { body: { email: email, password: $('#auPw').value } }).then(start);
+      }, true);
+    }
+    stepEmail();
   }
 
   // ---------- console ----------

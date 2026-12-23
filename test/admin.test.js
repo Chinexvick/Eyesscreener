@@ -18,15 +18,23 @@ test.before(() => {
 });
 test.after(() => { globalThis.fetch = realFetch; });
 const fakeRes = () => ({ cookie: '', setHeader(k, v) { if (k === 'Set-Cookie') this.cookie = v; } });
+const KEY = 'setup-key-0123456789abcdef';
+const setupAdmin = async (pw = 'Strong-pass-123') => { const { ticket } = await adm.adminVerifyKey(req, { email: 'boss@example.com', key: KEY }); return adm.adminSetup(req, null, { email: 'boss@example.com', ticket, password: pw, password2: pw }); };
 const req = { headers: {}, socket: { remoteAddress: '1.2.3.4' }, method: 'POST' };
 
 test('admin setup needs the allow-listed email and the private key, and works only once', async () => {
   clearMemoryCache(); await freshDb();
   assert.ok(isAdminEmail('BOSS@example.com'));
-  await assert.rejects(() => adm.adminSetup(req, null, { email: 'boss@example.com', key: 'wrong-key', password: 'Strong-pass-123' }), /not valid/);
-  await assert.rejects(() => adm.adminSetup(req, null, { email: 'other@example.com', key: 'setup-key-0123456789abcdef', password: 'Strong-pass-123' }), /not valid/);
-  await assert.rejects(() => adm.adminSetup(req, null, { email: 'boss@example.com', key: 'setup-key-0123456789abcdef', password: 'short1' }), /at least 10/);
-  const u = await adm.adminSetup(req, null, { email: 'boss@example.com', key: 'setup-key-0123456789abcdef', password: 'Strong-pass-123' });
+  assert.equal((await adm.adminStart(req, { email: 'boss@example.com' })).step, 'key');
+  assert.equal((await adm.adminStart(req, { email: 'stranger@example.com' })).step, 'password');
+  await assert.rejects(() => adm.adminVerifyKey(req, { email: 'boss@example.com', key: 'wrong-key' }), /not valid/);
+  await assert.rejects(() => adm.adminVerifyKey(req, { email: 'other@example.com', key: KEY }), /not valid/);
+  const t = (await adm.adminVerifyKey(req, { email: 'boss@example.com', key: KEY })).ticket;
+  await assert.rejects(() => adm.adminSetup(req, null, { email: 'boss@example.com', ticket: 'forged.ticket', password: 'Strong-pass-123', password2: 'Strong-pass-123' }), /not valid/);
+  await assert.rejects(() => adm.adminSetup(req, null, { email: 'boss@example.com', ticket: t, password: 'short1', password2: 'short1' }), /at least 10/);
+  await assert.rejects(() => adm.adminSetup(req, null, { email: 'boss@example.com', ticket: t, password: 'Strong-pass-123', password2: 'Different-123' }), /do not match/);
+  const u = await adm.adminSetup(req, null, { email: 'boss@example.com', ticket: t, password: 'Strong-pass-123', password2: 'Strong-pass-123' });
+  assert.equal((await adm.adminStart(req, { email: 'boss@example.com' })).step, 'password');
   assert.equal(u.email, 'boss@example.com');
   assert.equal((await adm.adminLogin(req, fakeRes(), { email: 'boss@example.com', password: 'Strong-pass-123' })).email, 'boss@example.com');
   await assert.rejects(() => adm.adminLogin(req, fakeRes(), { email: 'boss@example.com', password: 'wrong-pass-123' }), /Incorrect/);
@@ -34,12 +42,12 @@ test('admin setup needs the allow-listed email and the private key, and works on
   assert.ok((await adm.currentAdmin({ headers: { cookie: r.cookie.split(';')[0] } })).id);
   assert.equal(await adm.currentAdmin({ headers: { cookie: 'dex_admin=bad.sig' } }), null);
   assert.equal(await adm.currentAdmin({ headers: {} }), null);
-  await assert.rejects(() => adm.adminSetup(req, null, { email: 'boss@example.com', key: 'setup-key-0123456789abcdef', password: 'Another-pass-123' }), /already set up/);
+  await assert.rejects(() => adm.adminVerifyKey(req, { email: 'boss@example.com', key: KEY }), /not valid/);
 });
 
 test('admin sees orders, wallets with several payments, flags, and can grant or revoke Pro', async () => {
   clearMemoryCache(); await freshDb();
-  const admin = await adm.adminSetup(req, null, { email: 'boss@example.com', key: 'setup-key-0123456789abcdef', password: 'Strong-pass-123' });
+  const admin = await setupAdmin();
   const user = await one(`INSERT INTO users (email, name, pass_hash) VALUES ('buyer@b.co','Buyer','x') RETURNING *`);
   const a = await createOrder(user, { kind: 'pro', plan: 'pro_1m', currency: 'BNB', payer: PAYER });
   setRpcHandler(fakeChain({ [H(1)]: bnbTx({ bnb: 0.02 }), [H(2)]: bnbTx({ bnb: 0.02 }) }));
@@ -81,7 +89,7 @@ test('admin sees orders, wallets with several payments, flags, and can grant or 
 
 test('manual approval needs a reason and grants Pro exactly once', async () => {
   clearMemoryCache(); await freshDb();
-  const admin = await adm.adminSetup(req, null, { email: 'boss@example.com', key: 'setup-key-0123456789abcdef', password: 'Strong-pass-123' });
+  const admin = await setupAdmin();
   const user = await one(`INSERT INTO users (email, name, pass_hash) VALUES ('buyer@b.co','Buyer','x') RETURNING *`);
   const o = await createOrder(user, { kind: 'pro', plan: 'pro_3m', currency: 'USDT', payer: PAYER });
   await assert.rejects(() => adm.approveOrder(req, admin, o.id, ''), /reason/);
