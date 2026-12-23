@@ -53,8 +53,6 @@
     return D.api('tokens?chain=' + chain + '&tab=' + tab).then(function (r) {
       if (my !== seq) return;
       rows = r.rows; loaded = true; render();
-      $('#updNote').textContent = 'Updated ' + new Date(r.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' · refreshes every 30s';
-      $('#liveClock').textContent = new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
     }).catch(function (e) {
       if (my !== seq) return;
       if (first || !rows.length) { body.innerHTML = ''; box.innerHTML = D.errorBox(e, true); }
