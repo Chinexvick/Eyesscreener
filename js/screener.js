@@ -77,7 +77,7 @@
   // ----- right rail -----
   function miniRow(r, i, kind) {
     var link = D.tokenUrl(r.chain, r.address);
-    return '<li><span class="n">' + (i + 1) + '</span>' + D.avatar({ symbol: r.symbol, logo: r.logo }, 'tok-ic') +
+    return '<li><span class="n">' + (i + 1) + '</span>' + D.avatar({ symbol: r.symbol, logo: r.logo, logoAlts: r.logoAlts }, 'tok-ic') +
       '<b><a href="' + link + '">' + fmt.esc(r.symbol) + '</a></b>' +
       (kind === 'new' ? '<span class="ago">' + fmt.age(r.createdAt) + '</span>' : '<span class="' + ((r.change24h || 0) >= 0 ? 'up' : 'down') + '">' + fmt.pct(r.change24h) + '</span>') + '</li>';
   }
@@ -101,7 +101,7 @@
   D.config().then(function (c) {
     if (c.comingSoon && c.comingSoon.length) {
       $('#comingSoon').hidden = false;
-      $('#comingRow').innerHTML = c.comingSoon.map(function (t) { return '<div class="tok">' + D.avatar({ symbol: t.symbol, logo: t.logo }, 'tok-ic') + '<div class="tok-txt"><b>' + fmt.esc(t.name) + '</b><small>' + fmt.esc(t.note) + '</small></div></div>'; }).join('');
+      $('#comingRow').innerHTML = c.comingSoon.map(function (t) { return '<div class="tok">' + D.avatar({ symbol: t.symbol, logo: t.logo, logoAlts: t.logoAlts }, 'tok-ic') + '<div class="tok-txt"><b>' + fmt.esc(t.name) + '</b><small>' + fmt.esc(t.note) + '</small></div></div>'; }).join('');
     }
   }).catch(function () {});
 

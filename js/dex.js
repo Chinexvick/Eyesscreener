@@ -195,9 +195,17 @@
   function avatar(t, cls) {
     cls = cls || 'tok-ic';
     var sym = (t.symbol || '?').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?';
-    var fall = '<span class="' + cls + ' letter" style="--tc:hsl(' + hue(t.symbol || t.name || '?') + ' 55% 42%)">' + fmt.esc(sym) + '</span>';
-    if (!t.logo) return fall;
-    return '<span class="' + cls + '-wrap" style="display:contents"><img class="' + cls + '" src="' + fmt.esc(t.logo) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=this.nextElementSibling.outerHTML" />' + '<template>' + fall + '</template></span>';
+    var tc = 'hsl(' + hue(t.symbol || t.name || '?') + ' 55% 42%)';
+    var srcs = [t.logo].concat(t.logoAlts || []).filter(Boolean);
+    if (!srcs.length) return '<span class="' + cls + ' letter" style="--tc:' + tc + '">' + fmt.esc(sym) + '</span>';
+    return '<img class="' + cls + '" src="' + fmt.esc(srcs[0]) + '" alt="" loading="lazy" referrerpolicy="no-referrer" data-alts="' + fmt.esc(srcs.slice(1).join('|')) + '" data-sym="' + fmt.esc(sym) + '" data-tc="' + tc + '" onerror="DEX.imgFail(this)" onload="if(this.naturalWidth&&this.naturalWidth<8)DEX.imgFail(this)" />';
+  }
+  // Try the next image source, then fall back to a letter avatar.
+  function imgFail(img) {
+    var alts = (img.getAttribute('data-alts') || '').split('|').filter(Boolean);
+    if (alts.length) { img.setAttribute('data-alts', alts.slice(1).join('|')); img.src = alts[0]; return; }
+    var sp = document.createElement('span'); sp.className = img.className + ' letter'; sp.style.setProperty('--tc', img.getAttribute('data-tc')); sp.textContent = img.getAttribute('data-sym');
+    img.replaceWith(sp);
   }
   function riskPill(r) {
     if (!r) return '<span class="pill unknown">Unknown</span>';
@@ -229,7 +237,7 @@
     var tags = (r.official ? '<span class="tok-badge">OFFICIAL</span>' : r.listed ? '<span class="tok-badge">LISTED</span>' : '');
     return '<tr data-k="' + fmt.esc(r.chain + ':' + r.address.toLowerCase()) + '">' +
       (rank != null ? '<td class="c-rank">' + rank + '</td>' : '') +
-      '<td class="c-token"><a class="tok" href="' + tokenUrl(r.chain, r.address) + '">' + avatar({ symbol: r.symbol, name: r.name, logo: r.logo }, 'tok-ic') +
+      '<td class="c-token"><a class="tok" href="' + tokenUrl(r.chain, r.address) + '">' + avatar({ symbol: r.symbol, name: r.name, logo: r.logo, logoAlts: r.logoAlts }, 'tok-ic') +
       '<div class="tok-txt"><b>' + fmt.esc(r.name) + tags + '</b><small>' + fmt.esc(r.symbol) + chainTag(r.chain) + '</small></div></a></td>' +
       '<td class="c-price">' + (r.noPair ? '<span class="muted">No pair yet</span>' : fmt.price(r.priceUsd)) + '</td>' +
       '<td class="c-chg ' + (r.change24h == null ? '' : r.change24h >= 0 ? 'up' : 'down') + '">' + fmt.pct(r.change24h) + '</td>' +
@@ -391,7 +399,7 @@
     chain: function () { return chain; }, setChain: function (c) { chain = c; store.set('dex-chain', c); paintChain(); },
     user: function () { return user; }, ready: ready, isPro: isPro, loadUser: loadUser, setUser: setUser,
     authModal: authModal, requireLogin: requireLogin, needPro: needPro, modal: modal, closeModal: closeModal, toast: toast,
-    alerts: alerts, watch: watch, avatar: avatar, riskPill: riskPill, ring: ring, chainTag: chainTag, tokenUrl: tokenUrl, copy: copy, signalColor: signalColor,
+    alerts: alerts, watch: watch, avatar: avatar, imgFail: imgFail, riskPill: riskPill, ring: ring, chainTag: chainTag, tokenUrl: tokenUrl, copy: copy, signalColor: signalColor,
     loadingRows: loadingRows, rowHtml: rowHtml, actsHtml: actsHtml, bindStars: bindStars, lineChart: lineChart, errorBox: errorBox, every: every,
     on: function (ev, fn) { document.addEventListener('dex:' + ev, fn); }
   };

@@ -15,7 +15,7 @@
   }
   D.api('tokens?chain=bsc&tab=listed&all=1').then(function (r) {
     var others = r.rows.filter(function (x) { return x.address.toLowerCase() !== ADDR; });
-    $('#eyList').innerHTML = others.map(function (x) { return '<a class="tok" href="' + D.tokenUrl(x.chain, x.address) + '" style="padding:6px 0">' + D.avatar({ symbol: x.symbol, logo: x.logo }, 'tok-ic') + '<div class="tok-txt"><b>' + fmt.esc(x.name) + '</b><small>' + fmt.esc(x.symbol) + D.chainTag(x.chain) + '</small></div></a>'; }).join('') || '<p class="muted">More official tokens are joining soon.</p>';
+    $('#eyList').innerHTML = others.map(function (x) { return '<a class="tok" href="' + D.tokenUrl(x.chain, x.address) + '" style="padding:6px 0">' + D.avatar({ symbol: x.symbol, logo: x.logo, logoAlts: x.logoAlts }, 'tok-ic') + '<div class="tok-txt"><b>' + fmt.esc(x.name) + '</b><small>' + fmt.esc(x.symbol) + D.chainTag(x.chain) + '</small></div></a>'; }).join('') || '<p class="muted">More official tokens are joining soon.</p>';
   }).catch(function () {});
   load(); D.every(load, 60000);
 })();

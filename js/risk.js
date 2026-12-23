@@ -32,7 +32,7 @@
     $('#rList').innerHTML = list.length ? list.slice(0, state.shown).map(function (r) {
       var w = D.watch.has(r.chain, r.address), score = r.risk && r.risk.score != null ? r.risk.score : null;
       return '<div class="rr-row"' + (state.hl === r.address ? ' style="background:var(--yellow-soft)"' : '') + '>' +
-        '<a class="tok" href="' + D.tokenUrl(r.chain, r.address) + '">' + D.avatar({ symbol: r.symbol, logo: r.logo }, 'tok-ic') + '<div class="tok-txt"><b>' + fmt.esc(r.name) + '</b><small>' + fmt.esc(r.symbol) + ' · ' + fmt.money(r.liquidityUsd) + ' liquidity</small></div></a>' +
+        '<a class="tok" href="' + D.tokenUrl(r.chain, r.address) + '">' + D.avatar({ symbol: r.symbol, logo: r.logo, logoAlts: r.logoAlts }, 'tok-ic') + '<div class="tok-txt"><b>' + fmt.esc(r.name) + '</b><small>' + fmt.esc(r.symbol) + ' · ' + fmt.money(r.liquidityUsd) + ' liquidity</small></div></a>' +
         (score != null ? '<div class="gauge sm c-' + colOf(r) + '" style="--p:' + score + '"><div><b>' + score + '</b></div></div>' : '<span class="pill unknown">n/a</span>') +
         '<div class="tags meterwrap">' + ((r.tags || []).map(function (t) { return '<span class="chip-s c-' + t.status + '">' + fmt.esc(t.tag) + '</span>'; }).join('') || (score != null ? '<span class="chip-s c-good">No issues found</span>' : '<span class="chip-s" style="--c:var(--muted)">Not scanned yet</span>')) + '</div>' +
         '<div class="acts"><a class="act" href="/investigator?q=' + r.address + '" aria-label="Investigate"><svg><use href="#i-brain"/></svg></a>' +

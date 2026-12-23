@@ -13,7 +13,7 @@
     $('#aCount').textContent = rules.length ? rules.length + ' saved' : '';
     $('#aRules').innerHTML = rules.length ? rules.map(function (r) {
       var res = results.filter(function (x) { return x.rule.id === r.id; })[0], q = res && res.quote;
-      return '<div class="rule" data-id="' + r.id + '">' + D.avatar({ symbol: r.symbol, logo: q && q.logo }, 'tok-ic') +
+      return '<div class="rule" data-id="' + r.id + '">' + D.avatar({ symbol: r.symbol, logo: q && q.logo, logoAlts: q && q.logoAlts }, 'tok-ic') +
         '<div class="txt"><b>' + fmt.esc(r.symbol) + '</b>' + D.chainTag(r.chain) + ' ' + LABEL[r.cond](r.value) +
         '<small>' + (res && res.hit ? '<span class="t-good">● Triggered now</span> · ' : '') + (q && !q.noPair ? 'Now ' + fmt.price(q.priceUsd) + ' · ' + fmt.pct(q.change24h) : r.on ? 'Checking…' : 'Paused') + '</small></div>' +
         '<button class="switch" role="switch" aria-checked="' + r.on + '" data-act="toggle" aria-label="Enable alert"></button>' +

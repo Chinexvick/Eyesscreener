@@ -14,7 +14,7 @@
   function render() {
     var m = t.market || {}, a = t.analysis, col = a.score == null ? 'warn' : a.score >= 75 ? 'good' : a.score >= 50 ? 'warn' : 'bad';
     var bad = a.flags.filter(function (f) { return f.status === 'bad'; }).length, warn = a.flags.filter(function (f) { return f.status === 'warn'; }).length;
-    var logo = t.logo ? '<img class="tk-ic-lg" src="' + fmt.esc(t.logo) + '" alt="" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'" />' : '<span class="tk-ic-lg letter" style="--tc:hsl(' + (t.symbol.charCodeAt(0) * 37 % 360) + ' 50% 40%)">' + fmt.esc(t.symbol.slice(0, 2)) + '</span>';
+    var logo = D.avatar({ symbol: t.symbol, name: t.name, logo: t.logo, logoAlts: t.logoAlts }, 'tk-ic-lg');
     var socials = (t.links.socials || []).map(function (s) { return '<a class="btn ghost sm" href="' + fmt.esc(s.url) + '" target="_blank" rel="noopener nofollow">' + fmt.esc(s.type) + '</a>'; }).join('');
     var site = t.links.website ? '<a class="btn ghost sm" href="' + fmt.esc(t.links.website) + '" target="_blank" rel="noopener nofollow">Website</a>' : '';
     document.title = t.name + ' (' + t.symbol + ') — Dex Eyes';
@@ -55,6 +55,7 @@
         '<div class="links-row" style="margin-top:12px"><a class="btn ghost sm" href="' + fmt.esc(t.links.explorer) + '" target="_blank" rel="noopener">Explorer <svg><use href="#i-external"/></svg></a>' +
         '<a class="btn ghost sm" href="' + fmt.esc(t.links.swap) + '" target="_blank" rel="noopener">Trade <svg><use href="#i-external"/></svg></a>' +
         (t.links.dexscreener ? '<a class="btn ghost sm" href="' + fmt.esc(t.links.dexscreener) + '" target="_blank" rel="noopener">DexScreener <svg><use href="#i-external"/></svg></a>' : '') + site + socials + '</div></div></div></div>' +
+      '<div class="split">' + D.insight.rules(t) + D.insight.whales(t) + '</div>' +
       (t.listed ? '' : '<div class="card pad row between" style="gap:14px"><div><b>Is this your token?</b><p class="muted small" style="margin:4px 0 0">Get the Dex Eyes listing badge and a spot in the Listed tab for $30.</p></div><a class="btn sm" href="/list-token?chain=' + chain + '&address=' + address + '">List this token</a></div>') +
       '<p class="disclaimer">Market data from public DEX feeds, security checks from GoPlus. Automated, not financial advice.</p></div>';
 

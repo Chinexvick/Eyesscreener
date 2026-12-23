@@ -13,7 +13,7 @@
     out.innerHTML = '<div class="grid" style="gap:14px">' +
       '<div class="card pad"><div class="report-head">' +
         (a.score != null ? '<div class="gauge c-' + col + '" style="--p:' + a.score + '"><div><b>' + a.score + '</b><small>Safety score</small></div></div>' : '') +
-        '<div class="info"><h2>' + D.avatar({ symbol: t.symbol, logo: t.logo }, 'tok-ic') + fmt.esc(t.name) + ' <span class="muted" style="font-size:14px;font-weight:500">' + fmt.esc(t.symbol) + '</span>' + D.chainTag(t.chain) + '<span class="chip-s c-' + col + '">' + fmt.esc(a.verdict) + '</span></h2>' +
+        '<div class="info"><h2>' + D.avatar({ symbol: t.symbol, logo: t.logo, logoAlts: t.logoAlts }, 'tok-ic') + fmt.esc(t.name) + ' <span class="muted" style="font-size:14px;font-weight:500">' + fmt.esc(t.symbol) + '</span>' + D.chainTag(t.chain) + '<span class="chip-s c-' + col + '">' + fmt.esc(a.verdict) + '</span></h2>' +
         '<p>' + fmt.esc(a.summary) + '</p><span class="addr" id="copyAddr" title="Copy address"><svg><use href="#i-copy"/></svg>' + fmt.short(t.address) + '</span></div></div>' +
         '<div class="row" style="margin-top:16px"><button class="btn sm" id="aiWatch"></button>' +
         '<a class="btn ghost sm" href="/signal-alerts?chain=' + t.chain + '&address=' + t.address + '">Create alert</a>' +
@@ -27,6 +27,7 @@
         '<div><dt>Market cap</dt><dd>' + fmt.money(m.marketCap) + '</dd></div><div><dt>Holders</dt><dd>' + (t.holders && t.holders.count ? t.holders.count.toLocaleString('en-US') : '—') + '</dd></div>' +
         '<div><dt>Dex Eyes signal</dt><dd>' + (t.signal != null ? t.signal + '/100' : '—') + '</dd></div><div><dt>Top 10 holders</dt><dd>' + (a.facts.top10Pct != null ? a.facts.top10Pct + '%' : '—') + '</dd></div></dl></div>' +
       (watchOut.length ? '<div class="card pad"><h2 class="card-title"><svg><use href="#i-alert"/></svg>What to watch out for</h2><ul class="tick-list">' + watchOut.slice(0, 6).map(function (w) { return '<li><svg><use href="#i-alert"/></svg><span>' + fmt.esc(w) + '</span></li>'; }).join('') + '</ul></div>' : '') + '</div></div>' : '') +
+      '<div class="split">' + D.insight.rules(t) + D.insight.whales(t) + '</div>' +
       others + '</div>';
     var wb = $('#aiWatch'); function paint() { wb.textContent = D.watch.has(t.chain, t.address) ? 'Remove from watchlist' : 'Add to watchlist'; }
     wb.addEventListener('click', function () { var on = D.watch.toggle(t.chain, t.address, t.symbol); if (on === 'blocked') return; paint(); D.toast(on ? 'Added to Watchlist' : 'Removed from Watchlist'); }); paint();
