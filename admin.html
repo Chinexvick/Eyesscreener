@@ -3,42 +3,20 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Admin | Dex Eyes</title>
-  <meta name="description" content="Dex Eyes admin: payments, listings and members." />
-  <meta name="theme-color" content="#050805" />
-  <meta name="robots" content="noindex, nofollow" />
-  <link rel="canonical" href="https://eyesscreener.vercel.app/admin" />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://eyesscreener.vercel.app/admin" />
-  <meta property="og:locale" content="en_US" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Dex Eyes: See Everything. Invest Wisely." />
-  <meta name="twitter:title" content="Admin | Dex Eyes" />
-  <meta name="twitter:description" content="Dex Eyes admin: payments, listings and members." />
-  <meta name="twitter:image" content="https://eyesscreener.vercel.app/assets/brand/og-image.png" />
-  <meta name="application-name" content="Dex Eyes" />
-  <meta name="apple-mobile-web-app-title" content="Dex Eyes" />
-  <meta property="og:site_name" content="Dex Eyes" />
-  <meta property="og:title" content="Admin | Dex Eyes" />
-  <meta property="og:description" content="Dex Eyes admin: payments, listings and members." />
-  <meta property="og:image" content="https://eyesscreener.vercel.app/assets/brand/og-image.png" />
-  <meta name="twitter:card" content="summary_large_image" />
+  <title>Admin console</title>
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="referrer" content="no-referrer" />
   <link rel="icon" type="image/png" href="/assets/brand/favicon.png" />
-  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png" />
-  <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/styles.css" />
   <link rel="stylesheet" href="/css/pages.css" />
   <link rel="stylesheet" href="/css/dex.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
   <script>
-    try { document.documentElement.dataset.theme = localStorage.getItem('dex-theme') || 'dark'; } catch (e) { document.documentElement.dataset.theme = 'dark'; }
+    try { document.documentElement.dataset.theme = localStorage.getItem('dex-theme') || 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }
   </script>
 </head>
-<body data-page="more">
-  <!-- Icon sprite -->
+<body class="admin-bare" data-page="admin">
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
@@ -100,92 +78,14 @@
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.400-5.700M20 4v5h-5"/></symbol>
   </svg>
 
-  <!-- ===== Header ===== -->
-  <header class="topbar">
-    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><svg><use href="#i-menu"/></svg></button>
-    <a class="brand" href="/" aria-label="Dex Eyes home">
-      <img class="brand-logo" src="/assets/brand/dexeyes-logo.jpg" alt="Dex Eyes" width="150" height="50" />
-    </a>
-    <div class="global-search" id="gSearch">
-      <svg><use href="#i-search"/></svg>
-      <input id="globalSearch" type="search" placeholder="Search token name, symbol or contract address..." autocomplete="off" aria-label="Search tokens" />
-      <div class="search-pop" id="searchPop" hidden></div>
-    </div>
-    <div class="topbar-right">
-      <label class="chain-select" title="Chain">
-        <span class="chain-dot" id="chainDot"></span>
-        <select id="chainSelect" aria-label="Select chain">
-          <option value="bsc">BNB Chain</option>
-          <option value="ethereum">Ethereum</option>
-          <option value="base">Base</option>
-          <option value="polygon">Polygon</option>
-          <option value="arbitrum">Arbitrum</option>
-          <option value="optimism">Optimism</option>
-          <option value="avalanche">Avalanche</option>
-        </select>
-        <svg class="chev"><use href="#i-chev-down"/></svg>
-      </label>
-      <button class="icon-btn" id="themeBtn" aria-label="Toggle theme"><svg><use href="#i-sun"/></svg></button>
-      <a class="icon-btn" href="/signal-alerts" id="alertsBtn" aria-label="Signal alerts"><svg><use href="#i-bell"/></svg><span class="badge" id="alertBadge" hidden>0</span></a>
-      <a class="btn-list" href="/list-token"><svg><use href="#i-plus"/></svg><span>List Token</span></a>
-      <div class="acct-wrap">
-        <button class="acct-btn" id="acctBtn" aria-haspopup="true" aria-expanded="false"><svg><use href="#i-user"/></svg><span id="acctLabel">Sign in</span></button>
-        <div class="acct-menu" id="acctMenu" hidden></div>
-      </div>
-    </div>
-  </header>
-
-  <div class="layout no-rail">
-    <!-- ===== Sidebar ===== -->
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-head">
-        <img src="/assets/brand/dexeyes-logo.jpg" alt="Dex Eyes" height="40" class="sb-logo" />
-        <button class="icon-btn" id="closeMenu" aria-label="Close menu"><svg><use href="#i-x"/></svg></button>
-      </div>
-      <nav class="nav">
-        <a href="/home" data-key="home"><svg><use href="#i-home"/></svg>Home</a>
-        <a href="/" data-key="screener"><svg><use href="#i-bars"/></svg>Screener</a>
-        <a href="/investigator" data-key="scan"><svg><use href="#i-brain"/></svg>Investigator</a>
-        <a href="/risk-radar" data-key="risk"><svg><use href="#i-shield"/></svg>Risk Radar</a>
-        <a href="/stocks" data-key="stocks"><svg><use href="#i-stocks"/></svg>Stocks<span class="pro-tag">PRO</span></a>
-        <a href="/forex" data-key="forex"><svg><use href="#i-forex"/></svg>Forex</a>
-        <a href="/signal-alerts" data-key="alerts"><svg><use href="#i-bell"/></svg>Signal Alerts</a>
-        <a href="/watchlist" data-key="watchlist"><svg><use href="#i-star"/></svg>Watchlist<span class="nav-count" id="navWatchCount" hidden></span></a>
-        <a href="/academy" data-key="academy"><svg><use href="#i-cap"/></svg>Crypto Academy</a>
-        <a href="/list-token" data-key="list"><svg><use href="#i-tag"/></svg>List Your Token</a>
-        <a href="/pro" data-key="pro"><svg><use href="#i-crown"/></svg>Go Pro</a>
-        <a href="/more" class="more active" aria-current="page" data-key="more"><svg><use href="#i-grid"/></svg>More<svg class="chev"><use href="#i-chev-right"/></svg></a>
-      </nav>
-      <a class="promo" href="/eyes" aria-label="Explore $EYES">
-        <img src="/assets/brand/eyes-token.jpg" alt="$EYES token" loading="lazy" />
-        <span class="promo-btn">Explore $EYES <svg><use href="#i-arrow-right"/></svg></span>
-      </a>
-      <div class="sidebar-token">
-        <img src="/assets/brand/dexeyes-mark.png" alt="" width="36" height="36" />
-        <div><b>Dex Eyes</b><small>See. Analyse. Invest wisely.</small></div>
-      </div>
-    </aside>
-    <div class="scrim" id="scrim"></div>
-
-
-    <main class="page">
-      <div class="page-head"><div><h1>Admin</h1><p>Payments, listings and members.</p></div></div>
-      <div id="adBody"><div class="card pad"><div class="skel" style="height:70px"></div></div></div>
-    </main>
-  </div>
-
-  <!-- ===== Mobile bottom nav ===== -->
-  <nav class="bottom-nav">
-    <a href="/home" data-key="home"><svg><use href="#i-home"/></svg>Home</a>
-    <a href="/" data-key="screener"><svg><use href="#i-bars"/></svg>Screener</a>
-    <a href="/investigator" data-key="scan"><svg><use href="#i-brain"/></svg>Scan</a>
-    <a href="/watchlist" data-key="watchlist"><svg><use href="#i-star"/></svg>Watchlist</a>
-    <a href="/more" id="bnMore" data-key="more"><svg><use href="#i-grid"/></svg>More</a>
-  </nav>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script src="/js/dex.js"></script>
+  <header class="ad-top">
+  <div class="ad-brand"><img src="/assets/brand/dexeyes-mark.png" alt="" width="34" height="34" /><b>Dex Eyes</b><span>Admin console</span></div>
+  <div class="ad-top-r"><span id="adWho" class="muted"></span><button class="btn ghost sm" id="adTheme" type="button">Theme</button><button class="btn ghost sm" id="adLogout" type="button" hidden>Sign out</button></div>
+</header>
+<main class="ad-wrap">
+  <div id="adBody"><div class="card pad"><div class="skel" style="height:70px"></div></div></div>
+  <p class="ad-foot">Private area. Not linked from the public site. Sessions last 8 hours.</p>
+</main>
   <script src="js/admin.js"></script>
 </body>
 </html>

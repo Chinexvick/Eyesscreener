@@ -12,7 +12,7 @@
   }
   function seo(title, desc, noindex) {
     document.title = title;
-    var url = location.origin + '/token?chain=' + encodeURIComponent(chain) + '&address=' + encodeURIComponent((address || '').toLowerCase());
+    var url = location.origin + '/token?chain=' + encodeURIComponent(chain) + '&address=' + encodeURIComponent(/^0x/.test(address || '') ? address.toLowerCase() : (address || ''));
     setMeta('meta[name="description"]', 'content', desc);
     setMeta('meta[property="og:title"]', 'content', title);
     setMeta('meta[property="og:description"]', 'content', desc);
@@ -27,7 +27,7 @@
     seo('Token not found | Dex Eyes', 'This token could not be found.', true);
     body.innerHTML = '<div class="card not-found"><div class="empty-state"><div class="big"><svg><use href="#i-search"/></svg></div><h3>' + (status === 404 || !address ? 'Token not found' : 'Could not load this token') + '</h3><p>' + fmt.esc(msg) + '</p><a class="btn" href="/">Back to the screener</a></div></div>';
   }
-  if (!/^0x[0-9a-fA-F]{40}$/.test(address) || !D.CHAINS[chain]) return notFound('That link does not point to a valid token. Search for it in the box above.');
+  if (!D.isAddr(address) || !D.CHAINS[chain]) return notFound('That link does not point to a valid token. Search for it in the box above.');
 
   function render() {
     var m = t.market || {}, a = t.analysis, col = a.score == null ? 'warn' : a.score >= 75 ? 'good' : a.score >= 50 ? 'warn' : 'bad';

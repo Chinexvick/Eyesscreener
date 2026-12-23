@@ -58,7 +58,7 @@
       '<div class="ins-chips">' + chips.join('') + '</div></div>';
   }
 
-  function addr(t, a) { return '<a class="mono" href="' + esc(D.CHAINS[t.chain].explorer) + '/address/' + esc(a) + '" target="_blank" rel="noopener">' + esc(fmt.short(a)) + '</a>'; }
+  function addr(t, a) { return '<a class="mono" href="' + esc(D.CHAINS[t.chain].explorer) + (D.CHAINS[t.chain].explorerAddr || '/address/') + esc(a) + '" target="_blank" rel="noopener">' + esc(fmt.short(a)) + '</a>'; }
 
   function whales(t) {
     var d = t.details; if (!d) return '';
@@ -150,7 +150,7 @@
     var svg = '<svg class="hm" viewBox="' + (minX - 12) + ' ' + (minY - 12) + ' ' + w + ' ' + h + '" role="img" aria-label="Map of the largest holders">' +
       placed.map(function (p) {
         var n = p.n, big = p.r > 30;
-        return '<a href="' + esc(ex) + '/address/' + esc(n.address) + '" target="_blank" rel="noopener"><g class="hm-b hm-' + p.type + '"><title>' + esc(n.label) + ' · ' + n.percent + '% · ' + esc(fmt.short(n.address)) + (n.usd != null ? ' · ' + fmt.money(n.usd) : '') + '</title>' +
+        return '<a href="' + esc(ex) + (D.CHAINS[t.chain].explorerAddr || '/address/') + esc(n.address) + '" target="_blank" rel="noopener"><g class="hm-b hm-' + p.type + '"><title>' + esc(n.label) + ' · ' + n.percent + '% · ' + esc(fmt.short(n.address)) + (n.usd != null ? ' · ' + fmt.money(n.usd) : '') + '</title>' +
           '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + p.r.toFixed(1) + '"/>' +
           '<text x="' + p.x.toFixed(1) + '" y="' + (p.y + (big ? -2 : 4)).toFixed(1) + '" class="hm-p" style="font-size:' + Math.max(10, Math.min(20, p.r / 2.6)).toFixed(0) + 'px">' + n.percent + '%</text>' +
           (big ? '<text x="' + p.x.toFixed(1) + '" y="' + (p.y + 14).toFixed(1) + '" class="hm-t">' + esc(n.label === 'Liquidity pool' ? 'Pool' : n.label === 'Burn address' ? 'Burned' : n.label) + '</text>' : '') + '</g></a>';
@@ -194,7 +194,7 @@
     var p = t.profile; if (!p) return '';
     var m = t.market || {}, E = fmt.esc, ex = D.CHAINS[t.chain] || {};
     function row(k, v) { return v == null || v === '' ? '' : '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>'; }
-    function addr(a) { return a ? '<a class="mono" style="font-size:12px" target="_blank" rel="noopener" href="' + E(t.links.explorer.replace(/\/token\/.*/, '/address/') + a) + '">' + fmt.short(a) + '</a>' : null; }
+    function addr(a) { return a ? '<a class="mono" style="font-size:12px" target="_blank" rel="noopener" href="' + E(t.links.explorer.replace(/\/token\/.*/, D.CHAINS[t.chain].explorerAddr || '/address/') + a) + '">' + fmt.short(a) + '</a>' : null; }
     function yn(v, good) { return v == null ? null : '<span class="' + ((v === good) ? 'up' : 'down') + '">' + (v ? 'Yes' : 'No') + '</span>'; }
     var big = D.avatar({ symbol: t.symbol, name: t.name, logo: t.logo, logoAlts: t.logoAlts }, 'tk-ic-xl');
     var tags = (p.categories || []).map(function (c) { return '<span class="chip-s" style="--c:#8a8a8a">' + E(c) + '</span>'; }).join('') + (p.verified ? '<span class="listed-badge">VERIFIED PROFILE</span>' : '');

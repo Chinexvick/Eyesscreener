@@ -299,3 +299,12 @@ i.hm-rest { background: rgba(255, 255, 255, .12); }
 .tp-kv > div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid rgba(127,127,127,.15); font-size: 13.5px; }
 .tp-kv dt { color: var(--muted); flex: none; } .tp-kv dd { margin: 0; text-align: right; min-width: 0; }
 @media (max-width: 720px) { .tp-kv { grid-template-columns: 1fr; } .tp-top { flex-direction: column; } }
+
+/* ===== Admin ===== */
+.ad-bars { display: flex; align-items: flex-end; gap: 6px; height: 170px; margin-top: 12px; }
+.ad-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 6px; }
+.ad-col i { display: block; width: 100%; max-width: 28px; background: linear-gradient(180deg, #ffc400, #c98f00); border-radius: 5px 5px 2px 2px; min-height: 1px; }
+.ad-col small { font-size: 10px; color: var(--muted); }
+.ad-order dl.kv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#adTabs button { position: relative; }
+#adTabs .nav-count { margin-left: 6px; }

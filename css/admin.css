@@ -1,0 +1,12 @@
+/* Admin console: standalone page, no platform chrome. */
+body.admin-bare { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; min-height: 100vh; }
+.ad-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 22px; background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 5; }
+.ad-brand { display: flex; align-items: center; gap: 10px; } .ad-brand b { font-family: var(--font-brand, inherit); font-size: 17px; } .ad-brand span { font-size: 12px; padding: 3px 9px; border-radius: 99px; background: var(--yellow-soft, #fff4c9); color: var(--text); font-weight: 600; }
+.ad-top-r { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.ad-wrap { max-width: 1180px; margin: 0 auto; padding: 24px 18px 40px; }
+.ad-wrap .grid { display: grid; gap: 14px; } .ad-wrap .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ad-wrap .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ad-foot { margin-top: 28px; text-align: center; font-size: 12px; color: var(--muted); }
+.ad-wrap .stat { padding: 16px; } .ad-wrap .stat small { display: block; color: var(--muted); font-size: 12px; } .ad-wrap .stat b { display: block; font-size: 24px; margin-top: 4px; font-family: var(--font-brand, inherit); } .ad-wrap .stat .delta { font-size: 12px; }
+@media (max-width: 860px) { .ad-wrap .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ad-wrap .split { grid-template-columns: 1fr; } .ad-top { padding: 10px 14px; } }
+.ad-toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #111; color: #fff; padding: 11px 18px; border-radius: 12px; font-size: 14px; z-index: 50; box-shadow: 0 10px 30px rgba(0,0,0,.3); }

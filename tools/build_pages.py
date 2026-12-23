@@ -78,6 +78,37 @@ def main():
   <meta name="application-name" content="Dex Eyes" />
   <meta name="apple-mobile-web-app-title" content="Dex Eyes" />
   {ld}"""
+        if meta.get("layout") == "bare":
+            bare_scripts = "".join('  <script src="%s"></script>\n' % sc for sc in meta.get("scripts", "").split())
+            bare = f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{meta["title"]}</title>
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="referrer" content="no-referrer" />
+  <link rel="icon" type="image/png" href="/assets/brand/favicon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+  <link rel="stylesheet" href="/css/dex.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+  <script>
+    try {{ document.documentElement.dataset.theme = localStorage.getItem('dex-theme') || 'light'; }} catch (e) {{ document.documentElement.dataset.theme = 'light'; }}
+  </script>
+</head>
+<body class="admin-bare" data-page="admin">
+  {sprite}
+  {body.strip()}
+{bare_scripts}</body>
+</html>
+"""
+            bare = bare.replace('src="assets/', 'src="/assets/')
+            with open(os.path.join(ROOT, name), "w", encoding="utf-8") as f:
+                f.write(bare)
+            print("wrote", name, "(standalone)")
+            continue
         scripts = "".join('  <script src="%s"></script>\n' % s for s in meta.get("scripts", "").split())
         out = f"""<!doctype html>
 <html lang="en">
@@ -86,7 +117,7 @@ def main():
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>{meta["title"]}</title>
   <meta name="description" content="{meta["desc"]}" />
-  <meta name="theme-color" content="#050805" />
+  <meta name="theme-color" content="#ffffff" />
   {seo}<meta property="og:site_name" content="Dex Eyes" />
   <meta property="og:title" content="{meta["title"]}" />
   <meta property="og:description" content="{meta["desc"]}" />
@@ -102,7 +133,7 @@ def main():
   <link rel="stylesheet" href="/css/pages.css" />
   <link rel="stylesheet" href="/css/dex.css" />
   <script>
-    try {{ document.documentElement.dataset.theme = localStorage.getItem('dex-theme') || 'dark'; }} catch (e) {{ document.documentElement.dataset.theme = 'dark'; }}
+    try {{ document.documentElement.dataset.theme = localStorage.getItem('dex-theme') || 'light'; }} catch (e) {{ document.documentElement.dataset.theme = 'light'; }}
   </script>
 </head>
 <body data-page="{key}">

@@ -68,7 +68,17 @@ test('a transaction hash cannot be used twice, and wrong chain data is rejected'
   setRpcHandler(fakeChain({ [H(7)]: bnbTx({ bnb: 0.02 }) }));
   assert.equal((await submitTx(user, a.id, H(7), WAIT)).status, 'paid');
   const b = await createOrder(user, { kind: 'pro', plan: 'pro_1m', currency: 'BNB', payer: PAYER });
-  await assert.rejects(() => submitTx(user, b.id, H(7), WAIT), /already used/);
+  await assert.rejects(() => submitTx(user, b.id, H(7), WAIT), /already been used/);
+  // another account trying the same hash is refused and flagged for the admin
+  const other = await one(`INSERT INTO users (email, name, pass_hash) VALUES ('thief@b.co','T','x') RETURNING *`);
+  const c = await createOrder(other, { kind: 'pro', plan: 'pro_1m', currency: 'BNB', payer: '0x2222222222222222222222222222222222222222' });
+  await assert.rejects(() => submitTx(other, c.id, H(7), WAIT), /already been used/);
+  const flags = await query(`SELECT kind, user_id FROM payment_flags WHERE kind = 'tx_reuse'`);
+  assert.equal(flags.length, 2);
+  assert.ok(flags.some((f) => f.user_id === other.id));
+  // the same wallet may pay again with a new hash (monthly renewal)
+  setRpcHandler(fakeChain({ [H(7)]: bnbTx({ bnb: 0.02 }), [H(70)]: bnbTx({ bnb: 0.02 }) }));
+  assert.equal((await submitTx(user, b.id, H(70), WAIT)).status, 'paid');
   await assert.rejects(() => submitTx(user, b.id, '0x1234', WAIT), /transaction hash/);
 });
 

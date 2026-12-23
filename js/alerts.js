@@ -86,7 +86,7 @@
 
   // prefill from ?chain=&address=
   var qs = new URLSearchParams(location.search);
-  if (/^0x[0-9a-fA-F]{40}$/.test(qs.get('address') || '')) {
+  if (D.isAddr(qs.get('address') || '')) {
     $('#aToken').value = qs.get('address');
     D.api('token?chain=' + (qs.get('chain') || 'bsc') + '&address=' + qs.get('address')).then(function (t) { picked = { q: t.address, chain: t.chain, address: t.address, symbol: t.symbol, name: t.name }; $('#aToken').value = t.address; $('#aPicked').textContent = t.name + ' (' + t.symbol + ') on ' + t.chainName; }).catch(function () {});
   }

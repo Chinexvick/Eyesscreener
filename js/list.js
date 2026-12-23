@@ -14,7 +14,7 @@
   var t;
   function lookup() {
     var a = $('#lAddr').value.trim(), ch = $('#lChain').value, box = $('#lPreview');
-    if (!/^0x[0-9a-fA-F]{40}$/.test(a)) { box.innerHTML = ''; return; }
+    if (!D.isAddr(a)) { box.innerHTML = ''; return; }
     box.innerHTML = '<span class="spin"></span> <span class="muted small">Looking up the contract…</span>';
     D.api('token?chain=' + ch + '&address=' + a).then(function (r) {
       box.innerHTML = '<div class="status-card s-paid"><span class="ico"><svg><use href="#i-check"/></svg></span><div><h3>' + fmt.esc(r.name) + ' (' + fmt.esc(r.symbol) + ') found on ' + fmt.esc(r.chainName) + '</h3><p>' + (r.listed ? 'This token is already listed on Dex Eyes.' : 'Safety score ' + (r.analysis.score != null ? r.analysis.score + '/100' : 'unavailable') + '. Name and symbol will be filled in for you.') + '</p></div></div>';
@@ -26,7 +26,7 @@
 
   $('#listForm').addEventListener('submit', function (e) {
     e.preventDefault(); var err = $('#lErr'); err.hidden = true;
-    if (!/^0x[0-9a-fA-F]{40}$/.test($('#lAddr').value.trim())) { err.textContent = 'Enter a valid contract address (0x followed by 40 characters)'; err.hidden = false; return; }
+    if (!D.isAddr($('#lAddr').value.trim())) { err.textContent = 'Enter a valid contract address (0x… for EVM chains, or the Solana mint address)'; err.hidden = false; return; }
     token = { chain: $('#lChain').value, address: $('#lAddr').value.trim(), name: $('#lName').value, symbol: $('#lSym').value, logoUrl: $('#lLogo').value, website: $('#lWeb').value, twitter: $('#lTw').value, telegram: $('#lTg').value, description: $('#lDesc').value };
     D.requireLogin(function () { $('#lsForm').hidden = true; $('#lsPay').hidden = false; $('#lsPick').hidden = false; $('#lMount').innerHTML = ''; var sv = D.store.get('dex-payer', ''); if (sv) $('#lPayer').value = sv; window.scrollTo({ top: 0, behavior: 'smooth' }); });
   });

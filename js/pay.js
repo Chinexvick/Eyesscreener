@@ -34,7 +34,7 @@
           '<div class="addr-box"><span id="payAddr">' + fmt.esc(o.payTo) + '</span><button type="button" id="copyPay">Copy</button></div>' +
           '<div class="warn-box" style="margin-top:14px"><b>Important:</b> send only on <b>BNB Smart Chain (BEP-20)</b>, from the wallet <span class="mono">' + fmt.short(o.payer) + '</span> you entered. Payments from other wallets or other networks can\'t be matched. This order expires in <b id="cd">—</b>.</div></div>' +
           '<div class="card pay-box"><h3 style="margin:0 0 10px;font-size:15px">2. Paste your transaction hash</h3>' +
-          '<form id="txForm" autocomplete="off"><label class="field"><span>Transaction hash</span><input class="input mono" id="txHash" placeholder="0x…" value="' + fmt.esc(o.txHash || '') + '" ' + (o.status === 'verifying' ? 'readonly' : '') + ' spellcheck="false" /></label>' +
+          '<form id="txForm" autocomplete="off"><label class="field" style="margin-bottom:10px"><span>Wallet you paid from</span><input class="input mono" id="txPayer" value="' + fmt.esc(o.payer || '') + '" ' + (o.status === 'verifying' ? 'readonly' : '') + ' spellcheck="false" autocomplete="off" /></label><label class="field"><span>Transaction hash</span><input class="input mono" id="txHash" placeholder="0x…" value="' + fmt.esc(o.txHash || '') + '" ' + (o.status === 'verifying' ? 'readonly' : '') + ' spellcheck="false" /></label>' +
           '<p class="form-err" id="txErr" hidden style="margin-top:10px"></p>' +
           '<button class="btn wide-btn" type="submit" id="txGo" style="margin-top:12px"' + (o.status === 'verifying' ? ' disabled' : '') + '>Verify payment</button></form>' +
           '<p class="note" style="margin:12px 0 0">Find the hash in your wallet under the transaction, or on <a href="https://bscscan.com" target="_blank" rel="noopener" style="text-decoration:underline">BscScan</a>. Verification takes a few seconds once the transaction has 3 confirmations.</p></div></div>') +
@@ -50,7 +50,7 @@
       if (f) f.addEventListener('submit', function (e) {
         e.preventDefault(); var err = $('#txErr', el), go = $('#txGo', el); err.hidden = true;
         var h = $('#txHash', el).value.trim(); go.disabled = true; go.textContent = 'Verifying…';
-        D.api('orders/' + cur.id + '/tx', { body: { txHash: h } }).then(function (r) { update(r.order); }).catch(function (x) { err.textContent = x.message; err.hidden = false; go.disabled = false; go.textContent = 'Verify payment'; });
+        D.api('orders/' + cur.id + '/tx', { body: { txHash: h, payer: ($('#txPayer', el) || {}).value } }).then(function (r) { update(r.order); }).catch(function (x) { err.textContent = x.message; err.hidden = false; go.disabled = false; go.textContent = 'Verify payment'; });
       });
       var rs = $('#payRestart', el); if (rs) rs.addEventListener('click', function () { if (opts.onRestart) opts.onRestart(); });
       tick();

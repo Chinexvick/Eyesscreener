@@ -19,7 +19,8 @@
     polygon: { name: 'Polygon', short: 'POL', color: '#8247E5', native: 'POL' },
     arbitrum: { name: 'Arbitrum', short: 'ARB', color: '#28A0F0', native: 'ETH' },
     optimism: { name: 'Optimism', short: 'OP', color: '#FF0420', native: 'ETH' },
-    avalanche: { name: 'Avalanche', short: 'AVAX', color: '#E84142', native: 'AVAX' }
+    avalanche: { name: 'Avalanche', short: 'AVAX', color: '#E84142', native: 'AVAX' },
+    solana: { name: 'Solana', short: 'SOL', color: '#14F195', native: 'SOL', explorerAddr: '/account/' }
   };
   var chain = store.get('dex-chain', 'bsc');
   if (!CHAINS[chain]) chain = 'bsc';
@@ -170,6 +171,7 @@
   }
 
   // ---------- watchlist ----------
+  var isAddr = function (a) { return /^0x[0-9a-fA-F]{40}$/.test(a || '') || /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a || ''); };
   var wKey = function (c, a) { return c + ':' + String(a).toLowerCase(); };
   var watch = {
     list: function () { return store.get('dex-watch', []); },
@@ -336,7 +338,7 @@
 
     var tb = $('#themeBtn');
     if (tb) tb.addEventListener('click', function () { setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); });
-    setTheme(document.documentElement.dataset.theme || 'dark');
+    setTheme(document.documentElement.dataset.theme || 'light');
 
     var sel = $('#chainSelect');
     if (sel) sel.addEventListener('change', function () { chain = sel.value; store.set('dex-chain', chain); paintChain(); document.dispatchEvent(new CustomEvent('dex:chain', { detail: chain })); });
@@ -400,7 +402,7 @@
     chain: function () { return chain; }, setChain: function (c) { chain = c; store.set('dex-chain', c); paintChain(); },
     user: function () { return user; }, ready: ready, isPro: isPro, loadUser: loadUser, setUser: setUser,
     authModal: authModal, requireLogin: requireLogin, needPro: needPro, modal: modal, closeModal: closeModal, toast: toast,
-    alerts: alerts, watch: watch, avatar: avatar, imgFail: imgFail, riskPill: riskPill, ring: ring, chainTag: chainTag, tokenUrl: tokenUrl, copy: copy, signalColor: signalColor,
+    isAddr: isAddr, alerts: alerts, watch: watch, avatar: avatar, imgFail: imgFail, riskPill: riskPill, ring: ring, chainTag: chainTag, tokenUrl: tokenUrl, copy: copy, signalColor: signalColor,
     loadingRows: loadingRows, rowHtml: rowHtml, actsHtml: actsHtml, bindStars: bindStars, lineChart: lineChart, errorBox: errorBox, every: every,
     on: function (ev, fn) { document.addEventListener('dex:' + ev, fn); }
   };
