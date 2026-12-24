@@ -4,7 +4,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var E = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
   var fmt = { esc: E, short: function (a) { return a ? a.slice(0, 6) + '…' + a.slice(-4) : ''; }, date: function (s) { return new Date(s).toLocaleDateString(); } };
-  var CH = { bsc: 'BNB Chain', ethereum: 'Ethereum', base: 'Base', polygon: 'Polygon', arbitrum: 'Arbitrum', optimism: 'Optimism', avalanche: 'Avalanche', solana: 'Solana' };
+  var CH = { bsc: 'BNB Chain', ethereum: 'Ethereum', base: 'Base', polygon: 'Polygon', arbitrum: 'Arbitrum', optimism: 'Optimism', avalanche: 'Avalanche', robinhood: 'Robinhood Chain', solana: 'Solana' };
   var D = {
     $$: function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); },
     CHAINS: Object.keys(CH).reduce(function (o, k) { o[k] = { name: CH[k] }; return o; }, {}),

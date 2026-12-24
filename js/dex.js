@@ -20,6 +20,7 @@
     arbitrum: { name: 'Arbitrum', short: 'ARB', color: '#28A0F0', native: 'ETH' },
     optimism: { name: 'Optimism', short: 'OP', color: '#FF0420', native: 'ETH' },
     avalanche: { name: 'Avalanche', short: 'AVAX', color: '#E84142', native: 'AVAX' },
+    robinhood: { name: 'Robinhood Chain', short: 'HOOD', color: '#CCFF00', native: 'ETH' },
     solana: { name: 'Solana', short: 'SOL', color: '#14F195', native: 'SOL', explorerAddr: '/account/' }
   };
   // view = what the header picker shows ('all' or a chain key). chain = a real chain, used by pages that need one.
