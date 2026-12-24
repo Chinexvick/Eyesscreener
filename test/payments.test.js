@@ -144,3 +144,18 @@ test('sweep expires old orders and re-checks pending ones', async () => {
   const r = await sweepOrders();
   assert.equal(r.expired, 1);
 });
+
+test('trending boost: priced per tier, paid boost lands in boosts and stacks time', async () => {
+  const user = await setup();
+  const token = { chain: 'bsc', address: '0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82', name: 'Boost Coin', symbol: 'bst' };
+  await assert.rejects(() => createOrder(user, { kind: 'trending', plan: 'nope', currency: 'BNB', payer: PAYER, token }), /how long/);
+  const o = await createOrder(user, { kind: 'trending', plan: 'tr_24h', currency: 'BNB', payer: PAYER, token });
+  assert.equal(o.usd, 50);
+  setRpcHandler(fakeChain({ [H(21)]: bnbTx({ bnb: 0.1 }) }));
+  assert.equal((await submitTx(user, o.id, H(21), WAIT)).status, 'paid');
+  const b = await one(`SELECT *, extract(epoch FROM (ends_at - starts_at)) / 3600 AS hrs FROM boosts WHERE lower(address) = $1`, [token.address]);
+  assert.equal(b.symbol, 'BST');
+  assert.ok(Math.abs(Number(b.hrs) - 24) < 0.1);
+  assert.ok(!(await one(`SELECT id FROM listings WHERE lower(address) = $1`, [token.address])), 'a boost does not list the token');
+  assert.deepEqual([10, 20, 30, 50], Object.values((await import('../lib/config.js')).TRENDING_PLANS).map((p) => p.usd));
+});

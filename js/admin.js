@@ -110,7 +110,7 @@
   }
 
   function orderCard(o) {
-    var who = o.kind === 'pro' ? 'Pro · ' + E(o.plan) : 'Listing · ' + E((o.meta && o.meta.symbol) || '') + ' (' + E((o.meta && o.meta.chain) || '') + ')';
+    var who = o.kind === 'trending' ? 'Trending · ' + E((o.meta && o.meta.symbol) || '') + ' (' + E(o.plan) + ')' : o.kind === 'pro' ? 'Pro · ' + E(o.plan) : 'Listing · ' + E((o.meta && o.meta.symbol) || '') + ' (' + E((o.meta && o.meta.chain) || '') + ')';
     var acts = o.status === 'paid' ? '' :
       (o.txHash ? '<button class="btn ghost sm" data-a="recheck" data-id="' + o.id + '">Re-check on chain</button>' : '') +
       '<button class="btn ghost sm" data-a="approve" data-id="' + o.id + '">Approve manually</button>' + (o.status === 'failed' || o.status === 'expired' ? '' : '<button class="btn ghost sm" data-a="reject" data-id="' + o.id + '">Reject</button>');

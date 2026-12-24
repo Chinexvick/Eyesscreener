@@ -1,0 +1,43 @@
+---
+title: Trending Boost | Dex Eyes
+key: boost
+desc: Push your token up the Dex Eyes Trending tab for 3, 6, 12 or 24 hours. Pay with BNB or USDT and go live within seconds of confirmation.
+scripts: js/pay.js js/boost.js
+---
+<main class="page">
+      <div class="page-head"><div><h1>Trending boost</h1><p>Put your token at the top of the Trending tab for a few hours or a full day, in front of everyone who opens Dex Eyes. Pick how long, send your token details, then pay with BNB or USDT.</p></div></div>
+      <section id="bsForm" class="card pad">
+        <h2 class="card-title"><svg><use href="#i-tag"/></svg>Token details</h2>
+        <form id="boostForm" autocomplete="off">
+          <div class="form-grid">
+            <label class="field"><span>Chain</span><select class="select" id="bChain"></select></label>
+            <label class="field"><span>Contract address</span><input class="input mono" id="bAddr" placeholder="0x…" required spellcheck="false" /></label>
+            <label class="field"><span>Token name</span><input class="input" id="bName" maxlength="40" placeholder="Filled automatically if left blank" /></label>
+            <label class="field"><span>Symbol</span><input class="input" id="bSym" maxlength="12" placeholder="e.g. EYES" /></label>
+            <label class="field full"><span>Logo URL (https image link)</span><input class="input" id="bLogo" type="url" placeholder="https://…/logo.png" /></label>
+            <label class="field"><span>Website</span><input class="input" id="bWeb" type="url" placeholder="https://" /></label>
+            <label class="field"><span>X / Twitter</span><input class="input" id="bTw" type="url" placeholder="https://x.com/…" /></label>
+            <label class="field"><span>Telegram</span><input class="input" id="bTg" type="url" placeholder="https://t.me/…" /></label>
+            <label class="field full"><span>Short description (optional, 300 characters)</span><input class="input" id="bDesc" maxlength="300" /></label>
+          </div>
+          <div id="bPreview" style="margin-top:14px"></div>
+          <h3 style="margin:18px 0 8px;font-size:15px">How long should it trend?</h3>
+          <div class="opt-grid" id="bPlan"></div>
+          <div class="note" style="margin-top:14px"><b>What you get:</b> your token sits right under $EYES at the top of Trending, with a BOOSTED badge, for the time you pick. Buying again before it ends adds the time on. A boost is paid promotion, not an endorsement. Tokens flagged as scams may be removed.</div>
+          <p class="form-err" id="bErr" hidden style="margin-top:12px"></p>
+          <div class="row" style="margin-top:16px"><button class="btn" type="submit" id="bGo">Continue to payment</button></div>
+        </form>
+      </section>
+      <section id="bsPay" hidden>
+        <div class="card pad" id="bsPick">
+          <h2 class="card-title"><svg><use href="#i-wallet2"/></svg>Pay for your boost</h2>
+          <div class="form-grid">
+            <div class="full"><div class="small muted" style="margin-bottom:8px">Pay with</div><div class="opt-grid" id="bCur"><button class="opt sel" data-c="BNB" type="button"><b>BNB</b><small>Native BNB on BNB Smart Chain</small></button><button class="opt" data-c="USDT" type="button"><b>USDT (BEP-20)</b><small>Tether on BNB Smart Chain</small></button></div></div>
+            <label class="field full"><span>The wallet address you will pay from</span><input class="input mono" id="bPayer" placeholder="0x…" spellcheck="false" /></label>
+          </div>
+          <p class="form-err" id="bErr2" hidden style="margin-top:12px"></p>
+          <div class="row" style="margin-top:16px"><button class="btn" id="bMk">Create order</button><button class="btn ghost" id="bBack" type="button">Back</button></div>
+        </div>
+        <div id="bMount" style="margin-top:14px"></div>
+      </section>
+    </main>

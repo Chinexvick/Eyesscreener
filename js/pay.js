@@ -20,7 +20,7 @@
     var timer = null, countdown = null, cur = order, done = false;
     var cur_ = function () { return cur; };
 
-    function what(o) { return o.kind === 'pro' ? 'Dex Eyes ' + (o.plan === 'pro_1m' ? 'Pro · 1 month' : o.plan === 'pro_3m' ? 'Pro · 3 months' : 'Pro · 12 months') : 'Token listing: ' + (o.meta && (o.meta.symbol || o.meta.name) || ''); }
+    function what(o) { if (o.kind === 'trending') return 'Trending boost: ' + (o.meta && (o.meta.symbol || o.meta.name) || '') + ' · ' + ({ tr_3h: '3 hours', tr_6h: '6 hours', tr_12h: '12 hours', tr_24h: '24 hours' }[o.plan] || ''); return o.kind === 'pro' ? 'Dex Eyes ' + (o.plan === 'pro_1m' ? 'Pro · 1 month' : o.plan === 'pro_3m' ? 'Pro · 3 months' : 'Pro · 12 months') : 'Token listing: ' + (o.meta && (o.meta.symbol || o.meta.name) || ''); }
 
     function draw() {
       var o = cur, active = o.status === 'awaiting_payment' || o.status === 'failed' || o.status === 'verifying';

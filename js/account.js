@@ -3,7 +3,7 @@
   var D = window.DEX, $ = D.$, fmt = D.fmt, body = $('#acBody');
   var STATUS = { awaiting_payment: ['Awaiting payment', 'warn'], verifying: ['Verifying', 'warn'], paid: ['Paid', 'good'], failed: ['Failed', 'bad'], expired: ['Expired', 'bad'] };
 
-  function orderLabel(o) { return o.kind === 'pro' ? 'Dex Eyes Pro' + (o.plan === 'pro_1m' ? ' · 1 month' : o.plan === 'pro_3m' ? ' · 3 months' : ' · 12 months') : 'Token listing: ' + fmt.esc((o.meta && (o.meta.symbol || o.meta.name)) || ''); }
+  function orderLabel(o) { if (o.kind === 'trending') return 'Trending boost: ' + fmt.esc((o.meta && (o.meta.symbol || o.meta.name)) || '') + ' · ' + ({ tr_3h: '3 hours', tr_6h: '6 hours', tr_12h: '12 hours', tr_24h: '24 hours' }[o.plan] || ''); return o.kind === 'pro' ? 'Dex Eyes Pro' + (o.plan === 'pro_1m' ? ' · 1 month' : o.plan === 'pro_3m' ? ' · 3 months' : ' · 12 months') : 'Token listing: ' + fmt.esc((o.meta && (o.meta.symbol || o.meta.name)) || ''); }
 
   function render(u, orders) {
     var open = orders.filter(function (o) { return o.status === 'awaiting_payment' || o.status === 'verifying' || o.status === 'failed'; });

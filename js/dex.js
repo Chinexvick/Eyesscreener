@@ -240,7 +240,7 @@
   }
   // One screener row. opts.rank adds a rank cell.
   function rowHtml(r, rank) {
-    var tags = (r.official ? '<span class="tok-badge">OFFICIAL</span>' : r.listed ? '<span class="tok-badge">LISTED</span>' : '');
+    var tags = (r.official ? '<span class="tok-badge">OFFICIAL</span>' : r.listed ? '<span class="tok-badge">LISTED</span>' : '') + (r.boosted ? '<span class="tok-badge boost">BOOSTED</span>' : '');
     return '<tr data-k="' + fmt.esc(r.chain + ':' + r.address.toLowerCase()) + '">' +
       (rank != null ? '<td class="c-rank">' + rank + '</td>' : '') +
       '<td class="c-token"><a class="tok" href="' + tokenUrl(r.chain, r.address) + '">' + avatar({ symbol: r.symbol, name: r.name, logo: r.logo, logoAlts: r.logoAlts }, 'tok-ic') +
