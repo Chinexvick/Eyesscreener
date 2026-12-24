@@ -40,15 +40,15 @@
     body.innerHTML = list.map(function (r, i) { return D.rowHtml(r, i + 1); }).join('');
     if (!list.length && loaded) {
       box.innerHTML = '<div class="state-box"><h3>' + (rows.length ? 'No tokens match your filters' : 'Nothing to show here yet') + '</h3><p>' +
-        (rows.length ? 'Try loosening a filter.' : tab === 'listed' ? 'No listed tokens on this chain yet. Switch chain, or be the first to list one.' : 'No data was returned for this chain right now.') + '</p>' +
-        (tab === 'listed' && !rows.length ? '<a class="btn" href="/list-token">List your token</a>' : '') + '</div>';
+        (rows.length ? 'Try loosening a filter.' : (tab === 'listed' || tab === 'trending' || tab === 'gainers') ? 'No listed tokens on this chain yet. Pick All chains, or be the first to list one.' : 'No data was returned for this chain right now.') + '</p>' +
+        ((tab === 'listed' || tab === 'trending' || tab === 'gainers') && !rows.length ? '<a class="btn" href="/list-token">List your token</a>' : '') + '</div>';
     } else box.innerHTML = '';
-    $('#showing').textContent = loaded ? 'Showing ' + list.length + ' of ' + rows.length + ' tokens on ' + D.CHAINS[D.chain()].name : '';
+    $('#showing').textContent = loaded ? 'Showing ' + list.length + ' of ' + rows.length + ' tokens on ' + (D.view() === 'all' ? 'all chains' : D.CHAINS[D.chain()].name) : '';
   }
 
   var seq = 0;
   function load(first) {
-    var my = ++seq, chain = D.chain();
+    var my = ++seq, chain = D.view();
     if (first) { body.innerHTML = D.loadingRows(8, 10); box.innerHTML = ''; loaded = false; }
     return D.api('tokens?chain=' + chain + '&tab=' + tab).then(function (r) {
       if (my !== seq) return;
@@ -80,7 +80,7 @@
       (kind === 'new' ? '<span class="ago">' + fmt.age(r.createdAt) + '</span>' : '<span class="' + ((r.change24h || 0) >= 0 ? 'up' : 'down') + '">' + fmt.pct(r.change24h) + '</span>') + '</li>';
   }
   function loadRail() {
-    var chain = D.chain();
+    var chain = D.view();
     D.api('tokens?chain=' + chain + '&tab=gainers').then(function (r) { $('#gainersList').innerHTML = r.rows.slice(0, 5).map(function (x, i) { return miniRow(x, i); }).join('') || '<li class="muted">No data</li>'; }).catch(function () { $('#gainersList').innerHTML = '<li class="muted">Unavailable</li>'; });
     D.api('tokens?chain=' + chain + '&tab=new').then(function (r) { $('#pairsList').innerHTML = r.rows.slice(0, 5).map(function (x, i) { return miniRow(x, i, 'new'); }).join('') || '<li class="muted">No data</li>'; }).catch(function () { $('#pairsList').innerHTML = '<li class="muted">Unavailable</li>'; });
   }

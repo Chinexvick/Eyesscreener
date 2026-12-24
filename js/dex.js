@@ -22,7 +22,10 @@
     avalanche: { name: 'Avalanche', short: 'AVAX', color: '#E84142', native: 'AVAX' },
     solana: { name: 'Solana', short: 'SOL', color: '#14F195', native: 'SOL', explorerAddr: '/account/' }
   };
-  var chain = store.get('dex-chain', 'bsc');
+  // view = what the header picker shows ('all' or a chain key). chain = a real chain, used by pages that need one.
+  var view = store.get('dex-chain', 'all');
+  if (view !== 'all' && !CHAINS[view]) view = 'all';
+  var chain = view === 'all' ? store.get('dex-real', 'bsc') : view;
   if (!CHAINS[chain]) chain = 'bsc';
 
   // ---------- formatting ----------
@@ -294,8 +297,8 @@
   function setTheme(t) { document.documentElement.dataset.theme = t; try { localStorage.setItem('dex-theme', t); } catch (e) {} var u = $('#themeBtn use'); if (u) u.setAttribute('href', t === 'dark' ? '#i-moon' : '#i-sun'); document.dispatchEvent(new CustomEvent('dex:theme')); }
   function paintChain() {
     var sel = $('#chainSelect'), dot = $('#chainDot');
-    if (sel) sel.value = chain;
-    if (dot) dot.style.background = CHAINS[chain].color;
+    if (sel) sel.value = view;
+    if (dot) dot.style.background = view === 'all' ? '#F5C000' : CHAINS[chain].color;
   }
   function setNav(open) { document.body.classList.toggle('nav-open', open); }
 
@@ -341,7 +344,7 @@
     setTheme(document.documentElement.dataset.theme || 'light');
 
     var sel = $('#chainSelect');
-    if (sel) sel.addEventListener('change', function () { chain = sel.value; store.set('dex-chain', chain); paintChain(); document.dispatchEvent(new CustomEvent('dex:chain', { detail: chain })); });
+    if (sel) sel.addEventListener('change', function () { view = sel.value; if (view !== 'all') { chain = view; store.set('dex-real', chain); } store.set('dex-chain', view); paintChain(); document.dispatchEvent(new CustomEvent('dex:chain', { detail: chain })); });
     paintChain();
 
     var ab = $('#acctBtn'), am = $('#acctMenu');
@@ -399,7 +402,7 @@
 
   window.DEX = {
     $: $, $$: $$, store: store, fmt: fmt, api: api, config: getConfig, CHAINS: CHAINS,
-    chain: function () { return chain; }, setChain: function (c) { chain = c; store.set('dex-chain', c); paintChain(); },
+    chain: function () { return chain; }, view: function () { return view; }, setChain: function (c) { chain = c; view = c; store.set('dex-chain', c); store.set('dex-real', c); paintChain(); },
     user: function () { return user; }, ready: ready, isPro: isPro, loadUser: loadUser, setUser: setUser,
     authModal: authModal, requireLogin: requireLogin, needPro: needPro, modal: modal, closeModal: closeModal, toast: toast,
     isAddr: isAddr, alerts: alerts, watch: watch, avatar: avatar, imgFail: imgFail, riskPill: riskPill, ring: ring, chainTag: chainTag, tokenUrl: tokenUrl, copy: copy, signalColor: signalColor,

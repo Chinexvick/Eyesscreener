@@ -2,7 +2,7 @@
   'use strict';
   var D = window.DEX, $ = D.$, fmt = D.fmt;
   var cfg, plan = null, currency = 'BNB', mount = null;
-  var FEATS = ['Stock analysis & Stock Radar', 'Forex pair analysis with levels and bias', 'Unlimited Investigator reports', 'Unlimited signal alerts', 'Unlimited watchlist', 'Priority access to new tools'];
+  var FEATS = ['Everything Free includes', 'Unlimited Investigator reports', 'Unlimited signal alerts', 'Unlimited watchlist', 'Priority access to new tools'];
 
   function plans() {
     var base = cfg.plans[0].usd / cfg.plans[0].days;

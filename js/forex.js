@@ -60,9 +60,10 @@
     el.innerHTML = '<b>' + Number(r).toLocaleString('en-US', { maximumFractionDigits: t === 'JPY' ? 2 : 4 }) + ' ' + t + '</b><small>1 ' + f + ' = ' + Number(unit).toLocaleString('en-US', { maximumFractionDigits: 6 }) + ' ' + t + '</small>';
   }
 
+  var freeNow = false;
   function gate(u) {
     var g = $('#fxGate');
-    if (u && u.isPro) { g.innerHTML = ''; return true; }
+    if ((u && u.isPro) || freeNow) { g.innerHTML = ''; return true; }
     g.innerHTML = '<div class="card pad" style="margin-top:14px"><div class="empty-state"><div class="big"><svg><use href="#i-crown"/></svg></div><h3>Pair analysis is a Pro feature</h3><p>' + (u ? 'Upgrade from $10 to unlock trend, levels, pivots and bias for every pair.' : 'Sign in or create an account, then upgrade from $10.') + '</p>' +
       '<div class="row" style="justify-content:center;margin-top:6px">' + (u ? '' : '<button class="btn ghost" id="fxSign">Sign in</button>') + '<a class="btn" href="/pro">See Pro plans</a></div></div></div>';
     var s = $('#fxSign'); if (s) s.addEventListener('click', function () { D.authModal('login'); });
@@ -100,7 +101,7 @@
         out.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }).catch(function (e) {
         out.innerHTML = e.status === 402 ? '' : '<div class="card pad"><div class="empty-state"><div class="big"><svg><use href="#i-alert"/></svg></div><h3>Could not analyse that pair</h3><p>' + fmt.esc(e.message || 'Try again in a minute.') + '</p></div></div>';
-        if (e.status === 402) gate(null);
+        if (e.status === 402) { freeNow = false; gate(null); }
       }).then(function () { $('#fxGo').disabled = false; });
     });
   }
@@ -123,7 +124,7 @@
   ['fxAmt', 'fxFrom', 'fxTo'].forEach(function (id) { $('#' + id).addEventListener('input', convert); $('#' + id).addEventListener('change', convert); });
   $('#fxConv').addEventListener('submit', function (e) { e.preventDefault(); });
   D.on('user', function (u) { if ($('#fxOut').innerHTML === '') gate(u); });
-  D.ready().then(function (u) { gate(u); });
+  Promise.all([D.ready(), D.config()]).then(function (a) { freeNow = !!(a[1] && a[1].freeStocksForex); gate(a[0]); });
   load();
   D.every(function () { D.api('forex/board').then(renderBoard).catch(function () {}); }, 300000);
 })();
