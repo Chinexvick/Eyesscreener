@@ -390,6 +390,50 @@
     svg.addEventListener('mouseleave', function () { tip.textContent = ''; });
   }
 
+  // Candlestick chart: each bar is one period (open, high, low, close), with volume underneath and the range high/low marked.
+  // Short price label for chart axes: tiny prices use a subscript for the run of zeros, like $0.0₇547.
+  function axisPrice(v) {
+    if (v == null || !isFinite(v)) return '';
+    if (v >= 0.01) return fmt.price(v);
+    var z = Math.floor(-Math.log10(v)), SUB = '\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089';
+    if (z < 3) return '$' + v.toFixed(z + 4);
+    var digits = String(Math.round(v * Math.pow(10, z + 4))).slice(0, 4);
+    return '$0.0' + String(z).split('').map(function (d) { return SUB[+d]; }).join('') + digits;
+  }
+  function candleChart(el, cs, opts) {
+    opts = opts || {};
+    var w = el.clientWidth || 600, h = opts.height || 260;
+    cs = (cs || []).filter(function (k) { return k && k.h != null && k.l != null; });
+    if (cs.length < 2) { el.innerHTML = '<div class="state-box" style="padding:60px 12px">No chart data for this range yet</div>'; return; }
+    var padR = 66, top = 10, volH = 40, ph = h - volH - 22 - top, pw = w - padR - 4;
+    var hi = Math.max.apply(null, cs.map(function (k) { return k.h; })), lo = Math.min.apply(null, cs.map(function (k) { return k.l; })), span = hi - lo || hi * 0.02 || 1;
+    var vmax = Math.max.apply(null, cs.map(function (k) { return k.v || 0; })) || 1;
+    var y = function (v) { return top + (1 - (v - lo) / span) * ph; };
+    var step = pw / cs.length, bw = Math.max(1.5, Math.min(14, step * 0.68));
+    var body = '', grid = '';
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (g) { var v = lo + span * (1 - g), yy = top + g * ph; grid += '<line x1="0" x2="' + pw + '" y1="' + yy.toFixed(1) + '" y2="' + yy.toFixed(1) + '" stroke="var(--line)" stroke-dasharray="3 4"/><text x="' + (pw + 6) + '" y="' + (yy + 4).toFixed(1) + '" fill="var(--muted)" font-size="10" font-weight="400" font-family="inherit">' + axisPrice(v) + '</text>'; });
+    cs.forEach(function (k, i) {
+      var x = i * step + step / 2, up = k.c >= k.o, col = up ? 'var(--up)' : 'var(--down)';
+      var yo = y(k.o), yc = y(k.c), bt = Math.min(yo, yc), bh = Math.max(1.5, Math.abs(yo - yc));
+      body += '<line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + y(k.h).toFixed(1) + '" y2="' + y(k.l).toFixed(1) + '" stroke="' + col + '" stroke-width="1.2"/>' +
+        '<rect x="' + (x - bw / 2).toFixed(1) + '" y="' + bt.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" fill="' + col + '" rx="1"/>';
+      if (k.v) body += '<rect x="' + (x - bw / 2).toFixed(1) + '" y="' + (h - 22 - (k.v / vmax) * volH).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + ((k.v / vmax) * volH).toFixed(1) + '" fill="' + col + '" opacity=".28"/>';
+    });
+    var iHi = cs.findIndex(function (k) { return k.h === hi; }), iLo = cs.findIndex(function (k) { return k.l === lo; });
+    var mark = function (i, v, txt) { var x = i * step + step / 2, anchorEnd = x > pw * 0.7; return '<text x="' + (anchorEnd ? x - 4 : x + 4).toFixed(1) + '" y="' + (y(v) + (txt === 'High' ? -4 : 12)).toFixed(1) + '" text-anchor="' + (anchorEnd ? 'end' : 'start') + '" fill="var(--muted)" font-size="10" font-weight="400" font-family="inherit">' + txt + ' ' + axisPrice(v) + '</text>'; };
+    var last = cs[cs.length - 1], ly = y(last.c);
+    body += mark(iHi, hi, 'High') + mark(iLo, lo, 'Low') + '<line x1="0" x2="' + pw + '" y1="' + ly.toFixed(1) + '" y2="' + ly.toFixed(1) + '" stroke="' + (last.c >= last.o ? 'var(--up)' : 'var(--down)') + '" stroke-dasharray="2 3" opacity=".7"/>' +
+      '<rect x="' + pw + '" y="' + (ly - 9).toFixed(1) + '" width="' + (padR - 2) + '" height="18" rx="4" fill="' + (last.c >= last.o ? 'var(--up)' : 'var(--down)') + '"/><text x="' + (pw + 5) + '" y="' + (ly + 4).toFixed(1) + '" fill="#fff" font-size="10" font-weight="400" font-family="inherit" font-weight="700">' + axisPrice(last.c) + '</text>';
+    el.classList.add('cand-chart');
+    el.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Candlestick chart">' + grid + body + '</svg><div class="chart-tip"></div>';
+    var tip = $('.chart-tip', el), svg = $('svg', el);
+    svg.addEventListener('mousemove', function (e) {
+      var r = svg.getBoundingClientRect(), i = Math.max(0, Math.min(cs.length - 1, Math.floor(((e.clientX - r.left) / r.width) * w / step))), k = cs[i];
+      tip.textContent = new Date(k.t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '  O ' + axisPrice(k.o) + '  H ' + axisPrice(k.h) + '  L ' + axisPrice(k.l) + '  C ' + axisPrice(k.c);
+    });
+    svg.addEventListener('mouseleave', function () { tip.textContent = ''; });
+  }
+
   function errorBox(e, retry) {
     return '<div class="state-box"><h3>' + (e && e.status === 429 ? 'Slow down a moment' : 'Something went wrong') + '</h3><p>' + fmt.esc((e && e.message) || 'Please try again.') + '</p>' + (retry ? '<button class="btn sm" data-retry>Try again</button>' : '') + '</div>';
   }
@@ -511,7 +555,7 @@
     user: function () { return user; }, ready: ready, isPro: isPro, limit: limit, loadUser: loadUser, setUser: setUser,
     authModal: authModal, requireLogin: requireLogin, needPro: needPro, modal: modal, closeModal: closeModal, toast: toast,
     isAddr: isAddr, alerts: alerts, watch: watch, avatar: avatar, imgFail: imgFail, riskPill: riskPill, ring: ring, chainTag: chainTag, tokenUrl: tokenUrl, copy: copy, signalColor: signalColor,
-    loadingRows: loadingRows, rowHtml: rowHtml, actsHtml: actsHtml, bindStars: bindStars, lineChart: lineChart, errorBox: errorBox, every: every,
+    loadingRows: loadingRows, rowHtml: rowHtml, actsHtml: actsHtml, bindStars: bindStars, lineChart: lineChart, candleChart: candleChart, errorBox: errorBox, every: every,
     on: function (ev, fn) { document.addEventListener('dex:' + ev, fn); }
   };
 

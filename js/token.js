@@ -2,7 +2,7 @@
   'use strict';
   var D = window.DEX, $ = D.$, fmt = D.fmt;
   var qs = new URLSearchParams(location.search), chain = qs.get('chain') || 'bsc', address = qs.get('address') || '';
-  var body = $('#tkBody'), tf = '24H', t = null, candles = null;
+  var body = $('#tkBody'), tf = '24H', ctype = 'candles', t = null, candles = null;
 
   function icon(s) { return s === 'good' ? '#i-check' : s === 'warn' ? '#i-alert' : '#i-x'; }
   function setMeta(sel, attr, val) {
@@ -50,7 +50,9 @@
         '<div class="tk-price"><b>' + (m.priceUsd != null ? fmt.price(m.priceUsd) : 'No price yet') + '</b><span class="' + ((chg || 0) >= 0 ? 'up' : 'down') + '" style="font-weight:600">' + (chg == null ? '' : fmt.pct(chg) + ' (24h)') + '</span></div></div>' +
         (t.tagline ? '<p class="muted" style="margin:14px 0 0;font-size:13.5px">' + fmt.esc(t.tagline) + '</p>' : '') +
         '<div class="tk-chart" id="tkChart"></div>' +
-        '<div class="seg-inline" id="tkTf" style="margin-top:12px"><button data-tf="1H">1H</button><button data-tf="24H" class="active">24H</button><button data-tf="7D">7D</button><button data-tf="30D">30D</button></div></div>' +
+        '<div class="row between" style="margin-top:12px;gap:10px;flex-wrap:wrap"><div class="seg-inline" id="tkTf"><button data-tf="1H">1H</button><button data-tf="24H" class="active">24H</button><button data-tf="7D">7D</button><button data-tf="30D">30D</button></div>' +
+        '<div class="seg-inline" id="tkType"><button data-ct="candles" class="active">Candles</button><button data-ct="line">Line</button></div></div>' +
+        '<div class="ath-row" id="tkAth"></div></div>' +
 
       '<div class="grid g4">' +
         '<div class="card stat"><small>Liquidity</small><b>' + fmt.money(m.liquidityUsd) + '</b></div>' +
@@ -97,7 +99,8 @@
     if ($('#tkCap')) $('#tkCap').addEventListener('click', function () { D.copy(D.cards.caption(Object.assign({ address: address, chain: chain }, t))); });
     $('#tkTf').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; D.$$('#tkTf button').forEach(function (x) { x.classList.toggle('active', x === b); }); tf = b.dataset.tf; loadChart(); });
     D.$$('#tkTf button').forEach(function (x) { x.classList.toggle('active', x.dataset.tf === tf); });
-    loadChart();
+    $('#tkType').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; ctype = b.dataset.ct; D.$$('#tkType button').forEach(function (x) { x.classList.toggle('active', x === b); }); drawChart(); });
+    loadChart(); loadAth();
   }
 
   function loadChart() {
@@ -105,15 +108,34 @@
     if (!t.market || !t.market.pairAddress) { el.innerHTML = '<div class="state-box" style="padding:70px 12px">No trading pair found for this token yet</div>'; return; }
     el.innerHTML = '<div class="state-box" style="padding:80px 0"><span class="spin"></span></div>';
     D.api('chart?chain=' + chain + '&pool=' + t.market.pairAddress + '&tf=' + tf).then(function (c) {
-      candles = c.candles; D.lineChart(el, candles.map(function (k) { return { t: k.t, c: k.c }; }), { height: 240 });
+      candles = c.candles; drawChart();
     }).catch(function () { el.innerHTML = '<div class="state-box" style="padding:70px 12px">Chart data is unavailable right now. Try again in a minute.</div>'; });
+  }
+
+  function drawChart() {
+    var el = $('#tkChart'); if (!el || !candles) return;
+    if (ctype === 'candles') D.candleChart(el, candles, { height: 270 });
+    else D.lineChart(el, candles.map(function (k) { return { t: k.t, c: k.c }; }), { height: 240 });
+  }
+  function ago(ts) { var d = Math.max(1, Math.round((Date.now() - ts) / 86400000)); return d < 60 ? d + ' day' + (d === 1 ? '' : 's') + ' ago' : d < 700 ? Math.round(d / 30) + ' months ago' : (d / 365).toFixed(1) + ' years ago'; }
+  function loadAth() {
+    var el = $('#tkAth'), px = t && t.market && t.market.priceUsd;
+    if (!el || !t.market || !t.market.pairAddress) return;
+    D.api('ath?chain=' + chain + '&pool=' + t.market.pairAddress).then(function (r) {
+      var a = r.ath; if (!a) { el.innerHTML = ''; return; }
+      var hi = Math.max(a.ath.price, px || 0), lo = px ? Math.min(a.atl.price, px) : a.atl.price;
+      var fromHi = px ? (px / hi - 1) * 100 : null, fromLo = px ? (px / lo - 1) * 100 : null;
+      el.innerHTML = '<div class="ath-box"><small>All-time high</small><b>' + fmt.price(hi) + '</b><span>' + (hi === a.ath.price ? ago(a.ath.t) : 'right now') + (fromHi != null ? ' · now ' + fmt.pct(fromHi) : '') + '</span></div>' +
+        '<div class="ath-box"><small>All-time low</small><b>' + fmt.price(lo) + '</b><span>' + (lo === a.atl.price ? ago(a.atl.t) : 'right now') + (fromLo != null ? ' · now ' + fmt.pct(fromLo) : '') + '</span></div>' +
+        '<p class="note ath-note">Based on ' + a.days + ' day' + (a.days === 1 ? '' : 's') + ' of trading data for this pool, since ' + new Date(a.since).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + '.</p>';
+    }).catch(function () {});
   }
 
   function load() {
     D.api('token?chain=' + chain + '&address=' + address).then(function (r) { t = r; render(); })
       .catch(function (e) { notFound(e.message, e.status); });
   }
-  window.addEventListener('resize', function () { if (candles) D.lineChart($('#tkChart'), candles.map(function (k) { return { t: k.t, c: k.c }; }), { height: 240 }); });
+  window.addEventListener('resize', drawChart);
   load();
   D.every(function () { if (t) D.api('token?chain=' + chain + '&address=' + address).then(function (r) { t = r; render(); }).catch(function () {}); }, 60000);
 })();
