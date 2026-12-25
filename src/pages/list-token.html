@@ -1,7 +1,7 @@
 ---
 title: List Your Token | Dex Eyes
 key: list
-desc: Get your token verified and listed on Dex Eyes for a one-time $30. Pay with BNB or USDT and go live within seconds of confirmation.
+desc: Get your token verified and listed on Dex Eyes for a one-time $30. Pay with BNB, USDT or $EYES and go live within seconds of confirmation.
 scripts: js/cards.js js/pay.js js/list.js
 ---
 <main class="page">
@@ -30,7 +30,7 @@ scripts: js/cards.js js/pay.js js/list.js
         <div class="card pad" id="lsPick">
           <h2 class="card-title"><svg><use href="#i-wallet2"/></svg>Pay the listing fee</h2>
           <div class="form-grid">
-            <div class="full"><div class="small muted" style="margin-bottom:8px">Pay with</div><div class="opt-grid" id="lCur"><button class="opt sel" data-c="BNB" type="button"><b>BNB</b><small>Native BNB on BNB Smart Chain</small></button><button class="opt" data-c="USDT" type="button"><b>USDT (BEP-20)</b><small>Tether on BNB Smart Chain</small></button></div></div>
+            <div class="full"><div class="small muted" style="margin-bottom:8px">Pay with</div><div class="opt-grid" id="lCur"><button class="opt sel" data-c="BNB" type="button"><b>BNB</b><small>Native BNB on BNB Smart Chain</small></button><button class="opt" data-c="USDT" type="button"><b>USDT (BEP-20)</b><small>Tether on BNB Smart Chain</small></button><button class="opt" data-c="EYES" type="button"><b>$EYES</b><small>The Dex Eyes token, priced live</small></button></div></div>
             <label class="field full"><span>The wallet address you will pay from</span><input class="input mono" id="lPayer" placeholder="0x…" spellcheck="false" /></label>
           </div>
           <p class="form-err" id="lErr2" hidden style="margin-top:12px"></p>

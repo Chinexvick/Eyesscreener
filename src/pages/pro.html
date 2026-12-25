@@ -1,7 +1,7 @@
 ---
 title: Go Pro | Dex Eyes
 key: pro
-desc: Dex Eyes Pro from $10: unlimited reports, alerts and watchlist. Pay with BNB or USDT, verified in seconds.
+desc: Dex Eyes Pro from $10: unlimited reports, alerts and watchlist. Pay with BNB, USDT or $EYES, verified in seconds.
 scripts: js/pay.js js/pro.js
 ---
 <main class="page">
@@ -29,7 +29,7 @@ scripts: js/pay.js js/pro.js
         <div class="card pad" id="proChoose">
           <h2 class="card-title"><svg><use href="#i-wallet2"/></svg>Pay for <span id="chosenPlan"></span></h2>
           <div class="form-grid">
-            <div class="full"><div class="small muted" style="margin-bottom:8px">Pay with</div><div class="opt-grid" id="curOpts"><button class="opt sel" data-c="BNB" type="button"><b>BNB</b><small>Native BNB on BNB Smart Chain</small></button><button class="opt" data-c="USDT" type="button"><b>USDT (BEP-20)</b><small>Tether on BNB Smart Chain</small></button></div></div>
+            <div class="full"><div class="small muted" style="margin-bottom:8px">Pay with</div><div class="opt-grid" id="curOpts"><button class="opt sel" data-c="BNB" type="button"><b>BNB</b><small>Native BNB on BNB Smart Chain</small></button><button class="opt" data-c="USDT" type="button"><b>USDT (BEP-20)</b><small>Tether on BNB Smart Chain</small></button><button class="opt" data-c="EYES" type="button"><b>$EYES</b><small>The Dex Eyes token, priced live</small></button></div></div>
             <label class="field full"><span>The wallet address you will pay from</span><input class="input mono" id="payer" placeholder="0x…" spellcheck="false" autocomplete="off" /></label>
           </div>
           <p class="note" style="margin:10px 0 0">We match your payment to your account by this sender address, so use the same wallet when you send.</p>

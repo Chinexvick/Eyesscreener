@@ -29,7 +29,8 @@
         (o.status === 'paid' ? '' : '<div class="pay-grid"><div class="card pay-box"><h3 style="margin:0 0 4px;font-size:15px">1. Send ' + o.currency + ' on BNB Smart Chain</h3>' +
           '<p class="note" style="margin:0 0 12px">' + fmt.esc(what(o)) + ' · $' + o.usd.toFixed(2) + '</p>' +
           '<div class="amount-big">' + o.expectedAmount + ' <small>' + o.currency + (o.currency === 'USDT' ? ' (BEP-20)' : '') + '</small></div>' +
-          '<p class="note" style="margin:6px 0 14px">' + (o.currency === 'BNB' ? 'Locked rate: 1 BNB = $' + o.quoteRate.toFixed(2) + '. ' : '') + 'We accept payments within $1 of the amount, over or under.</p>' +
+          '<p class="note" style="margin:6px 0 14px">' + (o.currency === 'BNB' ? 'Locked rate: 1 BNB = $' + o.quoteRate.toFixed(2) + '. ' : o.currency === 'EYES' ? 'Locked rate: $1 = ' + Number(o.quoteRate).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' EYES, set when you created this order. ' : '') + 'We accept payments within $1 of the amount, over or under.</p>' +
+          (o.currency === 'EYES' ? '<div class="warn-box" style="margin:0 0 12px">Send only the <b>official $EYES</b> token, contract <span class="mono" style="word-break:break-all">' + fmt.esc(o.tokenContract) + '</span>. Tokens with the same name from another contract are not accepted.</div>' : '') +
           '<div class="small muted" style="margin-bottom:6px">To this address</div>' +
           '<div class="addr-box"><span id="payAddr">' + fmt.esc(o.payTo) + '</span><button type="button" id="copyPay">Copy</button></div>' +
           '<div class="warn-box" style="margin-top:14px"><b>Important:</b> send only on <b>BNB Smart Chain (BEP-20)</b>, from the wallet <span class="mono">' + fmt.short(o.payer) + '</span> you entered. Payments from other wallets or other networks can\'t be matched. This order expires in <b id="cd">—</b>.</div></div>' +

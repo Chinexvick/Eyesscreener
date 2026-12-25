@@ -38,3 +38,33 @@ test('admin site settings: banner and Stocks/Forex mode persist', async () => {
   const bad = await saveSettings({ announcementOn: true, announcementText: 'x', announcementLink: 'javascript:alert(1)', stocksForexFree: true });
   assert.equal(bad.announcement.link, '');
 });
+
+test('$EYES payments: locked quote, official contract only, upgrades the member', async () => {
+  const { createOrder, submitTx } = await import('../lib/payments.js');
+  const { setRpcHandler } = await import('../lib/chain.js');
+  const { clearMemoryCache } = await import('../lib/cache.js');
+  const { fakeChain, usdtTx, H, PAYER } = await import('./helpers.js');
+  const EYES = '0xcBb6aFd32A53485681104f97CF52D2B0D28eF92f';
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    if (String(url).includes('dexscreener')) return new Response(JSON.stringify([{ chainId: 'bsc', baseToken: { address: EYES, name: '$EYES', symbol: 'EYES' }, priceUsd: '0.00001', liquidity: { usd: 3000 }, pairAddress: '0xpool' }]), { status: 200 });
+    if (String(url).includes('geckoterminal')) return new Response('{}', { status: 404 });
+    return real(url);
+  };
+  try {
+    clearMemoryCache();
+    const u = await one(`INSERT INTO users (email, name, pass_hash) VALUES ('eyes@example.com','Eyes','x') RETURNING *`);
+    const o = await createOrder(u, { kind: 'pro', plan: 'pro_1m', currency: 'EYES', payer: PAYER });
+    assert.equal(o.expectedAmount, '1000000'); // $10 at $0.00001
+    assert.equal(o.tokenContract, EYES);
+    const FAKE = '0x1234567890123456789012345678901234567890';
+    setRpcHandler(fakeChain({ [H(21)]: usdtTx({ usdt: 1000000, token: FAKE }), [H(22)]: usdtTx({ usdt: 1000000, token: EYES }) }));
+    const bad = await submitTx(u, o.id, H(21), { waitMs: 0 });
+    assert.equal(bad.status, 'failed');
+    assert.match(bad.detail, /official \$EYES/);
+    const o2 = await createOrder(u, { kind: 'pro', plan: 'pro_1m', currency: 'EYES', payer: PAYER });
+    const ok = await submitTx(u, o2.id, H(22), { waitMs: 0 });
+    assert.equal(ok.status, 'paid');
+    assert.equal((await one('SELECT pro_plan FROM users WHERE id = $1', [u.id])).pro_plan, 'pro_1m');
+  } finally { globalThis.fetch = real; }
+});
