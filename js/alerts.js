@@ -20,7 +20,7 @@
         '<button class="switch" role="switch" aria-checked="' + r.on + '" data-act="toggle" aria-label="Enable alert"></button>' +
         '<button class="act" data-act="del" aria-label="Delete alert"><svg><use href="#i-trash"/></svg></button></div>';
     }).join('') : '<div class="empty-state"><div class="big"><svg><use href="#i-bell"/></svg></div><h3>No alerts yet</h3><p>Create your first alert above and we will flag it when the condition is met.</p></div>';
-    $('#aLimit').textContent = cfg ? (D.isPro() ? 'Pro: unlimited alerts.' : 'Free plan: up to ' + cfg.freeLimits.alerts + ' alerts. Go Pro for unlimited.') : '';
+    $('#aLimit').textContent = cfg ? (D.limit('alerts') == null ? (D.user().tier || 'Pro') + ': unlimited alerts.' : (D.isPro() ? D.user().tier + ': up to ' + D.limit('alerts') + ' alerts.' : 'Free plan: up to ' + cfg.freeLimits.alerts + ' alerts. Go Pro for more.')) : '';
   }
 
   function check() {
@@ -69,7 +69,7 @@
     var q = $('#aToken').value.trim(), cond = $('#aCond').value, val = parseFloat($('#aVal').value);
     if (cond !== 'riskHigh' && !isFinite(val)) return D.toast('Enter a value for this alert');
     var rules = A.rules();
-    if (!D.isPro() && cfg && rules.length >= cfg.freeLimits.alerts) return D.needPro('More than ' + cfg.freeLimits.alerts + ' alerts');
+    if (cfg && D.limit('alerts') != null && rules.length >= D.limit('alerts')) return D.needPro('More than ' + D.limit('alerts') + ' alerts');
     resolveToken(q).then(function (t) {
       if (!t) return D.toast('We could not find “' + q + '”');
       rules.unshift({ id: Date.now(), chain: t.chain, address: t.address, symbol: t.symbol, cond: cond, value: cond === 'riskHigh' ? 0 : val, on: true });

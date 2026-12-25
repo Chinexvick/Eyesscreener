@@ -21,7 +21,7 @@
       '<div class="card stat"><small>Best performer (24h)</small><b>' + (best && best.change24h != null ? fmt.esc(best.symbol) : '—') + '</b><span class="delta ' + (best && best.change24h >= 0 ? 'up' : 'down') + '">' + (best ? fmt.pct(best.change24h) : '') + '</span></div>' +
       '<div class="card stat"><small>High-risk tokens</small><b class="' + (risky ? 't-bad' : 't-good') + '">' + risky + '</b></div>' : '';
     var lim = (window.__cfg && window.__cfg.freeLimits.watchlist) || 10;
-    $('#wLimit').textContent = D.isPro() ? 'Pro: unlimited watchlist.' : 'Free plan: up to ' + lim + ' tokens. Go Pro for unlimited.';
+    $('#wLimit').textContent = D.limit('watchlist') == null ? (D.user().tier || 'Pro') + ': unlimited watchlist.' : D.isPro() ? D.user().tier + ': up to ' + D.limit('watchlist') + ' tokens.' : 'Free plan: up to ' + lim + ' tokens. Go Pro for more.';
   }
   function load() {
     var list = D.watch.list();

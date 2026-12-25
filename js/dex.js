@@ -174,15 +174,14 @@
       host.hidden = false; var d = host.nextElementSibling; if (d && d.classList.contains('or-line')) d.hidden = false;
     });
   }
-  function googleOneTap() {
-    var last = Number(store.get('dex-g-seen', 0));
-    if (Date.now() - last < 6 * 3600 * 1000) return;
+  // Signed-out visitors see the sign-up window once per visit (it carries the Google button when Google sign-in is set up).
+  function welcomeAuth() {
+    if (/^\/(admin|terms|privacy)/.test(location.pathname)) return;
+    try { if (sessionStorage.getItem('dex-welcomed')) return; } catch (e) {}
     ready().then(function (u) {
       if (u) return;
-      loadGoogle().then(function (c) {
-        if (!c || !googleInit(c)) return;
-        window.google.accounts.id.prompt(function (n) { if (n.isDismissedMoment && n.isDismissedMoment() || n.isSkippedMoment && n.isSkippedMoment()) store.set('dex-g-seen', Date.now()); });
-      });
+      try { sessionStorage.setItem('dex-welcomed', '1'); } catch (e) {}
+      authModal('signup');
     });
   }
 
@@ -227,9 +226,11 @@
   function requireLogin(after) {
     return ready().then(function (u) { if (u) { after && after(u); return u; } authModal('signup', after); return null; });
   }
+  // A member's limit for 'alerts' or 'watchlist'; null means unlimited.
+  function limit(k) { if (user && user.isPro && user.limits) return user.limits[k]; return config ? config.freeLimits[k] : 10; }
   function needPro(feature) {
     modal('<div class="pro-modal"><div class="pro-crown"><svg><use href="#i-crown"/></svg></div><h2>' + fmt.esc(feature) + ' is a Pro feature</h2>' +
-      '<p class="muted">Go Pro from $10 for stock and forex analysis, unlimited reports, unlimited alerts and more.</p>' +
+      '<p class="muted">Plans start at $10, with more reports, alerts and watchlist room on every step up.</p>' +
       '<div class="row" style="justify-content:center;margin-top:18px"><a class="btn" href="/pro">See Pro plans</a><button class="btn ghost" id="proLater">Not now</button></div></div>');
     $('#proLater').addEventListener('click', closeModal);
   }
@@ -264,7 +265,7 @@
       var l = watch.list(), k = wKey(c, a), i = l.findIndex(function (w) { return w.k === k; });
       if (i >= 0) l.splice(i, 1);
       else {
-        if (!isPro() && l.length >= (config ? config.freeLimits.watchlist : 10)) { needPro('A watchlist over ' + (config ? config.freeLimits.watchlist : 10) + ' tokens'); return 'blocked'; }
+        if (limit('watchlist') != null && l.length >= limit('watchlist')) { needPro('A watchlist over ' + limit('watchlist') + ' tokens'); return 'blocked'; }
         l.push({ k: k, chain: c, address: a, label: label || '' });
       }
       store.set('dex-watch', l); syncCounts();
@@ -375,7 +376,7 @@
   function every(fn, ms) { setInterval(function () { if (!document.hidden) fn(); }, ms); }
 
   // ---------- chrome ----------
-  function setTheme(t) { document.documentElement.dataset.theme = t; try { localStorage.setItem('dex-theme', t); } catch (e) {} var u = $('#themeBtn use'); if (u) u.setAttribute('href', t === 'dark' ? '#i-moon' : '#i-sun'); document.dispatchEvent(new CustomEvent('dex:theme')); }
+  function setTheme(t) { document.documentElement.dataset.theme = t; try { localStorage.setItem('dex-theme2', t); } catch (e) {} var u = $('#themeBtn use'); if (u) u.setAttribute('href', t === 'dark' ? '#i-moon' : '#i-sun'); document.dispatchEvent(new CustomEvent('dex:theme')); }
   function paintChain() {
     var sel = $('#chainSelect'), dot = $('#chainDot');
     if (sel) sel.value = view;
@@ -478,7 +479,7 @@
 
   function init() {
     bindChrome();
-    getConfig().then(function () { syncCounts(); setTimeout(googleOneTap, 1200); }).catch(function () {});
+    getConfig().then(function () { syncCounts(); setTimeout(welcomeAuth, 1500); }).catch(function () {});
     ready();
     refreshAlertBadge();
   }
@@ -486,7 +487,7 @@
   window.DEX = {
     $: $, $$: $$, store: store, fmt: fmt, api: api, config: getConfig, uploadLogo: uploadLogo, bindLogoUpload: bindLogoUpload, CHAINS: CHAINS, ENABLED: ['bsc', 'ethereum', 'solana', 'base', 'robinhood', 'ton'],
     chain: function () { return chain; }, view: function () { return view; }, setChain: function (c) { chain = c; view = c; store.set('dex-chain', c); store.set('dex-real', c); paintChain(); },
-    user: function () { return user; }, ready: ready, isPro: isPro, loadUser: loadUser, setUser: setUser,
+    user: function () { return user; }, ready: ready, isPro: isPro, limit: limit, loadUser: loadUser, setUser: setUser,
     authModal: authModal, requireLogin: requireLogin, needPro: needPro, modal: modal, closeModal: closeModal, toast: toast,
     isAddr: isAddr, alerts: alerts, watch: watch, avatar: avatar, imgFail: imgFail, riskPill: riskPill, ring: ring, chainTag: chainTag, tokenUrl: tokenUrl, copy: copy, signalColor: signalColor,
     loadingRows: loadingRows, rowHtml: rowHtml, actsHtml: actsHtml, bindStars: bindStars, lineChart: lineChart, errorBox: errorBox, every: every,

@@ -2,17 +2,26 @@
   'use strict';
   var D = window.DEX, $ = D.$, fmt = D.fmt;
   var cfg, plan = null, currency = 'BNB', mount = null;
-  var FEATS = ['Everything Free includes', 'Unlimited Investigator reports', 'Unlimited signal alerts', 'Unlimited watchlist', 'Priority access to new tools'];
+  function feats(p) {
+    var t = p.tier, n = function (v, one) { return v == null ? 'Unlimited ' + one : v + ' ' + one; };
+    var list = [n(t.reports, 'Investigator reports a day').replace('Unlimited Investigator reports a day', 'Unlimited Investigator reports'), n(t.alerts, 'signal alerts'), n(t.watchlist, 'watchlist tokens')];
+    if (p.id === 'pro_1m') list.push('Everything Free includes', 'Pro badge on your account');
+    if (p.id === 'pro_3m') list.push('Everything in Pro', 'Pro Plus badge', 'Save 17% against monthly');
+    if (p.id === 'pro_12m') list.push('Everything in Pro Plus', 'Pro Elite badge', 'First access to new tools', 'Best value: 2 months free');
+    return list;
+  }
 
   function plans() {
     var base = cfg.plans[0].usd / cfg.plans[0].days;
     $('#planGrid').innerHTML = cfg.plans.map(function (p, i) {
       var save = i ? Math.round((1 - p.usd / (base * p.days)) * 100) : 0, months = Math.round(p.days / 30);
       return '<div class="card price-card' + (i === 1 ? ' best' : '') + '">' + (i === 1 ? '<span class="ribbon">MOST POPULAR</span>' : '') +
-        '<h3>' + (months >= 12 ? '12 months' : months + (months === 1 ? ' month' : ' months')) + '</h3><div class="amt">$' + p.usd + ' <small>one-time</small></div><div class="save">' + (save ? 'Save ' + save + '%' : '&nbsp;') + '</div>' +
-        '<ul class="tick-list">' + FEATS.map(function (f) { return '<li><svg><use href="#i-check"/></svg>' + f + '</li>'; }).join('') + '</ul>' +
+        '<h3>' + p.tier.name + ' <small class="muted" style="font-size:13px">· ' + (months >= 12 ? '12 months' : months + (months === 1 ? ' month' : ' months')) + '</small></h3><div class="amt">$' + p.usd + ' <small>one-time</small></div><div class="save">' + (save ? 'Save ' + save + '%' : '&nbsp;') + '</div>' +
+        '<ul class="tick-list">' + feats(p).map(function (f) { return '<li><svg><use href="#i-check"/></svg>' + f + '</li>'; }).join('') + '</ul>' +
         '<button class="btn" data-plan="' + p.id + '">Get Pro</button></div>';
     }).join('');
+    var j = function (k, suf) { return cfg.plans.map(function (p) { var v = p.tier[k]; return v == null ? 'Unlimited' : v + (suf || ''); }).join(' / '); };
+    $('#cmpPi').textContent = j('reports', ' a day'); $('#cmpPa').textContent = j('alerts'); $('#cmpPw').textContent = j('watchlist');
     $('#cmpAi').textContent = cfg.freeLimits.investigatePerDay + ' / day'; $('#cmpAl').textContent = cfg.freeLimits.alerts; $('#cmpWl').textContent = cfg.freeLimits.watchlist + ' tokens';
   }
 
