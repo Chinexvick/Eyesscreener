@@ -118,13 +118,10 @@
           <option value="all">All chains</option>
           <option value="bsc">BNB Chain</option>
           <option value="ethereum">Ethereum</option>
-          <option value="base">Base</option>
-          <option value="polygon">Polygon</option>
-          <option value="arbitrum">Arbitrum</option>
-          <option value="optimism">Optimism</option>
-          <option value="avalanche">Avalanche</option>
-          <option value="robinhood">Robinhood Chain</option>
           <option value="solana">Solana</option>
+          <option value="base">Base</option>
+          <option value="robinhood">Robinhood Chain</option>
+          <option value="ton">TON</option>
         </select>
         <svg class="chev"><use href="#i-chev-down"/></svg>
       </label>
@@ -182,7 +179,7 @@
             <label class="field"><span>Contract address</span><input class="input mono" id="lAddr" placeholder="0x…" required spellcheck="false" /></label>
             <label class="field"><span>Token name</span><input class="input" id="lName" maxlength="40" placeholder="Filled automatically if left blank" /></label>
             <label class="field"><span>Symbol</span><input class="input" id="lSym" maxlength="12" placeholder="e.g. EYES" /></label>
-            <label class="field full"><span>Logo URL (https image link)</span><input class="input" id="lLogo" type="url" placeholder="https://…/logo.png" /></label>
+            <div class="field full"><span>Token logo</span><div class="logo-up"><img id="lLogoPrev" alt="" hidden /><label class="btn ghost sm" for="lLogoFile">Upload image</label><input type="file" id="lLogoFile" accept="image/png,image/jpeg,image/webp" hidden /><small class="muted" id="lLogoNote">PNG, JPG or WebP, square works best. Optional: if you skip it we use the logo from market data.</small></div><input type="hidden" id="lLogo" /></div>
             <label class="field"><span>Website</span><input class="input" id="lWeb" type="url" placeholder="https://" /></label>
             <label class="field"><span>X / Twitter</span><input class="input" id="lTw" type="url" placeholder="https://x.com/…" /></label>
             <label class="field"><span>Telegram</span><input class="input" id="lTg" type="url" placeholder="https://t.me/…" /></label>

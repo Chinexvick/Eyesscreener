@@ -33,3 +33,6 @@ body.admin-bare { margin: 0; background: #ffffff; color: var(--text); font-famil
 :root[data-theme="dark"] .au-card { background: #0f1511; border-color: #1b261d; }
 :root[data-theme="dark"] .au-h { color: #f1f5f2; } :root[data-theme="dark"] .au-f span, :root[data-theme="dark"] .au-who { color: #dbe5de; } :root[data-theme="dark"] .au-who { background: #17211a; }
 :root[data-theme="dark"] .au-f input { background: #0b110c; border-color: #26342a; color: #f1f5f2; }
+
+.logo-up { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.logo-up img { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; border: 1px solid #e5e7eb; }

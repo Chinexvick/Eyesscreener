@@ -12,6 +12,8 @@
     if (qs.get('address')) { $('#bAddr').value = qs.get('address'); lookup(); }
   });
 
+  D.bindLogoUpload($('#bLogoFile'), $('#bLogo'), $('#bLogoPrev'), $('#bLogoNote'));
+
   var t;
   function lookup() {
     var a = $('#bAddr').value.trim(), ch = $('#bChain').value, box = $('#bPreview');
@@ -41,7 +43,8 @@
       D.store.set('dex-payer', payer); $('#bsPick').hidden = true;
       mount = window.DexPay.mount($('#bMount'), r.order, {
         onRestart: function () { $('#bMount').innerHTML = ''; $('#bsPick').hidden = false; },
-        doneHtml: function (o) { return '<a class="btn" href="/?tab=trending">See it in Trending</a><a class="btn ghost" href="' + D.tokenUrl(o.meta.chain, o.meta.address) + '">View your token page</a>'; }
+        afterRender: function (o) { var el = document.getElementById('annPanel'); if (el && D.cards && o.meta) D.cards.panel(el, o.meta.chain, o.meta.address); },
+        doneHtml: function (o) { return '<a class="btn" href="/?tab=trending">See it in Trending</a><a class="btn ghost" href="' + D.tokenUrl(o.meta.chain, o.meta.address) + '">View your token page</a><div id="annPanel" style="flex:1 0 100%;margin-top:6px"></div>'; }
       });
     }).catch(function (x) { if (x.status === 401) return D.authModal('login'); err.textContent = x.message; err.hidden = false; }).then(function () { btn.disabled = false; btn.textContent = 'Create order'; });
   });

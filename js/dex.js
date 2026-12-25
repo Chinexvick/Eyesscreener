@@ -21,7 +21,8 @@
     optimism: { name: 'Optimism', short: 'OP', color: '#FF0420', native: 'ETH' },
     avalanche: { name: 'Avalanche', short: 'AVAX', color: '#E84142', native: 'AVAX' },
     robinhood: { name: 'Robinhood Chain', short: 'HOOD', color: '#CCFF00', native: 'ETH' },
-    solana: { name: 'Solana', short: 'SOL', color: '#14F195', native: 'SOL', explorerAddr: '/account/' }
+    solana: { name: 'Solana', short: 'SOL', color: '#14F195', native: 'SOL', explorerAddr: '/account/' },
+    ton: { name: 'TON', short: 'TON', color: '#0098EA', native: 'TON', explorerAddr: '/' }
   };
   // view = what the header picker shows ('all' or a chain key). chain = a real chain, used by pages that need one.
   var view = store.get('dex-chain', 'all');
@@ -108,11 +109,89 @@
   function closeModal() { var w = $('#modalWrap'); if (w) w.remove(); document.body.classList.remove('modal-open'); }
 
   // ---------- auth modal ----------
+  // Shrinks a chosen image to at most 512px and uploads it. Resolves to the stored image path (/api/logo/...).
+  function uploadLogo(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file) return reject(new Error('Choose an image'));
+      if (!/^image\/(png|jpe?g|webp)$/i.test(file.type)) return reject(new Error('Choose a PNG, JPG or WebP image'));
+      var fr = new FileReader();
+      fr.onerror = function () { reject(new Error('Could not read that file')); };
+      fr.onload = function () {
+        var img = new Image();
+        img.onerror = function () { reject(new Error('That file is not a valid image')); };
+        img.onload = function () {
+          var s = Math.min(1, 512 / Math.max(img.width, img.height)), w = Math.max(1, Math.round(img.width * s)), h = Math.max(1, Math.round(img.height * s));
+          var cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          api('upload-logo', { body: { image: cv.toDataURL('image/png') } }).then(function (r) { resolve(r.url); }).catch(reject);
+        };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+  // Wires a file input to a hidden URL field and a preview image.
+  function bindLogoUpload(fileEl, urlEl, prevEl, noteEl) {
+    if (!fileEl) return;
+    fileEl.addEventListener('change', function () {
+      var f = fileEl.files && fileEl.files[0]; if (!f) return;
+      var old = noteEl.textContent; noteEl.textContent = 'Uploading…';
+      uploadLogo(f).then(function (u) { urlEl.value = u; prevEl.src = u; prevEl.hidden = false; noteEl.textContent = 'Logo uploaded.'; })
+        .catch(function (e) { noteEl.textContent = e.message || old; });
+    });
+  }
+
+  // ---------- Google sign-in (One Tap when the site opens, plus a button in the account window) ----------
+  var gisLoading = null;
+  function loadGoogle() {
+    return getConfig().then(function (c) {
+      if (!c.googleClientId) return null;
+      if (window.google && window.google.accounts) return c;
+      return gisLoading || (gisLoading = new Promise(function (res) {
+        var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+        s.onload = function () { res(c); }; s.onerror = function () { res(null); }; document.head.appendChild(s);
+      }));
+    }).catch(function () { return null; });
+  }
+  var gInited = false, gAfter = null;
+  function googleInit(c) {
+    if (!c || !window.google || gInited) return !!c;
+    gInited = true;
+    window.google.accounts.id.initialize({
+      client_id: c.googleClientId, auto_select: false, cancel_on_tap_outside: true, itp_support: true,
+      callback: function (resp) {
+        api('auth/google', { body: { credential: resp.credential } }).then(function (r) {
+          setUser(r.user); closeModal(); toast('Welcome, ' + String(r.user.name).split(' ')[0] + '!'); if (gAfter) { var f = gAfter; gAfter = null; f(r.user); }
+        }).catch(function (e) { toast(e.message || 'Google sign-in failed'); });
+      }
+    });
+    return true;
+  }
+  function googleButton(host, after) {
+    loadGoogle().then(function (c) {
+      if (!c || !googleInit(c) || !host.isConnected) return;
+      gAfter = after || null;
+      window.google.accounts.id.renderButton(host, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', width: Math.min(320, host.clientWidth || 320) });
+      host.hidden = false; var d = host.nextElementSibling; if (d && d.classList.contains('or-line')) d.hidden = false;
+    });
+  }
+  function googleOneTap() {
+    var last = Number(store.get('dex-g-seen', 0));
+    if (Date.now() - last < 6 * 3600 * 1000) return;
+    ready().then(function (u) {
+      if (u) return;
+      loadGoogle().then(function (c) {
+        if (!c || !googleInit(c)) return;
+        window.google.accounts.id.prompt(function (n) { if (n.isDismissedMoment && n.isDismissedMoment() || n.isSkippedMoment && n.isSkippedMoment()) store.set('dex-g-seen', Date.now()); });
+      });
+    });
+  }
+
   function authModal(mode, after) {
     mode = mode || 'signup';
     var w = modal(
       '<div class="auth-modal"><img class="auth-logo" src="/assets/brand/dexeyes-mark.png" alt="" width="56" height="56" />' +
       '<div class="seg-inline" id="authTabs"><button data-m="signup">Create account</button><button data-m="login">Sign in</button></div>' +
+      '<div class="g-host" id="gHost" hidden></div><div class="or-line" hidden><span>or use your email</span></div>' +
       '<form id="authForm" autocomplete="on" novalidate>' +
       '<label class="field" id="fName"><span>Name</span><input class="input" name="name" autocomplete="name" placeholder="Your name" /></label>' +
       '<label class="field"><span>Email</span><input class="input" type="email" name="email" autocomplete="email" placeholder="you@example.com" required /></label>' +
@@ -141,6 +220,7 @@
       }).catch(function (x) { err.textContent = x.message; err.hidden = false; go.disabled = false; go.textContent = old; });
     });
     setMode(mode);
+    googleButton($('#gHost', w), after);
     setTimeout(function () { (mode === 'signup' ? form.name : form.email).focus(); }, 50);
   }
 
@@ -175,7 +255,7 @@
   }
 
   // ---------- watchlist ----------
-  var isAddr = function (a) { return /^0x[0-9a-fA-F]{40}$/.test(a || '') || /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a || ''); };
+  var isAddr = function (a) { return /^0x[0-9a-fA-F]{40}$/.test(a || '') || /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a || '') || /^(EQ|UQ|kQ|0Q)[A-Za-z0-9_-]{46}$/.test(a || ''); };
   var wKey = function (c, a) { return c + ':' + String(a).toLowerCase(); };
   var watch = {
     list: function () { return store.get('dex-watch', []); },
@@ -370,6 +450,8 @@
       switch (rule.cond) {
         case 'priceAbove': return q.priceUsd != null && q.priceUsd > v;
         case 'priceBelow': return q.priceUsd != null && q.priceUsd < v;
+        case 'mcapAbove': return q.marketCap != null && q.marketCap > v;
+        case 'mcapBelow': return q.marketCap != null && q.marketCap < v;
         case 'changeAbove': return q.change24h != null && q.change24h > v;
         case 'signalAbove': return q.signal != null && q.signal > v;
         case 'liqBelow': return q.liquidityUsd != null && q.liquidityUsd < v;
@@ -396,13 +478,13 @@
 
   function init() {
     bindChrome();
-    getConfig().then(function () { syncCounts(); }).catch(function () {});
+    getConfig().then(function () { syncCounts(); setTimeout(googleOneTap, 1200); }).catch(function () {});
     ready();
     refreshAlertBadge();
   }
 
   window.DEX = {
-    $: $, $$: $$, store: store, fmt: fmt, api: api, config: getConfig, CHAINS: CHAINS,
+    $: $, $$: $$, store: store, fmt: fmt, api: api, config: getConfig, uploadLogo: uploadLogo, bindLogoUpload: bindLogoUpload, CHAINS: CHAINS, ENABLED: ['bsc', 'ethereum', 'solana', 'base', 'robinhood', 'ton'],
     chain: function () { return chain; }, view: function () { return view; }, setChain: function (c) { chain = c; view = c; store.set('dex-chain', c); store.set('dex-real', c); paintChain(); },
     user: function () { return user; }, ready: ready, isPro: isPro, loadUser: loadUser, setUser: setUser,
     authModal: authModal, requireLogin: requireLogin, needPro: needPro, modal: modal, closeModal: closeModal, toast: toast,

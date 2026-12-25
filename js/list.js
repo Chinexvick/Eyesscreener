@@ -11,6 +11,8 @@
     if (qs.get('address')) { $('#lAddr').value = qs.get('address'); lookup(); }
   });
 
+  D.bindLogoUpload($('#lLogoFile'), $('#lLogo'), $('#lLogoPrev'), $('#lLogoNote'));
+
   var t;
   function lookup() {
     var a = $('#lAddr').value.trim(), ch = $('#lChain').value, box = $('#lPreview');

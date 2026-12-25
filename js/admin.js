@@ -4,7 +4,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var E = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
   var fmt = { esc: E, short: function (a) { return a ? a.slice(0, 6) + '…' + a.slice(-4) : ''; }, date: function (s) { return new Date(s).toLocaleDateString(); } };
-  var CH = { bsc: 'BNB Chain', ethereum: 'Ethereum', base: 'Base', polygon: 'Polygon', arbitrum: 'Arbitrum', optimism: 'Optimism', avalanche: 'Avalanche', robinhood: 'Robinhood Chain', solana: 'Solana' };
+  var CH = { bsc: 'BNB Chain', ethereum: 'Ethereum', base: 'Base', polygon: 'Polygon', arbitrum: 'Arbitrum', optimism: 'Optimism', avalanche: 'Avalanche', robinhood: 'Robinhood Chain', solana: 'Solana', ton: 'TON' };
   var D = {
     $$: function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); },
     CHAINS: Object.keys(CH).reduce(function (o, k) { o[k] = { name: CH[k] }; return o; }, {}),
@@ -98,7 +98,7 @@
       var s = r.stats, max = Math.max.apply(null, r.series.map(function (d) { return d.usd; }).concat([1]));
       setBadge('flags', s.open_flags);
       var bars = r.series.map(function (d, i) { var h = Math.round((d.usd / max) * 100); return '<div class="ad-col" title="' + d.day + ': ' + usd(d.usd) + ' · ' + d.orders + ' orders · ' + d.signups + ' sign-ups"><i style="height:' + Math.max(h, d.usd ? 4 : 1) + '%"></i><small>' + d.day.slice(8) + '</small></div>'; }).join('');
-      v.innerHTML = '<div class="grid g4"><div class="card stat"><small>Revenue (all time)</small><b>' + usd(s.revenue) + '</b></div><div class="card stat"><small>Last 30 days</small><b>' + usd(s.revenue_30d) + '</b></div><div class="card stat"><small>Last 24 hours</small><b>' + usd(s.revenue_24h) + '</b></div><div class="card stat"><small>Paid orders</small><b>' + s.paid_orders + '</b></div>' +
+      v.innerHTML = (r.walletAlert ? '<div class="card pad" style="border:2px solid #e5484d;background:#fff1f1;margin-bottom:14px"><b style="color:#b42318">Payment wallet changed</b><p class="muted" style="margin:6px 0 0">' + E(r.walletAlert.detail) + '. If you did not do this, rotate your keys and restore PAYMENT_WALLET now.</p></div>' : '') + '<div class="grid g4"><div class="card stat"><small>Revenue (all time)</small><b>' + usd(s.revenue) + '</b></div><div class="card stat"><small>Last 30 days</small><b>' + usd(s.revenue_30d) + '</b></div><div class="card stat"><small>Last 24 hours</small><b>' + usd(s.revenue_24h) + '</b></div><div class="card stat"><small>Paid orders</small><b>' + s.paid_orders + '</b></div>' +
         '<div class="card stat"><small>Members</small><b>' + s.users + '</b><span class="delta muted">+' + s.new_users_7d + ' this week</span></div><div class="card stat"><small>Pro members</small><b>' + s.pro + '</b><span class="delta muted">' + s.expiring + ' expire within 7 days</span></div>' +
         '<div class="card stat"><small>Waiting for payment</small><b>' + s.awaiting + '</b><span class="delta muted">' + s.verifying + ' verifying now</span></div><div class="card stat"><small>Flagged, needs review</small><b class="' + (s.open_flags ? 'down' : '') + '">' + s.open_flags + '</b><span class="delta muted">' + s.failed + ' failed orders</span></div></div>' +
         '<div class="split" style="margin-top:14px"><div class="card pad"><h2 class="card-title">Revenue, last 14 days</h2><div class="ad-bars">' + bars + '</div></div>' +
@@ -191,12 +191,34 @@
     v.onclick = function (e) { var w = e.target.closest('[data-wal]'); if (w) { e.preventDefault(); filt = { status: 'all', q: '', flagged: '', wallet: w.dataset.wal }; goTab('orders'); } };
   }
 
+  function uploadLogo(file) {
+    return new Promise(function (resolve, reject) {
+      if (!/^image\/(png|jpe?g|webp)$/i.test(file.type)) return reject(new Error('Choose a PNG, JPG or WebP image'));
+      var fr = new FileReader();
+      fr.onload = function () {
+        var img = new Image();
+        img.onerror = function () { reject(new Error('That file is not a valid image')); };
+        img.onload = function () {
+          var s = Math.min(1, 512 / Math.max(img.width, img.height)), w = Math.max(1, Math.round(img.width * s)), h = Math.max(1, Math.round(img.height * s));
+          var cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          D.api('admin/upload-logo', { body: { image: cv.toDataURL('image/png') } }).then(function (r) { resolve(r.url); }).catch(reject);
+        };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+
   function vListings(v) {
     D.api('admin/listings').then(function (r) {
       window.__listings = r.listings.concat((r.official || []).map(function (o, i) { return Object.assign({ id: 'off' + i }, o); }));
-      v.innerHTML = '<div class="card pad"><h2 class="card-title">Add a listing (free)</h2><form id="fList" class="form-grid"><label class="field"><span>Chain</span><select class="input" id="lc">' + Object.keys(D.CHAINS).map(function (k) { return '<option value="' + k + '">' + E(D.CHAINS[k].name) + '</option>'; }).join('') + '</select></label><label class="field"><span>Contract address</span><input class="input mono" id="la" required /></label><label class="field"><span>Name</span><input class="input" id="ln" required maxlength="40" /></label><label class="field"><span>Symbol</span><input class="input" id="ls" required maxlength="12" /></label><label class="field"><span>Logo URL</span><input class="input" id="ll" placeholder="https://…" /></label><label class="field"><span>Website</span><input class="input" id="lw" placeholder="https://…" /></label><label class="field full"><span>Description</span><input class="input" id="ld" maxlength="300" /></label></form><p class="form-err" id="lErr" hidden></p><button class="btn" id="lAdd" type="button" style="margin-top:10px">Add listing</button></div>' +
+      v.innerHTML = '<div class="card pad"><h2 class="card-title">Add a listing (free)</h2><form id="fList" class="form-grid"><label class="field"><span>Chain</span><select class="input" id="lc">' + Object.keys(D.CHAINS).map(function (k) { return '<option value="' + k + '">' + E(D.CHAINS[k].name) + '</option>'; }).join('') + '</select></label><label class="field"><span>Contract address</span><input class="input mono" id="la" required /></label><label class="field"><span>Name</span><input class="input" id="ln" required maxlength="40" /></label><label class="field"><span>Symbol</span><input class="input" id="ls" required maxlength="12" /></label><div class="field"><span>Logo</span><div class="logo-up"><img id="llPrev" alt="" hidden /><label class="btn ghost sm" for="llFile">Upload image</label><input type="file" id="llFile" accept="image/png,image/jpeg,image/webp" hidden /><small class="muted" id="llNote">PNG, JPG or WebP</small></div><input type="hidden" id="ll" /></div><label class="field"><span>Website</span><input class="input" id="lw" placeholder="https://…" /></label><label class="field full"><span>Description</span><input class="input" id="ld" maxlength="300" /></label></form><p class="form-err" id="lErr" hidden></p><button class="btn" id="lAdd" type="button" style="margin-top:10px">Add listing</button></div>' +
         '<div class="card pad" style="margin-top:14px"><h2 class="card-title">Official listed tokens</h2>' + (r.official || []).map(function (o, i) { return '<div class="order-row"><div class="grow"><b>' + E(o.name) + ' (' + E(o.symbol) + ')</b><small>' + E(o.chain) + ' · <span class="mono">' + fmt.short(o.address) + '</span></small></div><button class="btn ghost sm" data-c="off' + i + '">Announcement image</button><button class="btn ghost sm" data-t="off' + i + '">Copy post text</button></div>'; }).join('') + '</div>' +
         '<div class="card pad" style="margin-top:14px"><h2 class="card-title">Community listings</h2>' + (r.listings.map(function (l) { return '<div class="order-row"><div class="grow"><b>' + E(l.name) + ' (' + E(l.symbol) + ')</b><small>' + E(l.chain) + ' · <span class="mono">' + fmt.short(l.address) + '</span> · ' + E(l.email || 'admin') + ' · ' + dt(l.created_at) + '</small></div>' + chip(l.status) + '<a class="btn ghost sm" href="/token?chain=' + E(l.chain) + '&address=' + E(l.address) + '">Open</a><button class="btn ghost sm" data-c="' + l.id + '">Announcement image</button><button class="btn ghost sm" data-t="' + l.id + '">Copy post text</button><button class="btn ghost sm" data-l="' + l.id + '" data-s="' + (l.status === 'live' ? 'hidden' : 'live') + '">' + (l.status === 'live' ? 'Hide' : 'Show') + '</button><button class="btn ghost sm" data-d="' + l.id + '">Delete</button></div>'; }).join('') || '<p class="muted">No community listings yet.</p>') + '</div>';
+      $('#llFile').addEventListener('change', function () {
+        var f = this.files && this.files[0]; if (!f) return; $('#llNote').textContent = 'Uploading…';
+        uploadLogo(f).then(function (u) { $('#ll').value = u; $('#llPrev').src = u; $('#llPrev').hidden = false; $('#llNote').textContent = 'Logo uploaded.'; }).catch(function (e) { $('#llNote').textContent = e.message; });
+      });
       $('#lAdd').addEventListener('click', function () {
         var err = $('#lErr'); err.hidden = true;
         D.api('admin/listings', { body: { chain: $('#lc').value, address: $('#la').value.trim(), name: $('#ln').value, symbol: $('#ls').value, logoUrl: $('#ll').value, website: $('#lw').value, description: $('#ld').value } }).then(function () { toast('Listed'); view(); }).catch(function (x) { err.textContent = x.message; err.hidden = false; });

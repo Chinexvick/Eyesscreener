@@ -4,6 +4,7 @@
   var picked = null, results = [], cfg = null;
   var LABEL = {
     priceAbove: function (v) { return 'price goes above ' + fmt.price(v); }, priceBelow: function (v) { return 'price falls below ' + fmt.price(v); },
+    mcapAbove: function (v) { return 'market cap goes above ' + fmt.money(v); }, mcapBelow: function (v) { return 'market cap falls below ' + fmt.money(v); },
     changeAbove: function (v) { return '24h change above ' + v + '%'; }, signalAbove: function (v) { return 'signal above ' + v; },
     liqBelow: function (v) { return 'liquidity falls below ' + fmt.money(v); }, riskHigh: function () { return 'risk becomes High'; }
   };

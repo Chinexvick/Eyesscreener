@@ -119,13 +119,10 @@
           <option value="all">All chains</option>
           <option value="bsc">BNB Chain</option>
           <option value="ethereum">Ethereum</option>
-          <option value="base">Base</option>
-          <option value="polygon">Polygon</option>
-          <option value="arbitrum">Arbitrum</option>
-          <option value="optimism">Optimism</option>
-          <option value="avalanche">Avalanche</option>
-          <option value="robinhood">Robinhood Chain</option>
           <option value="solana">Solana</option>
+          <option value="base">Base</option>
+          <option value="robinhood">Robinhood Chain</option>
+          <option value="ton">TON</option>
         </select>
         <svg class="chev"><use href="#i-chev-down"/></svg>
       </label>
@@ -176,7 +173,7 @@
     <main class="main">
       <section class="hero">
         <div class="hero-content">
-          <h1 class="hero-title"><img class="hero-logo" src="/assets/brand/dexeyes-logo.jpg" alt="Dex Eyes" width="1080" height="360" /></h1>
+          <div class="hero-row"><h1 class="hero-title"><img class="hero-logo" src="/assets/brand/dexeyes-logo.jpg" alt="Dex Eyes" width="1080" height="360" /></h1><div class="hero-spot" id="heroSpot" aria-label="Trending tokens" hidden></div></div>
           <p class="hero-sub">Live token data and risk checks, across chains.</p>
           <div class="hero-tabs" role="tablist" id="heroTabs">
             <button class="tab active" data-tab="listed" role="tab"><svg><use href="#i-star"/></svg>Listed</button>
