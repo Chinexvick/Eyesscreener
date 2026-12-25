@@ -354,3 +354,11 @@ i.hm-rest { background: rgba(255, 255, 255, .12); }
 .g-host { display: flex; justify-content: center; margin: 4px 0 2px; min-height: 44px; }
 .or-line { display: flex; align-items: center; gap: 10px; margin: 10px 0 14px; color: var(--muted, #6b7280); font-size: 12px; }
 .or-line::before, .or-line::after { content: ""; flex: 1; height: 1px; background: var(--line, #e5e7eb); }
+
+/* ===== single hero banner (brand slide + trending slides) ===== */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.hero-spot { display: block; flex: none; width: min(560px, 100%); aspect-ratio: 3 / 1; margin: 0 0 12px; }
+.hero-spot .spot-slide.brand { padding: 0; background: #000; }
+.hero-spot .spot-slide.brand img.hero-logo { width: 100% !important; height: 100% !important; object-fit: cover; border-radius: 0; box-shadow: none; margin: 0; }
+.spot-dots u { cursor: pointer; }
+@media (max-width: 760px) { .hero-spot { width: 100%; aspect-ratio: 3 / 1; flex: none; } .spot-slide.tok { flex-direction: row; text-align: left; padding: 0 16px; gap: 12px; } .spot-slide.tok .spot-logo .tok-ic { width: 52px; height: 52px; } .spot-slide.tok .spot-txt { align-items: flex-start; } .spot-slide.tok .spot-txt b { font-size: 22px; } .spot-slide.tok .spot-txt i { font-size: 10px; } .spot-slide.tok .spot-txt em { font-size: 13px; } .spot-dots u { width: 6px; height: 6px; } .spot-dots u.on { width: 16px; } }
