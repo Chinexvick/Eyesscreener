@@ -28,3 +28,13 @@ test('an admin can stop a trending boost early', async () => {
   await endBoost({ headers: {}, socket: {} }, { email: 'a@b.c' }, b.id);
   assert.equal((await listBoosts()).length, 0);
 });
+
+test('admin site settings: banner and Stocks/Forex mode persist', async () => {
+  const { getSettings, saveSettings } = await import('../lib/settings.js');
+  assert.equal((await getSettings()).stocksForexFree, true);
+  const s = await saveSettings({ announcementOn: true, announcementText: ' Boosts are live ', announcementLink: '/boost', stocksForexFree: false });
+  assert.deepEqual(s.announcement, { on: true, text: 'Boosts are live', link: '/boost' });
+  assert.equal(s.stocksForexFree, false);
+  const bad = await saveSettings({ announcementOn: true, announcementText: 'x', announcementLink: 'javascript:alert(1)', stocksForexFree: true });
+  assert.equal(bad.announcement.link, '');
+});

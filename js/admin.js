@@ -25,7 +25,7 @@
     return new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = '/js/cards.js'; sc.onload = function () { res(D.cards); }; sc.onerror = function () { rej(new Error('Could not load the card maker')); }; document.head.appendChild(sc); });
   }
   function listingToken(l) { return D.api('token?chain=' + encodeURIComponent(l.chain) + '&address=' + encodeURIComponent(l.address)); }
-  var TABS = [['overview', 'Overview'], ['orders', 'Payments'], ['flags', 'Flagged'], ['users', 'Members'], ['wallets', 'Wallets'], ['listings', 'Listings'], ['audit', 'Activity log']];
+  var TABS = [['overview', 'Overview'], ['orders', 'Payments'], ['flags', 'Flagged'], ['users', 'Members'], ['wallets', 'Wallets'], ['trending', 'Trending'], ['listings', 'Listings'], ['site', 'Site'], ['audit', 'Activity log']];
   var tab = 'overview', filt = { status: 'all', q: '', flagged: '' };
   function usd(n) { return '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function dt(s) { return s ? new Date(s).toLocaleString([], { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'; }
@@ -89,7 +89,7 @@
   }
   function view() {
     var v = $('#adView'); v.innerHTML = '<div class="card pad"><div class="state-box" style="padding:30px"><span class="spin"></span></div></div>';
-    ({ overview: vOverview, orders: vOrders, flags: vFlags, users: vUsers, wallets: vWallets, listings: vListings, audit: vAudit })[tab](v);
+    ({ overview: vOverview, orders: vOrders, flags: vFlags, users: vUsers, wallets: vWallets, listings: vListings, trending: vTrending, site: vSite, audit: vAudit })[tab](v);
   }
   function setBadge(k, n) { var b = $('[data-badge="' + k + '"]'); if (b) { b.textContent = n; b.hidden = !n; } }
 
@@ -209,24 +209,64 @@
     });
   }
 
+  // ---------- Trending: give a token trending time, or stop it ----------
+  function vTrending(v) {
+    v.innerHTML = '<div class="card pad"><h2 class="card-title">Active trending</h2><p class="muted small" style="margin-top:0">$EYES is always first. Boosts people paid for show here too. Stop any of them with one click.</p><div id="boostList"><span class="spin"></span></div></div>' +
+      '<div class="card pad" style="margin-top:14px"><h2 class="card-title">Put a token on Trending</h2><p class="muted small" style="margin-top:0">Search by name, symbol or contract address, then choose how long it should trend. It is free, no payment needed.</p>' +
+      '<form class="row" id="fTrSearch" style="gap:10px"><input class="input" id="trq" style="flex:1" placeholder="Token name, symbol or contract address" /><button class="btn" type="submit">Search</button></form><div id="trRes" style="margin-top:12px"></div></div>';
+    function load() {
+      D.api('admin/boosts').then(function (x) {
+        $('#boostList').innerHTML = x.boosts.length ? x.boosts.map(function (b) { return '<div class="order-row"><div class="grow"><b>' + E(b.name) + ' (' + E(b.symbol) + ')</b><small>' + E(b.chain) + ' · <span class="mono">' + fmt.short(b.address) + '</span> · ends ' + dt(b.ends_at) + ' · ' + (b.usd > 0 ? usd(b.usd) + ' paid' : 'given free') + '</small></div><button class="btn ghost sm" data-be="' + b.id + '">Stop trending</button></div>'; }).join('') : '<p class="muted small" style="margin:0">Nothing boosted right now.</p>';
+      }).catch(loadErr);
+    }
+    load();
+    $('#fTrSearch').addEventListener('submit', function (e) {
+      e.preventDefault(); var q = $('#trq').value.trim(); if (q.length < 2) return;
+      $('#trRes').innerHTML = '<span class="spin"></span>';
+      D.api('search?q=' + encodeURIComponent(q)).then(function (r) {
+        $('#trRes').innerHTML = r.results.slice(0, 8).map(function (t, i) {
+          return '<div class="order-row" data-i="' + i + '"><div class="grow"><b>' + E(t.name) + ' (' + E(t.symbol) + ')</b><small>' + E(t.chain) + ' · <span class="mono">' + fmt.short(t.address) + '</span></small></div>' +
+            '<select class="input" style="width:auto" data-h><option value="3">3 hours</option><option value="6">6 hours</option><option value="12">12 hours</option><option value="24" selected>24 hours</option><option value="72">3 days</option><option value="168">7 days</option></select>' +
+            '<button class="btn sm" data-give="' + i + '">Give trending</button></div>';
+        }).join('') || '<p class="muted small">No token found.</p>';
+        window.__trRes = r.results;
+      }).catch(function (x) { $('#trRes').innerHTML = '<p class="form-err">' + E(x.message) + '</p>'; });
+    });
+    v.addEventListener('click', function (e) {
+      var s = e.target.closest('[data-be]');
+      if (s) { s.disabled = true; return D.api('admin/boosts/' + s.dataset.be + '/end', { body: {} }).then(function () { toast('Trending stopped'); load(); }).catch(function (x) { toast(x.message); s.disabled = false; }); }
+      var g = e.target.closest('[data-give]'); if (!g) return;
+      var t = window.__trRes[Number(g.dataset.give)], hrs = g.parentNode.querySelector('[data-h]').value; g.disabled = true;
+      D.api('admin/boosts', { body: { chain: t.chain, address: t.address, hours: hrs } }).then(function () { toast(t.symbol + ' is now trending'); load(); }).catch(function (x) { toast(x.message); }).then(function () { g.disabled = false; });
+    });
+  }
+
+  // ---------- Site: banner message and plan rules ----------
+  function vSite(v) {
+    D.api('admin/settings').then(function (r) {
+      var s = r.settings;
+      v.innerHTML = '<div class="card pad"><h2 class="card-title">Site-wide message</h2><p class="muted small" style="margin-top:0">A bar at the top of every page, for news, launches or maintenance. Visitors can close it.</p>' +
+        '<label class="field full"><span>Message</span><input class="input" id="stText" maxlength="200" value="' + E(s.announcement.text) + '" placeholder="e.g. Trending boosts are now live" /></label>' +
+        '<label class="field full" style="margin-top:8px"><span>Link (optional)</span><input class="input" id="stLink" value="' + E(s.announcement.link) + '" placeholder="/boost or https://…" /></label>' +
+        '<label class="row" style="gap:8px;margin-top:10px"><input type="checkbox" id="stOn"' + (s.announcement.on ? ' checked' : '') + ' /> Show the message</label></div>' +
+        '<div class="card pad" style="margin-top:14px"><h2 class="card-title">Stocks and Forex</h2><p class="muted small" style="margin-top:0">Free for everyone, or Pro members only. Switch this when your launch month ends.</p>' +
+        '<label class="row" style="gap:8px"><input type="radio" name="stFree" value="1"' + (s.stocksForexFree ? ' checked' : '') + ' /> Free for everyone</label>' +
+        '<label class="row" style="gap:8px;margin-top:6px"><input type="radio" name="stFree" value="0"' + (s.stocksForexFree ? '' : ' checked') + ' /> Pro members only</label></div>' +
+        '<button class="btn" id="stSave" type="button" style="margin-top:14px">Save changes</button>';
+      $('#stSave').addEventListener('click', function () {
+        var btn = this; btn.disabled = true;
+        D.api('admin/settings', { body: { announcementOn: $('#stOn').checked, announcementText: $('#stText').value, announcementLink: $('#stLink').value, stocksForexFree: document.querySelector('input[name=stFree]:checked').value === '1' } })
+          .then(function () { toast('Saved. Live within about 15 seconds.'); }).catch(function (x) { toast(x.message); }).then(function () { btn.disabled = false; });
+      });
+    }).catch(loadErr);
+  }
+
   function vListings(v) {
     D.api('admin/listings').then(function (r) {
       window.__listings = r.listings.concat((r.official || []).map(function (o, i) { return Object.assign({ id: 'off' + i }, o); }));
       v.innerHTML = '<div class="card pad"><h2 class="card-title">Add a listing (free)</h2><form id="fList" class="form-grid"><label class="field"><span>Chain</span><select class="input" id="lc">' + Object.keys(D.CHAINS).map(function (k) { return '<option value="' + k + '">' + E(D.CHAINS[k].name) + '</option>'; }).join('') + '</select></label><label class="field"><span>Contract address</span><input class="input mono" id="la" required /></label><label class="field"><span>Name</span><input class="input" id="ln" required maxlength="40" /></label><label class="field"><span>Symbol</span><input class="input" id="ls" required maxlength="12" /></label><div class="field"><span>Logo</span><div class="logo-up"><img id="llPrev" alt="" hidden /><label class="btn ghost sm" for="llFile">Upload image</label><input type="file" id="llFile" accept="image/png,image/jpeg,image/webp" hidden /><small class="muted" id="llNote">PNG, JPG or WebP</small></div><input type="hidden" id="ll" /></div><label class="field"><span>Website</span><input class="input" id="lw" placeholder="https://…" /></label><label class="field full"><span>Description</span><input class="input" id="ld" maxlength="300" /></label></form><p class="form-err" id="lErr" hidden></p><button class="btn" id="lAdd" type="button" style="margin-top:10px">Add listing</button></div>' +
-        '<div class="card pad" style="margin-top:14px" id="boostBox"><h2 class="card-title">Trending</h2><p class="muted small">Give a token trending time for free, or stop one early. $EYES is always first. Paid boosts appear here too.</p><div id="boostList"></div><form id="fBoost" class="form-grid" style="margin-top:10px"><label class="field"><span>Chain</span><select class="input" id="bc">' + (D.ENABLED || Object.keys(D.CHAINS)).map(function (k) { return '<option value="' + k + '">' + E(D.CHAINS[k].name) + '</option>'; }).join('') + '</select></label><label class="field"><span>Contract address</span><input class="input mono" id="ba" required /></label><label class="field"><span>Hours</span><input class="input" id="bh" type="number" min="1" max="720" value="24" /></label></form><p class="form-err" id="bErr" hidden></p><button class="btn" id="bGive" type="button">Give trending</button></div>' +
         '<div class="card pad" style="margin-top:14px"><h2 class="card-title">Official listed tokens</h2>' + (r.official || []).map(function (o, i) { return '<div class="order-row"><div class="grow"><b>' + E(o.name) + ' (' + E(o.symbol) + ')</b><small>' + E(o.chain) + ' · <span class="mono">' + fmt.short(o.address) + '</span></small></div><button class="btn ghost sm" data-c="off' + i + '">Announcement image</button><button class="btn ghost sm" data-t="off' + i + '">Copy post text</button></div>'; }).join('') + '</div>' +
         '<div class="card pad" style="margin-top:14px"><h2 class="card-title">Community listings</h2>' + (r.listings.map(function (l) { return '<div class="order-row"><div class="grow"><b>' + E(l.name) + ' (' + E(l.symbol) + ')</b><small>' + E(l.chain) + ' · <span class="mono">' + fmt.short(l.address) + '</span> · ' + E(l.email || 'admin') + ' · ' + dt(l.created_at) + '</small></div>' + chip(l.status) + '<a class="btn ghost sm" href="/token?chain=' + E(l.chain) + '&address=' + E(l.address) + '">Open</a><button class="btn ghost sm" data-c="' + l.id + '">Announcement image</button><button class="btn ghost sm" data-t="' + l.id + '">Copy post text</button><button class="btn ghost sm" data-l="' + l.id + '" data-s="' + (l.status === 'live' ? 'hidden' : 'live') + '">' + (l.status === 'live' ? 'Hide' : 'Show') + '</button><button class="btn ghost sm" data-d="' + l.id + '">Delete</button></div>'; }).join('') || '<p class="muted">No community listings yet.</p>') + '</div>';
-      function loadBoosts() {
-        D.api('admin/boosts').then(function (x) {
-          $('#boostList').innerHTML = x.boosts.length ? x.boosts.map(function (b) { return '<div class="order-row"><div class="grow"><b>' + E(b.name) + ' (' + E(b.symbol) + ')</b><small>' + E(b.chain) + ' · ends ' + dt(b.ends_at) + ' · ' + (b.usd > 0 ? usd(b.usd) + ' paid' : 'given free') + '</small></div><button class="btn ghost sm" data-be="' + b.id + '">Stop trending</button></div>'; }).join('') : '<p class="muted small">No active boosts.</p>';
-        }).catch(function () {});
-      }
-      loadBoosts();
-      $('#boostBox').addEventListener('click', function (e) { var b = e.target.closest('[data-be]'); if (!b) return; b.disabled = true; D.api('admin/boosts/' + b.dataset.be + '/end', { body: {} }).then(function () { toast('Trending stopped'); loadBoosts(); }).catch(function (x) { toast(x.message); b.disabled = false; }); });
-      $('#bGive').addEventListener('click', function () {
-        var err = $('#bErr'); err.hidden = true; var btn = this; btn.disabled = true;
-        D.api('admin/boosts', { body: { chain: $('#bc').value, address: $('#ba').value.trim(), hours: $('#bh').value } }).then(function () { toast('Trending started'); $('#ba').value = ''; loadBoosts(); }).catch(function (x) { err.textContent = x.message; err.hidden = false; }).then(function () { btn.disabled = false; });
-      });
       $('#llFile').addEventListener('change', function () {
         var f = this.files && this.files[0]; if (!f) return; $('#llNote').textContent = 'Uploading…';
         uploadLogo(f).then(function (u) { $('#ll').value = u; $('#llPrev').src = u; $('#llPrev').hidden = false; $('#llNote').textContent = 'Logo uploaded.'; }).catch(function (e) { $('#llNote').textContent = e.message; });

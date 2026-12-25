@@ -98,7 +98,7 @@
     closeModal();
     var wrap = document.createElement('div');
     wrap.className = 'modal-wrap'; wrap.id = 'modalWrap';
-    wrap.innerHTML = '<div class="modal-card' + (opts && opts.wide ? ' wide' : '') + '" role="dialog" aria-modal="true">' +
+    wrap.innerHTML = '<div class="modal-card' + (opts && opts.wide ? ' wide' : '') + (opts && opts.cls ? ' ' + opts.cls : '') + '" role="dialog" aria-modal="true">' +
       '<button class="modal-x" aria-label="Close"><svg><use href="#i-x"/></svg></button>' + html + '</div>';
     document.body.appendChild(wrap);
     document.body.classList.add('modal-open');
@@ -170,9 +170,19 @@
     loadGoogle().then(function (c) {
       if (!c || !googleInit(c) || !host.isConnected) return;
       gAfter = after || null;
-      window.google.accounts.id.renderButton(host, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', width: Math.min(320, host.clientWidth || 320) });
-      host.hidden = false; var d = host.nextElementSibling; if (d && d.classList.contains('or-line')) d.hidden = false;
+      host.innerHTML = '';
+      window.google.accounts.id.renderButton(host, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', logo_alignment: 'left', width: Math.min(340, host.clientWidth || 340) });
     });
+  }
+  function showAnnouncement(c) {
+    var a = c && c.announcement; if (!a || !a.text) return;
+    var key = 'dex-ann-' + a.text.length + a.text.charCodeAt(0);
+    try { if (sessionStorage.getItem(key)) return; } catch (e) {}
+    var host = document.querySelector('main') || document.body;
+    var bar = document.createElement('div'); bar.className = 'site-ann';
+    bar.innerHTML = '<span>' + fmt.esc(a.text) + '</span>' + (a.link ? '<a href="' + fmt.esc(a.link) + '">Learn more</a>' : '') + '<button type="button" aria-label="Dismiss">×</button>';
+    bar.querySelector('button').addEventListener('click', function () { bar.remove(); try { sessionStorage.setItem(key, '1'); } catch (e) {} });
+    host.insertBefore(bar, host.firstChild);
   }
   // Signed-out visitors see the sign-up window once per visit (it carries the Google button when Google sign-in is set up).
   function welcomeAuth() {
@@ -185,29 +195,40 @@
     });
   }
 
+  var G_LOGO = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
   function authModal(mode, after) {
     mode = mode || 'signup';
     var w = modal(
-      '<div class="auth-modal"><img class="auth-logo" src="/assets/brand/dexeyes-mark.png" alt="" width="56" height="56" />' +
-      '<div class="seg-inline" id="authTabs"><button data-m="signup">Create account</button><button data-m="login">Sign in</button></div>' +
-      '<div class="g-host" id="gHost" hidden></div><div class="or-line" hidden><span>or use your email</span></div>' +
+      '<div class="auth-wrap">' +
+      '<aside class="auth-side"><div class="auth-side-in"><img src="/assets/brand/dexeyes-mark.png" alt="" width="54" height="54" />' +
+      '<h2>See the risk<br>before you buy.</h2><p>Live data and contract checks on BNB Chain, Ethereum, Solana, Base, Robinhood Chain and TON.</p>' +
+      '<ul><li><svg><use href="#i-check"/></svg>Risk and signal scores on every token</li><li><svg><use href="#i-check"/></svg>Price, market cap and risk alerts</li><li><svg><use href="#i-check"/></svg>Watchlist and shareable PNL cards</li></ul></div></aside>' +
+      '<section class="auth-main"><div class="auth-top"><img class="auth-logo-m" src="/assets/brand/dexeyes-mark.png" alt="" width="44" height="44" />' +
+      '<h2 id="auTitle"></h2><p class="muted" id="auSub"></p></div>' +
+      '<div class="g-slot" id="gSlot"><button type="button" class="g-btn" id="gFake">' + G_LOGO + '<span>Continue with Google</span></button></div>' +
+      '<div class="or-line"><span>or with email</span></div>' +
       '<form id="authForm" autocomplete="on" novalidate>' +
-      '<label class="field" id="fName"><span>Name</span><input class="input" name="name" autocomplete="name" placeholder="Your name" /></label>' +
-      '<label class="field"><span>Email</span><input class="input" type="email" name="email" autocomplete="email" placeholder="you@example.com" required /></label>' +
-      '<label class="field"><span>Password</span><input class="input" type="password" name="password" autocomplete="current-password" placeholder="At least 8 characters, with a number" required /></label>' +
+      '<label class="au-field" id="fName"><span>Full name</span><input class="input" name="name" autocomplete="name" placeholder="Your name" /></label>' +
+      '<label class="au-field"><span>Email</span><input class="input" type="email" name="email" autocomplete="email" placeholder="you@example.com" required /></label>' +
+      '<label class="au-field"><span>Password</span><div class="pw-wrap"><input class="input" type="password" name="password" autocomplete="current-password" placeholder="At least 8 characters, with a number" required /><button type="button" class="pw-eye" id="pwEye" aria-label="Show password">Show</button></div></label>' +
       '<p class="form-err" id="authErr" hidden></p>' +
       '<button class="btn wide-btn" type="submit" id="authGo">Create account</button></form>' +
-      '<p class="muted small" style="text-align:center;margin:14px 0 0">By continuing you agree this is not financial advice.</p></div>');
+      '<p class="au-switch" id="auSwitch"></p>' +
+      '<p class="muted small au-legal">By continuing you agree this is not financial advice.</p></section></div>', { cls: 'auth' });
     var form = $('#authForm', w), err = $('#authErr', w), go = $('#authGo', w);
     function setMode(m) {
-      mode = m;
-      $$('#authTabs button', w).forEach(function (b) { b.classList.toggle('active', b.dataset.m === m); });
-      $('#fName', w).hidden = m !== 'signup';
-      go.textContent = m === 'signup' ? 'Create account' : 'Sign in';
-      form.password.autocomplete = m === 'signup' ? 'new-password' : 'current-password';
+      mode = m; var su = m === 'signup';
+      $('#auTitle', w).textContent = su ? 'Create your account' : 'Welcome back';
+      $('#auSub', w).textContent = su ? 'Free to start. No card needed.' : 'Sign in to your Dex Eyes account.';
+      $('#fName', w).hidden = !su;
+      go.textContent = su ? 'Create account' : 'Sign in';
+      $('#auSwitch', w).innerHTML = su ? 'Already have an account? <a href="#" data-m="login">Sign in</a>' : 'New to Dex Eyes? <a href="#" data-m="signup">Create an account</a>';
+      form.password.autocomplete = su ? 'new-password' : 'current-password';
       err.hidden = true;
     }
-    $('#authTabs', w).addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
+    $('#auSwitch', w).addEventListener('click', function (e) { var a = e.target.closest('a[data-m]'); if (a) { e.preventDefault(); setMode(a.dataset.m); } });
+    $('#pwEye', w).addEventListener('click', function () { var show = form.password.type === 'password'; form.password.type = show ? 'text' : 'password'; this.textContent = show ? 'Hide' : 'Show'; });
+    $('#gFake', w).addEventListener('click', function () { toast('Google sign-in is being set up. Please use your email for now.'); });
     form.addEventListener('submit', function (e) {
       e.preventDefault(); err.hidden = true;
       go.disabled = true; var old = go.textContent; go.textContent = 'Please wait…';
@@ -219,8 +240,8 @@
       }).catch(function (x) { err.textContent = x.message; err.hidden = false; go.disabled = false; go.textContent = old; });
     });
     setMode(mode);
-    googleButton($('#gHost', w), after);
-    setTimeout(function () { (mode === 'signup' ? form.name : form.email).focus(); }, 50);
+    googleButton($('#gSlot', w), after);
+    setTimeout(function () { (mode === 'signup' ? form.name : form.email).focus(); }, 60);
   }
 
   function requireLogin(after) {
@@ -479,7 +500,7 @@
 
   function init() {
     bindChrome();
-    getConfig().then(function () { syncCounts(); setTimeout(welcomeAuth, 1500); }).catch(function () {});
+    getConfig().then(function (c) { syncCounts(); showAnnouncement(c); setTimeout(welcomeAuth, 1500); }).catch(function () {});
     ready();
     refreshAlertBadge();
   }
