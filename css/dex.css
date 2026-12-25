@@ -414,3 +414,11 @@ i.hm-rest { background: rgba(255, 255, 255, .12); }
 
 .cand-chart svg { stroke: none; stroke-width: 1; }
 .cand-chart svg text { stroke: none; paint-order: normal; }
+
+.fx-pair { display: inline-flex; align-items: center; flex: none; }
+.fx-pair > * + * { margin-left: -10px; }
+.fx-pair .flag { object-fit: cover; border: 2px solid var(--card); box-sizing: border-box; }
+.fx-pair .flag:not(.letter) { background: var(--card); }
+.coin.gold { background: linear-gradient(135deg, #f7d774, #c98f12); color: #5a3c00 !important; }
+.coin.silver { background: linear-gradient(135deg, #e6e9ee, #8b95a3); color: #2b3340 !important; }
+.coin { display: inline-grid; place-items: center; font-weight: 800; border: 2px solid var(--card); }

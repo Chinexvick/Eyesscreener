@@ -26,7 +26,7 @@
       if (r.error) return '<tr><td>' + fmt.esc(r.pair) + '</td><td colspan="5" class="muted">Unavailable right now</td></tr>';
       var span = r.high != null && r.low != null && r.high > r.low ? Math.max(0, Math.min(100, ((r.price - r.low) / (r.high - r.low)) * 100)) : 50;
       var pos = r.rangePos == null ? 50 : r.rangePos;
-      return '<tr><td><a class="tok" href="#" data-pair="' + r.pair + '"><span class="tok-ic letter" style="--tc:#2a3a2e">' + r.pair.slice(0, 2) + '</span><div class="tok-n"><b>' + r.pair + '</b><small>' + fmt.esc(r.name || '') + '</small></div></a></td>' +
+      return '<tr><td><a class="tok" href="#" data-pair="' + r.pair + '">' + D.fxAvatar(r.pair) + '<div class="tok-n"><b>' + r.pair + '</b><small>' + fmt.esc(r.name || '') + '</small></div></a></td>' +
         '<td><b>' + rate(r.price, r.pair) + '</b></td><td class="' + (r.changePct >= 0 ? 'up' : 'down') + '">' + sign(r.changePct) + '</td>' +
         '<td><div class="fx-range" title="Low ' + rate(r.low, r.pair) + ' · High ' + rate(r.high, r.pair) + '"><i style="left:' + span + '%"></i></div><small class="muted">' + (r.dayPips != null ? r.dayPips + ' pips' : '') + '</small></td>' +
         '<td><div class="fx-range" title="52-week low ' + rate(r.low52, r.pair) + ' · high ' + rate(r.high52, r.pair) + '"><i style="left:' + pos + '%"></i></div><small class="muted">' + pos + '%</small></td>' +
@@ -86,7 +86,7 @@
         var col = /Bullish|bullish/.test(a.bias) ? 'good' : /Bearish|bearish/.test(a.bias) ? 'bad' : 'warn';
         var L = a.levels, dp = a.decimals;
         var levels = [['R3', L.r3, 'res'], ['R2', L.r2, 'res'], ['R1', L.r1, 'res'], ['Pivot', L.pivot, 'piv'], ['S1', L.s1, 'sup'], ['S2', L.s2, 'sup'], ['S3', L.s3, 'sup']];
-        out.innerHTML = '<div class="grid" style="gap:14px"><div class="card pad"><div class="stock-hero"><div><h2 style="margin:0">' + fmt.esc(a.pair) + ' <span class="muted" style="font-size:14px">' + fmt.esc(a.name) + '</span></h2>' +
+        out.innerHTML = '<div class="grid" style="gap:14px"><div class="card pad"><div class="stock-hero"><div><h2 style="margin:0;display:flex;align-items:center;gap:10px">' + D.fxAvatar(a.pair, 'tk-ic-lg') + fmt.esc(a.pair) + ' <span class="muted" style="font-size:14px">' + fmt.esc(a.name) + '</span></h2>' +
           '<div class="stock-price">' + a.price.toFixed(dp) + ' <small class="' + (a.change1d >= 0 ? 'up' : 'down') + '" style="font-size:15px;font-weight:600">' + sign(a.change1d) + '</small></div></div>' +
           '<div class="fx-bias c-' + col + '"><small>Bias</small><b>' + fmt.esc(a.bias) + '</b><span>' + (a.net >= 0 ? '+' : '') + a.net + ' of 5 votes</span></div></div>' +
           '<div class="tk-chart" id="fxChart" style="margin-top:14px"></div><div class="update-note" style="margin-top:6px">Daily closes, last 120 sessions · as of ' + fmt.esc(a.asOf) + '</div></div>' +

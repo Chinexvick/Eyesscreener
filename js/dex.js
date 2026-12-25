@@ -308,6 +308,25 @@
     if (!srcs.length) return '<span class="' + cls + ' letter" style="--tc:' + tc + '">' + fmt.esc(sym) + '</span>';
     return '<img class="' + cls + '" src="' + fmt.esc(srcs[0]) + '" alt="" loading="lazy" referrerpolicy="no-referrer" data-alts="' + fmt.esc(srcs.slice(1).join('|')) + '" data-sym="' + fmt.esc(sym) + '" data-tc="' + tc + '" onerror="DEX.imgFail(this)" onload="if(this.naturalWidth&&this.naturalWidth<8)DEX.imgFail(this)" />';
   }
+  // Stock logos: tried in order by our server, kept in our own store once found.
+  function stockAvatar(sym, cls) {
+    sym = String(sym || '').toUpperCase().replace(/[^A-Z0-9.\-]/g, '');
+    var base = sym.split(':')[0];
+    var urls = ['https://financialmodelingprep.com/image-stock/' + encodeURIComponent(base) + '.png', 'https://assets.parqet.com/logos/symbol/' + encodeURIComponent(base) + '?format=png', 'https://eodhd.com/img/logos/US/' + encodeURIComponent(base) + '.png'];
+    return avatar({ symbol: base, logo: '/api/img?' + urls.map(function (u) { return 'u=' + encodeURIComponent(u); }).join('&') }, cls || 'tok-ic');
+  }
+  // Forex: two overlapping country flags (or a metal coin) for a pair like EUR/USD.
+  var FX_FLAG = { EUR: 'eu', GBP: 'gb', USD: 'us', JPY: 'jp', CHF: 'ch', AUD: 'au', NZD: 'nz', CAD: 'ca', NGN: 'ng', ZAR: 'za', KES: 'ke', GHS: 'gh', CNH: 'cn', CNY: 'cn', INR: 'in', MXN: 'mx', TRY: 'tr', SGD: 'sg', AED: 'ae', HKD: 'hk', SEK: 'se', NOK: 'no', BRL: 'br', PLN: 'pl' };
+  function fxPart(code, cls) {
+    if (code === 'XAU' || code === 'XAG') return '<span class="' + cls + ' letter coin ' + (code === 'XAU' ? 'gold' : 'silver') + '">' + (code === 'XAU' ? 'Au' : 'Ag') + '</span>';
+    var f = FX_FLAG[code];
+    return avatar({ symbol: code, logo: f ? '/api/img?u=' + encodeURIComponent('https://flagcdn.com/w80/' + f + '.png') + '&u=' + encodeURIComponent('https://flagcdn.com/80x60/' + f + '.png') : null }, cls + ' flag');
+  }
+  function fxAvatar(pair, cls) {
+    var p = String(pair || '').toUpperCase().split('/');
+    if (p.length !== 2) return avatar({ symbol: pair }, cls || 'tok-ic');
+    return '<span class="fx-pair">' + fxPart(p[0], cls || 'tok-ic') + fxPart(p[1], cls || 'tok-ic') + '</span>';
+  }
   // Try the next image source, then fall back to a letter avatar.
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-copy]'); if (b) copy(b.dataset.copy); });
   function imgFail(img) {
@@ -555,7 +574,7 @@
     user: function () { return user; }, ready: ready, isPro: isPro, limit: limit, loadUser: loadUser, setUser: setUser,
     authModal: authModal, requireLogin: requireLogin, needPro: needPro, modal: modal, closeModal: closeModal, toast: toast,
     isAddr: isAddr, alerts: alerts, watch: watch, avatar: avatar, imgFail: imgFail, riskPill: riskPill, ring: ring, chainTag: chainTag, tokenUrl: tokenUrl, copy: copy, signalColor: signalColor,
-    loadingRows: loadingRows, rowHtml: rowHtml, actsHtml: actsHtml, bindStars: bindStars, lineChart: lineChart, candleChart: candleChart, errorBox: errorBox, every: every,
+    loadingRows: loadingRows, rowHtml: rowHtml, actsHtml: actsHtml, bindStars: bindStars, lineChart: lineChart, candleChart: candleChart, stockAvatar: stockAvatar, fxAvatar: fxAvatar, errorBox: errorBox, every: every,
     on: function (ev, fn) { document.addEventListener('dex:' + ev, fn); }
   };
 

@@ -31,7 +31,7 @@
     out.innerHTML = '<div class="card pad"><div class="state-box" style="padding:26px"><span class="spin"></span><p style="margin-top:12px">Analysing ' + fmt.esc(sym) + '…</p></div></div>';
     D.api('stocks/analysis?symbol=' + encodeURIComponent(sym)).then(function (a) {
       var col = a.risk.level === 'low' ? 'good' : a.risk.level === 'medium' ? 'warn' : 'bad';
-      out.innerHTML = '<div class="grid" style="gap:14px"><div class="card pad"><div class="stock-hero"><div><h2 style="margin:0">' + fmt.esc(a.name) + ' <span class="muted" style="font-size:14px">' + fmt.esc(a.symbol) + (a.exchange ? ' · ' + fmt.esc(a.exchange) : '') + '</span></h2>' +
+      out.innerHTML = '<div class="grid" style="gap:14px"><div class="card pad"><div class="stock-hero"><div><h2 style="margin:0;display:flex;align-items:center;gap:10px">' + D.stockAvatar(a.symbol, 'tk-ic-lg') + fmt.esc(a.name) + ' <span class="muted" style="font-size:14px">' + fmt.esc(a.symbol) + (a.exchange ? ' · ' + fmt.esc(a.exchange) : '') + '</span></h2>' +
         '<div class="stock-price">' + money(a.price) + ' <small class="' + (a.change1d >= 0 ? 'up' : 'down') + '" style="font-size:15px;font-weight:600">' + fmt.pct(a.change1d) + '</small></div></div>' +
         '<div class="gauge sm c-' + col + '" style="--p:' + a.risk.score + '"><div><b>' + a.risk.score + '</b></div></div></div>' +
         '<div class="tk-chart" id="stChart" style="margin-top:14px"></div><div class="update-note" style="margin-top:6px">Daily closes, last 120 sessions · as of ' + fmt.esc(a.asOf) + '</div></div>' +
@@ -47,7 +47,7 @@
     D.api('stocks/radar').then(function (r) {
       tb.innerHTML = r.rows.map(function (s) {
         if (s.error) return '<tr><td>' + fmt.esc(s.symbol) + '</td><td colspan="6" class="muted">Unavailable</td></tr>';
-        return '<tr><td><a class="tok" href="/stocks?s=' + s.symbol + '" data-sym="' + s.symbol + '"><span class="tok-ic letter" style="--tc:#2a3a2e">' + s.symbol.slice(0, 2) + '</span><div class="tok-txt"><b>' + fmt.esc(s.name) + '</b><small>' + s.symbol + '</small></div></a></td><td>' + money(s.price) + '</td><td class="' + (s.change1d >= 0 ? 'up' : 'down') + '">' + fmt.pct(s.change1d) + '</td><td class="' + (s.change1m >= 0 ? 'up' : 'down') + '">' + fmt.pct(s.change1m) + '</td><td>' + s.volatility.toFixed(0) + '%</td><td>' + s.trend + '</td><td class="c-center"><span class="pill ' + s.risk.level + '">' + s.risk.score + '</span></td></tr>';
+        return '<tr><td><a class="tok" href="/stocks?s=' + s.symbol + '" data-sym="' + s.symbol + '">' + D.stockAvatar(s.symbol) + '<div class="tok-txt"><b>' + fmt.esc(s.name) + '</b><small>' + s.symbol + '</small></div></a></td><td>' + money(s.price) + '</td><td class="' + (s.change1d >= 0 ? 'up' : 'down') + '">' + fmt.pct(s.change1d) + '</td><td class="' + (s.change1m >= 0 ? 'up' : 'down') + '">' + fmt.pct(s.change1m) + '</td><td>' + s.volatility.toFixed(0) + '%</td><td>' + s.trend + '</td><td class="c-center"><span class="pill ' + s.risk.level + '">' + s.risk.score + '</span></td></tr>';
       }).join('');
     }).catch(function (e) { tb.innerHTML = '<tr><td colspan="7">' + (e.status === 402 ? '' : unavailable(e)) + '</td></tr>'; });
   }
