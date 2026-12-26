@@ -362,3 +362,4 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); width:
 @media (max-width: 760px) { .rr-row .tok-txt small { white-space: normal; } }
 .radar { overflow: hidden; }
 @media (max-width: 480px) { form.row { flex-wrap: wrap; width: 100%; } form.row .input { flex: 1 1 100%; min-width: 0; width: 100%; } form.row .btn { flex: 1; } }
+@media (min-width: 761px) and (max-width: 1500px) { .tokens th, .tokens td { padding-left: 7px; padding-right: 7px; } .tokens .c-rank { padding-left: 18px; width: 40px; } .tokens .tok-txt b { max-width: 170px; } .tokens .c-act { padding-right: 10px; } }

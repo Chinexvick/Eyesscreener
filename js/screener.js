@@ -37,7 +37,11 @@
   function render() {
     D.$$('.tokens th[data-sort]').forEach(function (th) { th.classList.toggle('sorted', th.dataset.sort === sort.k); th.classList.toggle('asc', th.dataset.sort === sort.k && sort.dir === 1); });
     var list = filtered();
-    var html = list.map(function (r, i) { return D.rowHtml(r, i + 1); });
+    var html = list.map(function (r, i) {
+      var h = D.rowHtml(r, i + 1);
+      // $EYES holds the first place by choice, not by its numbers, so the row says so.
+      return r.flagship && (tab === 'trending' || tab === 'gainers') ? h.replace('</span><svg class="seal-i"', '</span>' + PIN + '<svg class="seal-i"') : h;
+    });
     // One sponsored row inside the list. It keeps its place while prices refresh.
     // Skipped while the same token is already in the list on its own merit.
     if (list.length >= 3 && ad && !list.some(function (r) { return r.chain === ad.chain && r.address.toLowerCase() === ad.address.toLowerCase(); })) html.splice(Math.min(4, html.length), 0, D.rowHtml(ad, 0).replace('<tr ', '<tr class="ad-row" ').replace('<td class="c-rank">0</td>', '<td class="c-rank"><span class="ad-tag">Ad</span></td>'));
@@ -77,10 +81,11 @@
   D.every(function () { load(false); }, 30000);
 
   // ----- right rail -----
+  var PIN = '<span class="tok-badge pin">Pinned</span>';
   function miniRow(r, i, kind) {
     var link = D.tokenUrl(r.chain, r.address);
     return '<li><span class="n">' + (i + 1) + '</span>' + D.avatar({ symbol: r.symbol, logo: r.logo, logoAlts: r.logoAlts }, 'tok-ic') +
-      '<b><a href="' + link + '">' + fmt.esc(r.symbol) + '</a></b>' +
+      '<b><a href="' + link + '">' + fmt.esc(r.symbol) + '</a>' + (r.flagship && kind !== 'new' ? ' ' + PIN : '') + '</b>' +
       '<span class="px">' + (r.priceUsd == null ? '—' : fmt.price(r.priceUsd)) + '</span>' + (kind === 'new' ? '<span class="ago chg">' + fmt.age(r.createdAt) + '</span>' : '<span class="chg ' + ((r.change24h || 0) >= 0 ? 'up' : 'down') + '">' + fmt.pct(r.change24h) + '</span>') + '</li>';
   }
   function loadRail() {
