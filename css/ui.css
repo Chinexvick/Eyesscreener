@@ -373,3 +373,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); width:
 .nav-theme[aria-checked="true"] i { background: #17934a; }
 .nav-theme[aria-checked="true"] i::after { transform: translateX(16px); }
 img.see-through { object-fit: contain; box-sizing: border-box; }
+
+/* ---------- current figure under the alert value ---------- */
+.alert-form .a-now { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 13.5px; color: var(--muted); }
+.a-now:empty { display: none !important; } .a-now b { color: var(--ink); }
+.a-steps { display: flex; flex-wrap: wrap; gap: 6px; } .a-steps .chip { min-height: 36px; }
+@media (min-width: 1181px) { .alert-form .a-now { order: 1; } .alert-form > .btn { margin-top: 24px; } }
+@media (min-width: 761px) { .alert-form { align-items: start; } }
