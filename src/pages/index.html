@@ -2,27 +2,38 @@
 title: Dex Eyes | See Everything. Invest Wisely.
 key: screener
 desc: Dex Eyes is a multi-chain token screener with live DEX data, contract risk checks, reports and alerts. Officially listed tokens plus every established token.
-rail: true
+rail: false
 scripts: js/screener.js
 ---
 <main class="main">
-      <section class="hero">
-        <div class="hero-content">
-          <h1 class="sr-only">Dex Eyes</h1>
-          <div class="hero-spot" id="heroSpot" aria-label="Dex Eyes and trending tokens"><a class="spot-slide brand on" href="/"><img class="hero-logo" src="/assets/brand/dexeyes-logo.jpg" alt="Dex Eyes" width="1080" height="360" /></a></div>
-          <p class="hero-sub">Live token data and risk checks, across chains.</p>
-          <div class="hero-tabs" role="tablist" id="heroTabs">
+      <h1 class="sr-only">Dex Eyes token screener</h1>
+      <section class="top-grid">
+        <div class="hero-spot" id="heroSpot" aria-label="Featured"><a class="spot-slide brand on" href="/home"><img class="hero-logo" src="/assets/brand/dexeyes-logo.jpg" alt="Dex Eyes" width="1080" height="360" /></a></div>
+        <div class="card mk">
+          <div class="stats">
+            <div><small>BNB</small><b id="stBnb">—</b><span id="stBnbC">&nbsp;</span></div>
+            <div><small>ETH</small><b id="stEth">—</b><span id="stEthC">&nbsp;</span></div>
+            <div><small>BTC</small><b id="stBtc">—</b><span id="stBtcC">&nbsp;</span></div>
+          </div>
+          <div class="chart" id="chart"></div>
+          <div class="update-note" id="chartNote">BNB price, last 24 hours</div>
+        </div>
+      </section>
+
+      <section class="tri">
+        <div class="card list-card"><h2><svg><use href="#i-flame"/></svg>Trending<a href="/?tab=trending" data-go="trending">View all</a></h2><ol class="mini-list" id="trendList"><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li></ol></div>
+        <div class="card list-card"><h2><svg><use href="#i-trend-up"/></svg>Top gainers<a href="/?tab=gainers" data-go="gainers">View all</a></h2><ol class="mini-list" id="gainersList"><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li></ol></div>
+        <div class="card list-card"><h2><svg><use href="#i-sparkles"/></svg>New pairs<a href="/?tab=new" data-go="new">View all</a></h2><ol class="mini-list" id="pairsList"><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li></ol></div>
+      </section>
+
+      <section class="card screener" id="screener">
+        <div class="scr-tabs" role="tablist" id="heroTabs">
             <button class="tab active" data-tab="listed" role="tab"><svg><use href="#i-star"/></svg>Listed</button>
             <button class="tab" data-tab="trending" role="tab"><svg><use href="#i-flame"/></svg>Trending</button>
             <button class="tab" data-tab="gainers" role="tab"><svg><use href="#i-trend-up"/></svg>Top Gainers</button>
             <button class="tab" data-tab="new" role="tab"><svg><use href="#i-sparkles"/></svg>New Pairs</button>
             <button class="tab" data-tab="volume" role="tab"><svg><use href="#i-bars"/></svg>Volume</button>
-          </div>
-          <p class="hero-note">Listed tokens are verified by Dex Eyes. Every other token comes live from public DEX data. Not financial advice.</p>
         </div>
-      </section>
-
-      <section class="card screener">
         <div class="filters">
           <label class="table-search">
             <svg><use href="#i-search"/></svg>
@@ -34,7 +45,7 @@ scripts: js/screener.js
             <label class="filter"><span>24h Volume</span>
               <select id="fVol"><option value="0">Any</option><option value="1e4">$10K+</option><option value="1e5">$100K+</option><option value="1e6">$1M+</option></select></label>
             <label class="filter"><span>Price Change (24h)</span>
-              <select id="fChg"><option value="-1e9">Any</option><option value="0">Positive</option><option value="25">+25%+</option><option value="100">+100%+</option></select></label>
+              <select id="fChg"><option value="-1e9">Any</option><option value="0">Positive</option><option value="25">Over +25%</option><option value="100">Over +100%</option></select></label>
             <label class="filter"><span>Risk</span>
               <select id="fRisk"><option value="">Any</option><option value="low">Low only</option><option value="medium">Medium or lower</option></select></label>
             <button class="more-filters" id="resetFilters" title="Reset filters"><svg><use href="#i-sliders"/></svg>Reset</button>
@@ -62,7 +73,7 @@ scripts: js/screener.js
           </table>
           <div id="stateBox"></div>
         </div>
-        <div class="pager"><div class="update-note" id="updNote"></div><div class="showing" id="showing"></div></div>
+        <div class="pager"><div class="update-note" id="updNote">Listed tokens are checked by Dex Eyes. The rest is live public DEX data. Not financial advice.</div><div class="showing" id="showing"></div></div>
       </section>
 
       <section class="card pad" id="comingSoon" hidden>
@@ -71,37 +82,9 @@ scripts: js/screener.js
       </section>
 
       <section class="features">
-        <div class="feature"><span class="f-ic"><svg><use href="#i-db"/></svg></span><div><b>Real-Time Data</b><small>DEX prices across 9 chains</small></div></div>
+        <div class="feature"><span class="f-ic"><svg><use href="#i-db"/></svg></span><div><b>Real-Time Data</b><small>Live DEX prices on 26 chains</small></div></div>
         <div class="feature"><span class="f-ic"><svg><use href="#i-brain"/></svg></span><div><b>Safety Reports</b><small>Clear explanations, not just numbers</small></div></div>
         <div class="feature"><span class="f-ic"><svg><use href="#i-shield"/></svg></span><div><b>Contract Risk Checks</b><small>Honeypot, tax, owner and LP lock</small></div></div>
         <div class="feature"><span class="f-ic"><svg><use href="#i-tag"/></svg></span><div><b>List Your Token</b><small>Get verified for $30</small></div></div>
       </section>
     </main>
-
-<aside class="rail">
-      <section class="card overview">
-        <header class="card-head">
-          <span class="bnb-dot lg"><svg><use href="#bnb"/></svg></span>
-          <h2>Market Overview</h2>
-        </header>
-        <div class="stats">
-          <div><small>BNB</small><b id="stBnb">—</b><span id="stBnbC">&nbsp;</span></div>
-          <div><small>ETH</small><b id="stEth">—</b><span id="stEthC">&nbsp;</span></div>
-          <div><small>BTC</small><b id="stBtc">—</b><span id="stBtcC">&nbsp;</span></div>
-        </div>
-        <div class="chart" id="chart"></div>
-        <div class="update-note" style="padding:6px 16px 0" id="chartNote">BNB price trend</div>
-      </section>
-
-      <section class="card list-card">
-        <header class="card-head sm"><svg class="hd-ic"><use href="#i-cube"/></svg><h2>Top Gainers (24h)</h2></header>
-        <ol class="mini-list" id="gainersList"></ol>
-        <a href="/?tab=gainers" class="view-all">View all <svg><use href="#i-arrow-right"/></svg></a>
-      </section>
-
-      <section class="card list-card">
-        <header class="card-head sm"><span class="hd-dot"><svg><use href="#i-target"/></svg></span><h2>Recent New Pairs</h2></header>
-        <ol class="mini-list pairs" id="pairsList"></ol>
-        <a href="/?tab=new" class="view-all">View all <svg><use href="#i-arrow-right"/></svg></a>
-      </section>
-    </aside>

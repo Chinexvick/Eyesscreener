@@ -2,7 +2,7 @@
   'use strict';
   var D = window.DEX, $ = D.$, fmt = D.fmt;
   var qs = new URLSearchParams(location.search);
-  var tab = qs.get('tab') || 'listed', rows = [], sort = { k: null, dir: -1 }, loaded = false;
+  var tab = qs.get('tab') || 'listed', rows = [], ad = null, sort = { k: null, dir: -1 }, loaded = false;
   var TABS = ['listed', 'trending', 'gainers', 'new', 'volume'];
   if (TABS.indexOf(tab) < 0) tab = 'listed';
 
@@ -37,10 +37,14 @@
   function render() {
     D.$$('.tokens th[data-sort]').forEach(function (th) { th.classList.toggle('sorted', th.dataset.sort === sort.k); th.classList.toggle('asc', th.dataset.sort === sort.k && sort.dir === 1); });
     var list = filtered();
-    body.innerHTML = list.map(function (r, i) { return D.rowHtml(r, i + 1); }).join('');
+    var html = list.map(function (r, i) { return D.rowHtml(r, i + 1); });
+    // One sponsored row inside the list. It keeps its place while prices refresh.
+    // Skipped while the same token is already in the list on its own merit.
+    if (list.length >= 3 && ad && !list.some(function (r) { return r.chain === ad.chain && r.address.toLowerCase() === ad.address.toLowerCase(); })) html.splice(Math.min(4, html.length), 0, D.rowHtml(ad, 0).replace('<tr ', '<tr class="ad-row" ').replace('<td class="c-rank">0</td>', '<td class="c-rank"><span class="ad-tag">Ad</span></td>'));
+    body.innerHTML = html.join('');
     if (!list.length && loaded) {
       box.innerHTML = '<div class="state-box"><h3>' + (rows.length ? 'No tokens match your filters' : 'Nothing to show here yet') + '</h3><p>' +
-        (rows.length ? 'Try loosening a filter.' : (tab === 'listed' || tab === 'trending' || tab === 'gainers') ? 'No listed tokens on this chain yet. Pick All chains, or be the first to list one.' : 'No data was returned for this chain right now.') + '</p>' +
+        (rows.length ? 'Try loosening a filter.' : (tab === 'listed' || tab === 'trending' || tab === 'gainers') ? 'No listed tokens on this chain yet. Open Trending to see what is moving, or be the first to list one.' : 'No data was returned for this chain right now.') + '</p>' +
         ((tab === 'listed' || tab === 'trending' || tab === 'gainers') && !rows.length ? '<a class="btn" href="/list-token">List your token</a>' : '') + '</div>';
     } else box.innerHTML = '';
     $('#showing').textContent = loaded ? 'Showing ' + list.length + ' of ' + rows.length + ' tokens on ' + (D.view() === 'all' ? 'all chains' : D.CHAINS[D.chain()].name) : '';
@@ -77,10 +81,11 @@
     var link = D.tokenUrl(r.chain, r.address);
     return '<li><span class="n">' + (i + 1) + '</span>' + D.avatar({ symbol: r.symbol, logo: r.logo, logoAlts: r.logoAlts }, 'tok-ic') +
       '<b><a href="' + link + '">' + fmt.esc(r.symbol) + '</a></b>' +
-      (kind === 'new' ? '<span class="ago">' + fmt.age(r.createdAt) + '</span>' : '<span class="' + ((r.change24h || 0) >= 0 ? 'up' : 'down') + '">' + fmt.pct(r.change24h) + '</span>') + '</li>';
+      '<span class="px">' + (r.priceUsd == null ? '—' : fmt.price(r.priceUsd)) + '</span>' + (kind === 'new' ? '<span class="ago chg">' + fmt.age(r.createdAt) + '</span>' : '<span class="chg ' + ((r.change24h || 0) >= 0 ? 'up' : 'down') + '">' + fmt.pct(r.change24h) + '</span>') + '</li>';
   }
   function loadRail() {
     var chain = D.view();
+    D.api('tokens?chain=' + chain + '&tab=trending').then(function (r) { $('#trendList').innerHTML = r.rows.slice(0, 5).map(function (x, i) { return miniRow(x, i); }).join('') || '<li class="muted">No data</li>'; }).catch(function () { $('#trendList').innerHTML = '<li class="muted">Unavailable</li>'; });
     D.api('tokens?chain=' + chain + '&tab=gainers').then(function (r) { $('#gainersList').innerHTML = r.rows.slice(0, 5).map(function (x, i) { return miniRow(x, i); }).join('') || '<li class="muted">No data</li>'; }).catch(function () { $('#gainersList').innerHTML = '<li class="muted">Unavailable</li>'; });
     D.api('tokens?chain=' + chain + '&tab=new').then(function (r) { $('#pairsList').innerHTML = r.rows.slice(0, 5).map(function (x, i) { return miniRow(x, i, 'new'); }).join('') || '<li class="muted">No data</li>'; }).catch(function () { $('#pairsList').innerHTML = '<li class="muted">Unavailable</li>'; });
   }
@@ -93,7 +98,7 @@
     }).catch(function () { $('#stBnb').textContent = 'n/a'; });
     // BNB / WBNB-USDT pool chart via the same chart endpoint
     D.api('chart?chain=bsc&pool=0x58F876857a02D6762E0101bb5C46A8c1ED44Dc16&tf=24H').then(function (c) {
-      D.lineChart($('#chart'), c.candles.map(function (k) { return { t: k.t, c: k.c }; }), { height: 110 });
+      D.lineChart($('#chart'), c.candles.map(function (k) { return { t: k.t, c: k.c }; }), { height: $('#chart').clientHeight || 90 });
     }).catch(function () { $('#chart').innerHTML = ''; $('#chartNote').textContent = 'Chart unavailable right now'; });
   }
   D.config().then(function (c) {
@@ -103,22 +108,27 @@
     }
   }).catch(function () {});
 
-  // Spotlight beside the logo: $EYES is always first, then tokens that paid for a trending boost.
+  // The banner: up to 5 slides. Slots set in the admin console come first (they replace the built-in
+  // Dex Eyes slide), and any free slot shows a trending token, $EYES first.
+  function tokenSlide(x, i) {
+    var up = (x.change24h || 0) >= 0;
+    return '<a class="spot-slide tok" href="' + D.tokenUrl(x.chain, x.address) + '"><span class="spot-logo">' + D.avatar({ symbol: x.symbol, logo: x.logo, logoAlts: x.logoAlts }, 'tok-ic') + '</span>' +
+      '<span class="spot-txt"><i>#' + (i + 1) + ' trending</i><b>$' + fmt.esc(String(x.symbol).replace(/^\$/, '')) + '</b><em class="' + (up ? 'up' : 'down') + '">' + (x.change24h == null ? '' : fmt.pct(x.change24h)) + '</em></span>' + (x.boosted && !x.flagship ? '<span class="ad-tag">Ad</span>' : '') + '</a>';
+  }
   function loadSpot() {
     var box = $('#heroSpot'); if (!box) return;
-    D.api('tokens?chain=all&tab=trending').then(function (r) {
-      var list = r.rows.slice(0, 5);
-      if (!list.length) return;
-      var html = list.map(function (x, i) {
-        var up = (x.change24h || 0) >= 0, tag = i === 0 ? 'TRENDING #1' : '#' + (i + 1) + ' TRENDING';
-        return '<a class="spot-slide tok' + (x.banner ? ' has-banner' : '') + '" href="' + D.tokenUrl(x.chain, x.address) + '"' + (x.banner ? ' style="background-image:url(' + fmt.esc(x.banner) + ')"' : '') + '>' +
-          '<span class="spot-logo">' + D.avatar({ symbol: x.symbol, logo: x.logo, logoAlts: x.logoAlts }, 'tok-ic') + '</span>' +
-          '<span class="spot-txt"><i>' + tag + (x.boosted && !x.flagship ? ' · BOOSTED' : '') + '</i><b>$' + fmt.esc(x.symbol) + '</b>' +
-          '<em class="' + (up ? 'up' : 'down') + '">' + (x.change24h == null ? '' : fmt.pct(x.change24h)) + '</em></span></a>';
-      }).join('');
-      box.insertAdjacentHTML('beforeend', html + '<span class="spot-dots">' + Array(list.length + 1).join('<u></u>') + '<u></u></span>');
+    Promise.all([D.config().catch(function () { return {}; }), D.api('tokens?chain=all&tab=trending').catch(function () { return { rows: [] }; })]).then(function (r) {
+      var mine = (r[0].banners || []).slice(0, 5), html = mine.map(function (b) {
+        var ext = /^https:/.test(b.link), tag = b.link ? 'a' : 'div';
+        return '<' + tag + ' class="spot-slide img"' + (b.link ? ' href="' + fmt.esc(b.link) + '"' + (ext ? ' target="_blank" rel="noopener' + (b.ad ? ' sponsored' : '') + '"' : '') : '') + '><img src="' + fmt.esc(b.image) + '" alt="' + fmt.esc(b.title || 'Dex Eyes banner') + '" />' + (b.title ? '<span class="cap">' + fmt.esc(b.title) + '</span>' : '') + (b.ad ? '<span class="ad-tag">Ad</span>' : '') + '</' + tag + '>';
+      });
+      if (mine.length) box.innerHTML = '';
+      html = html.concat(r[1].rows.filter(function (x) { return x.official || x.listed || x.boosted; }).slice(0, 5 - (mine.length || 1)).map(tokenSlide));
+      box.insertAdjacentHTML('beforeend', html.join(''));
+      var n = box.querySelectorAll('.spot-slide').length; if (n < 2) { if (box.firstChild) box.querySelector('.spot-slide').classList.add('on'); return; }
+      box.insertAdjacentHTML('beforeend', '<span class="spot-dots">' + Array(n + 1).join('<u></u>') + '</span>');
       var slides = box.querySelectorAll('.spot-slide'), dots = box.querySelectorAll('.spot-dots u'), at = 0, paused = false;
-      dots[0].classList.add('on');
+      dots[0].classList.add('on'); slides[0].classList.add('on');
       function go(n) { slides[at].classList.remove('on'); dots[at].classList.remove('on'); at = (n + slides.length) % slides.length; slides[at].classList.add('on'); dots[at].classList.add('on'); }
       Array.prototype.forEach.call(dots, function (d, i) { d.addEventListener('click', function () { go(i); }); });
       var sx = null;
@@ -128,6 +138,9 @@
       setInterval(function () { if (!paused && !document.hidden) go(at + 1); }, 4000);
     }).catch(function () {});
   }
+  // "View all" on the cards switches the tab without reloading the page.
+  D.$$('[data-go]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); D.$('#heroTabs .tab[data-tab="' + a.dataset.go + '"]').click(); $('#screener').scrollIntoView({ behavior: 'smooth' }); }); });
+  D.ads.ready().then(function () { ad = D.ads.pick(); if (loaded) render(); });
   paintTabs(); load(true); loadRail(); loadMarket(); loadSpot();
   D.every(loadMarket, 120000);
 })();

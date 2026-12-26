@@ -6,20 +6,15 @@
     </a>
     <div class="global-search" id="gSearch">
       <svg><use href="#i-search"/></svg>
-      <input id="globalSearch" type="search" placeholder="Search token name, symbol or contract address..." autocomplete="off" aria-label="Search tokens" />
+      <input id="globalSearch" type="search" placeholder="Search name, symbol or contract address" autocomplete="off" aria-label="Search tokens" />
       <div class="search-pop" id="searchPop" hidden></div>
     </div>
     <div class="topbar-right">
+      <button class="icon-btn search-btn" id="searchBtn" aria-label="Search tokens"><svg><use href="#i-search"/></svg></button>
       <label class="chain-select" title="Chain">
         <span class="chain-dot" id="chainDot"></span>
         <select id="chainSelect" aria-label="Select chain">
           <option value="all">All chains</option>
-          <option value="bsc">BNB Chain</option>
-          <option value="ethereum">Ethereum</option>
-          <option value="solana">Solana</option>
-          <option value="base">Base</option>
-          <option value="robinhood">Robinhood Chain</option>
-          <option value="ton">TON</option>
         </select>
         <svg class="chev"><use href="#i-chev-down"/></svg>
       </label>

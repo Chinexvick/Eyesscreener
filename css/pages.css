@@ -33,7 +33,7 @@ a.tok:hover b { text-decoration: underline; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   height: 42px; padding: 0 18px; border-radius: 11px; font-weight: 600; font-size: 13.5px; white-space: nowrap;
-  background: linear-gradient(180deg, #ffd43b, #f6b90f); color: #2a1f00; box-shadow: var(--shadow-y); transition: transform .15s;
+  background: var(--gold); color: #2a1f00; transition: transform .15s;
 }
 .btn:hover { transform: translateY(-1px); }
 .btn:disabled { opacity: .5; cursor: default; transform: none; }
@@ -57,7 +57,7 @@ a.tok:hover b { text-decoration: underline; }
 .row.between { justify-content: space-between; }
 .seg-inline { display: inline-flex; padding: 4px; gap: 4px; border-radius: 11px; background: var(--card-2); border: 1px solid var(--line); }
 .seg-inline button { height: 32px; padding: 0 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
-.seg-inline button.active { background: linear-gradient(180deg, #ffd43b, #f6b90f); color: #2a1f00; box-shadow: 0 3px 8px rgba(246, 176, 0, .3); }
+.seg-inline button.active { background: var(--gold); color: #2a1f00; }
 .scroll-x { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 .scroll-x::-webkit-scrollbar { display: none; }
 
@@ -81,7 +81,7 @@ a.tok:hover b { text-decoration: underline; }
 .home-hero .btn.ghost { background: rgba(255, 255, 255, .08); color: #fff; border-color: rgba(255, 255, 255, .22); }
 .tool-card { padding: 18px; display: flex; flex-direction: column; gap: 10px; transition: transform .15s, border-color .15s; }
 .tool-card:hover { transform: translateY(-2px); border-color: var(--yellow); }
-.tool-card .ic { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(180deg, #ffe066, #f4bd14); color: #1e3a12; box-shadow: 0 3px 8px rgba(246, 176, 0, .25); }
+.tool-card .ic { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--gold); color: #1e3a12; }
 .tool-card .ic svg { width: 21px; height: 21px; }
 .tool-card h3 { margin: 4px 0 0; font-size: 15px; }
 .tool-card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }

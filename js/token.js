@@ -46,7 +46,7 @@
         '<div><h1>' + fmt.esc(t.name) + ' <small>' + fmt.esc(t.symbol) + (m.quote ? ' / ' + fmt.esc(m.quote) : '') + '</small></h1>' +
         '<div class="row" style="margin-top:8px;gap:8px"><span class="pill ' + (a.level === 'unknown' ? 'unknown' : a.level) + '">' + (a.level === 'unknown' ? 'Risk unknown' : ({ low: 'Low', medium: 'Medium', high: 'High' })[a.level] + ' risk') + '</span>' +
         '<span class="chip-s" style="--c:' + (D.CHAINS[chain].color) + '">' + fmt.esc(t.chainName) + '</span>' +
-        (t.official ? '<span class="listed-badge">★ OFFICIAL</span>' : t.listed ? '<span class="listed-badge">LISTED</span>' : '') + '</div></div>' +
+        (t.official ? '<span class="listed-badge"><svg><use href="#i-verified"/></svg>Official</span>' : t.listed ? '<span class="listed-badge"><svg><use href="#i-verified"/></svg>Listed</span>' : '') + '</div></div>' +
         '<div class="tk-price"><b>' + (m.priceUsd != null ? fmt.price(m.priceUsd) : 'No price yet') + '</b><span class="' + ((chg || 0) >= 0 ? 'up' : 'down') + '" style="font-weight:600">' + (chg == null ? '' : fmt.pct(chg) + ' (24h)') + '</span></div></div>' +
         (t.tagline ? '<p class="muted" style="margin:14px 0 0;font-size:13.5px">' + fmt.esc(t.tagline) + '</p>' : '') +
         '<div class="tk-chart" id="tkChart"></div>' +
@@ -81,7 +81,7 @@
       '<p class="disclaimer">Market data from public DEX feeds, security checks from GoPlus. Automated, not financial advice.</p></div>';
 
     var wl = $('#tkWatch');
-    function paintW() { wl.textContent = D.watch.has(chain, address) ? '★ In watchlist' : '☆ Add to watchlist'; }
+    function paintW() { wl.textContent = D.watch.has(chain, address) ? 'In watchlist' : 'Add to watchlist'; }
     wl.addEventListener('click', function () { var on = D.watch.toggle(chain, address, t.symbol); if (on === 'blocked') return; paintW(); D.toast(on ? t.name + ' added to Watchlist' : t.name + ' removed from Watchlist'); });
     paintW();
     $('#tkCopy').addEventListener('click', function () { D.copy(address); });
@@ -114,8 +114,12 @@
 
   function drawChart() {
     var el = $('#tkChart'); if (!el || !candles) return;
-    if (ctype === 'candles') D.candleChart(el, candles, { height: 270 });
-    else D.lineChart(el, candles.map(function (k) { return { t: k.t, c: k.c }; }), { height: 240 });
+    var h = window.innerWidth < 760 ? 280 : 360; el.style.height = h + 'px';
+    // The backup price source has single prices, not open/high/low/close. Those draw as a line, not as empty candles.
+    var real = candles.filter(function (k) { return k.h > k.l; }).length >= Math.max(4, candles.length * 0.2);
+    var sw = $('#tkType'); if (sw) sw.hidden = !real;
+    if (ctype === 'candles' && real) D.candleChart(el, candles, { height: h });
+    else D.lineChart(el, candles.map(function (k) { return { t: k.t, c: k.c }; }), { height: h });
   }
   function ago(ts) { var d = Math.max(1, Math.round((Date.now() - ts) / 86400000)); return d < 60 ? d + ' day' + (d === 1 ? '' : 's') + ' ago' : d < 700 ? Math.round(d / 30) + ' months ago' : (d / 365).toFixed(1) + ' years ago'; }
   function loadAth() {

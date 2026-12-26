@@ -26,7 +26,7 @@ scripts: js/alerts.js
           <label class="field"><span>Value</span><input class="input" id="aVal" type="number" step="any" placeholder="0" /></label>
           <button class="btn" type="submit"><svg><use href="#i-bell"/></svg>Add alert</button>
         </form>
-        <p class="update-note" id="aLimit" style="margin:10px 0 0"></p>
+        <div class="row between" style="margin-top:12px"><p class="update-note" id="aLimit" style="margin:0"></p><button class="btn ghost sm" id="aNotif" type="button" hidden><svg><use href="#i-bell"/></svg><span>Turn on browser notifications</span></button></div>
       </section>
 
       <section class="split">
@@ -39,4 +39,5 @@ scripts: js/alerts.js
           <ul class="feed" id="aFeed"></ul>
         </div>
       </section>
+      <div data-ad-slot></div>
     </main>

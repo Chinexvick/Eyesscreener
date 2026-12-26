@@ -10,7 +10,7 @@ scripts: js/insight.js js/investigator.js
       <section class="card pad">
         <form class="ai-box" id="aiForm" autocomplete="off">
           <label class="field" style="flex:1"><span class="sr" hidden>Token</span>
-            <input class="input" id="aiInput" placeholder="Token name, symbol or 0x… contract address" /></label>
+            <input class="input" id="aiInput" placeholder="Name, symbol or contract" /></label>
           <button class="btn" type="submit" id="aiGo"><svg><use href="#i-brain"/></svg>Investigate</button>
         </form>
         <div class="suggest" id="aiSuggest"><small>Try:</small>
@@ -24,4 +24,5 @@ scripts: js/insight.js js/investigator.js
 
       <section id="aiOut" aria-live="polite"></section>
       <p class="disclaimer">Reports use live contract-security and DEX data and a rule-based analysis. They are not a guarantee of safety and not financial advice.</p>
+      <div data-ad-slot></div>
     </main>

@@ -6,19 +6,19 @@
   var open = null;
 
   var COURSES = [
-    { id: 'basics', title: 'Crypto Basics', level: 'Beginner', color: 'linear-gradient(135deg,#1f9d3a,#0d5b24)', icon: '#i-cube', blurb: 'Wallets, keys, gas and how BNB Chain works.', lessons: [
+    { id: 'basics', title: 'Crypto Basics', level: 'Beginner', color: '#0b7d37', icon: '#i-cube', blurb: 'Wallets, keys, gas and how BNB Chain works.', lessons: [
       { t: 'What is a blockchain?', m: 4, b: 'A blockchain is a shared ledger that thousands of computers keep in sync. Once a transaction is confirmed it is extremely hard to change.<ul><li>Blocks group transactions</li><li>Validators confirm them</li><li>Everyone can inspect the history</li></ul>' },
       { t: 'Wallets and seed phrases', m: 5, b: 'A wallet holds your keys, not your coins. Your seed phrase is the master key. <b>Never share it</b> with anyone, including support staff or anyone who DMs you.' },
       { t: 'Gas fees on BNB Chain', m: 4, b: 'Every transaction costs a small fee in BNB. Keep a little BNB in your wallet for fees. Fees are usually cents, but spike when the network is busy.' } ] },
-    { id: 'screener', title: 'Reading a Token Screener', level: 'Beginner', color: 'linear-gradient(135deg,#f6b90f,#b98300)', icon: '#i-bars', blurb: 'Make sense of liquidity, volume and market cap.', lessons: [
+    { id: 'screener', title: 'Reading a Token Screener', level: 'Beginner', color: '#8a6400', icon: '#i-bars', blurb: 'Make sense of liquidity, volume and market cap.', lessons: [
       { t: 'Liquidity: the number that matters most', m: 5, b: 'Liquidity is how much money sits in the trading pool. Low liquidity means a small buy or sell moves the price a lot, and exiting can be impossible.' },
       { t: 'Volume vs market cap', m: 4, b: 'High volume relative to liquidity can mean real interest, or wash trading. Compare 24h volume with liquidity and transaction counts before trusting it.' },
       { t: 'What the signal means', m: 3, b: 'The signal blends momentum, liquidity, holder behaviour and safety into one 0–100 score. It is a starting point for research, never a buy or sell instruction.' } ] },
-    { id: 'rugs', title: 'Spotting Rug Pulls', level: 'Essential', color: 'linear-gradient(135deg,#e5484d,#8a1c1c)', icon: '#i-alert', blurb: 'The red flags that protect your money.', lessons: [
+    { id: 'rugs', title: 'Spotting Rug Pulls', level: 'Essential', color: '#b3242d', icon: '#i-alert', blurb: 'The red flags that protect your money.', lessons: [
       { t: 'Honeypots: you can buy but not sell', m: 5, b: 'A honeypot contract blocks or heavily taxes selling. Always run a honeypot check in the Investigator before buying a new token.' },
       { t: 'Locked vs unlocked liquidity', m: 5, b: 'If the developer can withdraw the liquidity pool, they can drain it. Look for liquidity locked for months, ideally with a reputable locker.' },
       { t: 'Whales, taxes and mint functions', m: 6, b: 'Check what share the top 10 wallets hold, whether the buy and sell tax is under about 5%, and whether the owner can mint new supply.' } ] },
-    { id: 'defi', title: 'DeFi on BNB Chain', level: 'Intermediate', color: 'linear-gradient(135deg,#2563eb,#1e3a8a)', icon: '#i-droplet', blurb: 'Swaps, liquidity pools and staking safely.', lessons: [
+    { id: 'defi', title: 'DeFi on BNB Chain', level: 'Intermediate', color: '#1d4f9e', icon: '#i-droplet', blurb: 'Swaps, liquidity pools and staking safely.', lessons: [
       { t: 'How a DEX swap works', m: 5, b: 'Decentralised exchanges use pools instead of order books. Slippage is how far the price moves while your trade executes. Set it as low as the token allows.' },
       { t: 'Approvals and revoking access', m: 4, b: 'When you trade you approve a contract to spend your tokens. Review and revoke old approvals regularly so a compromised contract cannot touch your wallet.' },
       { t: 'Risk management basics', m: 4, b: 'Only invest what you can lose, split entries, and write down an exit plan before you buy.' } ] }

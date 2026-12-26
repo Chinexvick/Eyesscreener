@@ -4,7 +4,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var E = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
   var fmt = { esc: E, short: function (a) { return a ? a.slice(0, 6) + '…' + a.slice(-4) : ''; }, date: function (s) { return new Date(s).toLocaleDateString(); } };
-  var CH = { bsc: 'BNB Chain', ethereum: 'Ethereum', base: 'Base', polygon: 'Polygon', arbitrum: 'Arbitrum', optimism: 'Optimism', avalanche: 'Avalanche', robinhood: 'Robinhood Chain', solana: 'Solana', ton: 'TON' };
+  var CH = { bsc: 'BNB Chain', ethereum: 'Ethereum', base: 'Base', polygon: 'Polygon', arbitrum: 'Arbitrum', optimism: 'Optimism', avalanche: 'Avalanche', robinhood: 'Robinhood Chain', solana: 'Solana', ton: 'TON', tron: 'Tron', sui: 'Sui', sonic: 'Sonic', berachain: 'Berachain', hyperevm: 'HyperEVM', monad: 'Monad', linea: 'Linea', mantle: 'Mantle', zksync: 'zkSync Era', scroll: 'Scroll', cronos: 'Cronos', unichain: 'Unichain', worldchain: 'World Chain', abstract: 'Abstract', plasma: 'Plasma', pulsechain: 'PulseChain' };
   var D = {
     $$: function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); },
     CHAINS: Object.keys(CH).reduce(function (o, k) { o[k] = { name: CH[k] }; return o; }, {}),
@@ -119,7 +119,7 @@
       '<div><dt>Paid from wallet</dt><dd>' + wal(o.payer) + (o.walletPaid > 1 ? ' <small class="muted">· ' + o.walletPaid + ' payments from this wallet</small>' : '') + '</dd></div><div><dt>Transaction</dt><dd>' + tx(o.txHash) + '</dd></div>' +
       '<div><dt>Created</dt><dd>' + dt(o.createdAt) + '</dd></div><div><dt>Verified</dt><dd>' + dt(o.verifiedAt) + '</dd></div></dl>' +
       (o.detail ? '<p class="note" style="margin:8px 0 0">' + E(o.detail) + '</p>' : '') +
-      (o.flags ? '<p class="note down" style="margin:6px 0 0">⚑ ' + o.flags + ' open flag' + (o.flags > 1 ? 's' : '') + ' on this order</p>' : '') +
+      (o.flags ? '<p class="note down" style="margin:6px 0 0"> ' + o.flags + ' open flag' + (o.flags > 1 ? 's' : '') + ' on this order</p>' : '') +
       (acts ? '<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">' + acts + '</div>' : '') + '</div>';
   }
   function vOrders(v) {
@@ -252,13 +252,63 @@
         '<div class="card pad" style="margin-top:14px"><h2 class="card-title">Stocks and Forex</h2><p class="muted small" style="margin-top:0">Free for everyone, or Pro members only. Switch this when your launch month ends.</p>' +
         '<label class="row" style="gap:8px"><input type="radio" name="stFree" value="1"' + (s.stocksForexFree ? ' checked' : '') + ' /> Free for everyone</label>' +
         '<label class="row" style="gap:8px;margin-top:6px"><input type="radio" name="stFree" value="0"' + (s.stocksForexFree ? '' : ' checked') + ' /> Pro members only</label></div>' +
-        '<button class="btn" id="stSave" type="button" style="margin-top:14px">Save changes</button>';
+        '<div class="card pad" style="margin-top:14px"><h2 class="card-title">Ads</h2><p class="muted small" style="margin-top:0">$EYES and every token with a running boost take turns. Every ad is labelled "Ad".</p>' +
+        '<label class="row" style="gap:8px"><input type="checkbox" id="adPop"' + (s.ads.popup ? ' checked' : '') + ' /> Pop-up card while people browse</label>' +
+        '<label class="row" style="gap:8px;margin-top:6px"><input type="checkbox" id="adLst"' + (s.ads.lists ? ' checked' : '') + ' /> Inside token lists, search and pages</label></div>' +
+        '<button class="btn" id="stSave" type="button" style="margin-top:14px">Save changes</button>' +
+        '<div class="card pad" style="margin-top:22px"><h2 class="card-title">Home banners</h2><p class="muted small" style="margin-top:0">Five slides at the top of the screener. Wide pictures work best (3 to 1, for example 1500 by 500). While no slot is switched on, visitors see the Dex Eyes banner. Free slots show trending tokens.</p><div id="bnList"></div><button class="btn" id="bnSave" type="button" style="margin-top:14px">Save banners</button></div>';
+      bannerEditor(s.banners);
       $('#stSave').addEventListener('click', function () {
         var btn = this; btn.disabled = true;
-        D.api('admin/settings', { body: { announcementOn: $('#stOn').checked, announcementText: $('#stText').value, announcementLink: $('#stLink').value, stocksForexFree: document.querySelector('input[name=stFree]:checked').value === '1' } })
+        D.api('admin/settings', { body: { ads: { popup: $('#adPop').checked, lists: $('#adLst').checked }, announcementOn: $('#stOn').checked, announcementText: $('#stText').value, announcementLink: $('#stLink').value, stocksForexFree: document.querySelector('input[name=stFree]:checked').value === '1' } })
           .then(function () { toast('Saved. Live within about 15 seconds.'); }).catch(function (x) { toast(x.message); }).then(function () { btn.disabled = false; });
       });
     }).catch(loadErr);
+  }
+
+  function bannerFile(file) {
+    return new Promise(function (ok, no) {
+      if (!file || !/^image\/(png|jpe?g|webp)$/i.test(file.type)) return no(new Error('Choose a PNG, JPG or WebP image'));
+      var img = new Image(), u = URL.createObjectURL(file);
+      img.onerror = function () { no(new Error('That file is not a valid image')); };
+      img.onload = function () {
+        // Fill a 1500 x 500 frame from the centre, then compress until it fits the upload limit.
+        var W = 1500, H = 500, k = Math.max(W / img.width, H / img.height), c = document.createElement('canvas'); c.width = W; c.height = H;
+        c.getContext('2d').drawImage(img, (W - img.width * k) / 2, (H - img.height * k) / 2, img.width * k, img.height * k); URL.revokeObjectURL(u);
+        var q = 0.9, d = c.toDataURL('image/jpeg', q); while (d.length > 780000 && q > 0.4) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
+        D.api('admin/upload-logo', { body: { image: d } }).then(function (r) { ok(r.url); }).catch(no);
+      };
+      img.src = u;
+    });
+  }
+  function bannerEditor(list) {
+    var b = []; for (var i = 0; i < 5; i++) b.push(Object.assign({ image: '', link: '', title: '', on: false, ad: false }, list[i] || {}));
+    var box = $('#bnList');
+    function read() { D.$$('.bn-slot', box).forEach(function (el, i) { ['link', 'title'].forEach(function (k) { b[i][k] = $('[data-f=' + k + ']', el).value.trim(); }); ['on', 'ad'].forEach(function (k) { b[i][k] = $('[data-f=' + k + ']', el).checked; }); }); }
+    function draw() {
+      box.innerHTML = b.map(function (x, i) {
+        return '<div class="bn-slot" data-i="' + i + '"><div class="bn-prev">' + (x.image ? '<img src="' + E(x.image) + '" alt="Banner ' + (i + 1) + '" />' : 'Slot ' + (i + 1) + ' is empty') + '</div><div class="bn-f">' +
+          '<div class="row"><b>Banner ' + (i + 1) + '</b><label class="btn ghost sm">' + (x.image ? 'Change picture' : 'Upload picture') + '<input type="file" accept="image/png,image/jpeg,image/webp" data-up hidden /></label>' + (x.image ? '<button type="button" class="btn ghost sm" data-clear>Remove</button>' : '') + (i ? '<button type="button" class="btn ghost sm" data-up1>Move up</button>' : '') + '</div>' +
+          '<input class="input" data-f="title" maxlength="80" placeholder="Text on the banner (optional)" aria-label="Banner text" value="' + E(x.title) + '" /><input class="input" data-f="link" placeholder="Link: /boost or https://…" aria-label="Banner link" value="' + E(x.link) + '" />' +
+          '<div class="row"><label class="row" style="gap:8px"><input type="checkbox" data-f="on"' + (x.on ? ' checked' : '') + ' /> Show</label><label class="row" style="gap:8px"><input type="checkbox" data-f="ad"' + (x.ad ? ' checked' : '') + ' /> Label as Ad</label><span class="muted small" data-note></span></div></div></div>';
+      }).join('');
+    }
+    draw();
+    box.addEventListener('change', function (e) {
+      if (!e.target.matches('[data-up]')) return;
+      var el = e.target.closest('.bn-slot'), i = +el.dataset.i; $('[data-note]', el).textContent = 'Uploading…';
+      bannerFile(e.target.files[0]).then(function (u) { read(); b[i].image = u; b[i].on = true; draw(); toast('Uploaded. Press Save banners to publish.'); }).catch(function (x) { $('[data-note]', el).textContent = x.message; });
+    });
+    box.addEventListener('click', function (e) {
+      var el = e.target.closest('.bn-slot'); if (!el) return; var i = +el.dataset.i;
+      if (e.target.closest('[data-clear]')) { read(); b[i] = { image: '', link: '', title: '', on: false, ad: false }; draw(); }
+      if (e.target.closest('[data-up1]')) { read(); var t = b[i]; b[i] = b[i - 1]; b[i - 1] = t; draw(); }
+    });
+    $('#bnSave').addEventListener('click', function () {
+      read(); var btn = this, bad = b.findIndex(function (x) { return x.on && !x.image; }); if (bad >= 0) return toast('Banner ' + (bad + 1) + ' needs a picture first');
+      btn.disabled = true;
+      D.api('admin/settings', { body: { banners: b } }).then(function () { toast('Banners saved. Live within about a minute.'); }).catch(function (x) { toast(x.message); }).then(function () { btn.disabled = false; });
+    });
   }
 
   function vListings(v) {
@@ -310,6 +360,6 @@
     }).catch(loadErr);
   }
   $('#adLogout').addEventListener('click', function () { D.api('admin/logout', { body: {} }).then(function () { location.reload(); }); });
-  $('#adTheme').addEventListener('click', function () { var t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('dex-theme', t); } catch (e) {} });
+  $('#adTheme').addEventListener('click', function () { var t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('dex-theme2', t); } catch (e) {} });
   start();
 })();

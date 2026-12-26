@@ -25,7 +25,7 @@
     function draw() {
       var o = cur, active = o.status === 'awaiting_payment' || o.status === 'failed' || o.status === 'verifying';
       el.innerHTML =
-        '<div class="stepper"><span class="done"><i>✓</i>Choose</span><span class="' + (o.status === 'paid' ? 'done' : 'on') + '"><i>' + (o.status === 'paid' ? '✓' : '2') + '</i>Send &amp; verify</span><span class="' + (o.status === 'paid' ? 'on done' : '') + '"><i>' + (o.status === 'paid' ? '✓' : '3') + '</i>Done</span></div>' +
+        '<div class="stepper"><span class="done"><i><svg style="width:13px;height:13px"><use href="#i-check"/></svg></i>Choose</span><span class="' + (o.status === 'paid' ? 'done' : 'on') + '"><i>' + (o.status === 'paid' ? '<svg style="width:13px;height:13px"><use href="#i-check"/></svg>' : '2') + '</i>Send &amp; verify</span><span class="' + (o.status === 'paid' ? 'on done' : '') + '"><i>' + (o.status === 'paid' ? '<svg style="width:13px;height:13px"><use href="#i-check"/></svg>' : '3') + '</i>Done</span></div>' +
         (o.status === 'paid' ? '' : '<div class="pay-grid"><div class="card pay-box"><h3 style="margin:0 0 4px;font-size:15px">1. Send ' + o.currency + ' on BNB Smart Chain</h3>' +
           '<p class="note" style="margin:0 0 12px">' + fmt.esc(what(o)) + ' · $' + o.usd.toFixed(2) + '</p>' +
           '<div class="amount-big">' + o.expectedAmount + ' <small>' + o.currency + (o.currency === 'USDT' ? ' (BEP-20)' : '') + '</small></div>' +

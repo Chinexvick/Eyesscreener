@@ -16,7 +16,7 @@
 .topbar { gap: 18px; }
 .chain-select { width: 150px; cursor: pointer; }
 .chain-dot { width: 10px; height: 10px; border-radius: 50%; background: #f3ba2f; flex: none; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 12%, transparent); }
-.btn-list { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border-radius: 12px; background: linear-gradient(180deg, #ffd23f, #f6b90f); color: #2a1f00; font-weight: 700; font-size: 13px; box-shadow: var(--shadow-y); white-space: nowrap; }
+.btn-list { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border-radius: 12px; background: var(--gold); color: #2a1f00; font-weight: 700; font-size: 13px; white-space: nowrap; }
 .btn-list svg { width: 16px; height: 16px; }
 .acct-wrap { position: relative; }
 .acct-btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); font-weight: 600; font-size: 13px; white-space: nowrap; max-width: 150px; }
@@ -77,7 +77,7 @@ body.modal-open { overflow: hidden; }
 .wide-btn { width: 100%; justify-content: center; height: 46px; }
 .pro-modal { text-align: center; }
 .pro-modal h2 { margin: 10px 0 6px; font-size: 20px; }
-.pro-crown { width: 56px; height: 56px; margin: 0 auto; border-radius: 16px; display: grid; place-items: center; background: linear-gradient(180deg, #ffd23f, #f6b90f); color: #2a1f00; }
+.pro-crown { width: 56px; height: 56px; margin: 0 auto; border-radius: 16px; display: grid; place-items: center; background: var(--gold); color: #2a1f00; }
 .pro-crown svg { width: 28px; height: 28px; }
 
 /* pricing */

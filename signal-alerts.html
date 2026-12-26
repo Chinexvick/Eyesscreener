@@ -33,6 +33,7 @@
   <link rel="stylesheet" href="/css/styles.css" />
   <link rel="stylesheet" href="/css/pages.css" />
   <link rel="stylesheet" href="/css/dex.css" />
+  <link rel="stylesheet" href="/css/ui.css" />
   <script>
     try { document.documentElement.dataset.theme = localStorage.getItem('dex-theme2') || 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }
   </script>
@@ -40,64 +41,67 @@
 <body data-page="alerts">
   <!-- Icon sprite -->
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
-    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
-    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
-    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
-    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
-    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-4a2 2 0 0 0 0 4h4a1 1 0 0 0 1-1v-2"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle class="ia" cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8.5 8.5 0 0 1 9.5 4.5 8.5 8.5 0 1 0 19.5 14.500z"/><circle class="ia" cx="17" cy="6.5" r="1.8"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M5.5 17v-6a6.5 6.5 0 0 1 13 0v6l2 1.500h-17z"/><path class="ia" d="M9 20.500h6L12 23z"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7h18v13H3zM3 7l12-4v4"/><path class="ia" d="M14 11.500h7v4h-7z"/></symbol>
+    <symbol id="i-wallet2" viewBox="0 0 24 24"><path d="M3 6h18v14H3zM3 10.500h18"/><path class="ia" d="M14.5 13.500h4v3.500h-4z"/></symbol>
     <symbol id="i-chev-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
     <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
-    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
-    <symbol id="i-bars" viewBox="0 0 24 24"><path d="M3 21h18M6 17V10M10 17V5M14 17v-9M18 17V12"/></symbol>
-    <symbol id="i-brain" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6c3 2.5 9.8 2.5 12.8 0M5.6 18.4c3-2.5 9.8-2.5 12.8 0"/></symbol>
-    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
-    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol>
-    <symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></symbol>
-    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
-    <symbol id="i-trend-up" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
-    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9 3 10.5 7.5 15 9l-4.5 1.5L9 15l-1.5-4.5L3 9l4.5-1.5z"/><path d="M17 13l.9 2.1L20 16l-2.1.9L17 19l-.9-2.1L14 16l2.1-.9z"/></symbol>
-    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 3-5 5-5 8a7 7 0 0 0 7 7z"/></symbol>
-    <symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 3s7 7 7 12a7 7 0 0 1-14 0c0-5 7-12 7-12z"/></symbol>
-    <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 17h6"/></symbol>
-    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
-    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
-    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></symbol>
-    <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></symbol>
-    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol>
-    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.500l8.5 7V20.500h-17z"/><path class="ia" d="M9.5 13.500h5v7h-5z"/></symbol>
+    <symbol id="i-bars" viewBox="0 0 24 24"><rect x="3" y="13" width="4" height="8"/><path class="ia" d="M9 4h6v18H9z"/><rect x="17" y="9" width="4" height="12"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><circle class="ia" cx="10.5" cy="10.5" r="3.2"/><path d="M16.2 16.2 21 21"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.8 20 6v6.200c0 4.6-3.3 7.5-8 9-4.7-1.5-8-4.4-8-9V6z"/><path class="ia" d="M12 6.500v11.200c2.9-1.2 4.6-3 4.6-5.700V8.300z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.9 6.3.7-4.7 4.3 1.3 6.300L12 17l-5.6 3.2 1.3-6.300L3 9.600l6.3-.7z"/></symbol>
+    <symbol id="i-cap" viewBox="0 0 24 24"><path d="M2.5 9.5 12 5l9.5 4.500L12 14zM6.5 12v5.500h11V12"/><path class="ia" d="M20.3 11h2.200v7h-2.200z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6.5" height="6.5"/><rect x="3.5" y="14" width="6.5" height="6.5"/><rect x="14" y="14" width="6.5" height="6.5"/><path class="ia" d="M17.250 2 22 6.750 17.250 11.5 12.5 6.750z"/></symbol>
+    <symbol id="i-trend-up" viewBox="0 0 24 24"><path d="M3 18.5 9 12l4 4 5-6"/><path class="ia" d="M14 4h7.500v7.500z"/></symbol>
+    <symbol id="i-trend-down" viewBox="0 0 24 24"><path d="M3 5.5 9 12l4-4 5 6"/><path class="ia" d="M14 20h7.500v-7.500z"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><circle cx="8.5" cy="12" r="5.5"/><circle class="ia" cx="17" cy="12" r="4.5"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12.5 2.500c.5 4.5 6.5 6 6.5 12a7 7 0 0 1-14 0c0-2.8 1.5-4.5 2.8-6 .4 1.4 1.2 2.2 2.2 2.5-.2-3.5.3-6.3 2.5-8.500z"/><path class="ia" d="M12 13c1.7 1.6 2.8 2.7 2.8 4.300a2.8 2.8 0 0 1-5.6 0C9.2 15.7 10.3 14.6 12 13z"/></symbol>
+    <symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 3c4 4.8 6.5 8 6.5 11.500a6.5 6.5 0 0 1-13 0C5.5 11 8 7.8 12 3z"/><path class="ia" d="M12 11v7a3.5 3.5 0 0 0 0-7z"/></symbol>
+    <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12"/><path d="M12 8V4"/><circle class="ia" cx="9" cy="14" r="1.8"/><circle class="ia" cx="15" cy="14" r="1.8"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 7h10M19 7h2M3 17h2M11 17h10"/><circle class="ia" cx="16" cy="7" r="3"/><circle class="ia" cx="8" cy="17" r="3"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12c2.8-4.7 6-7 10-7s7.2 2.3 10 7c-2.8 4.7-6 7-10 7s-7.2-2.3-10-7z"/><circle class="ia" cx="12" cy="12" r="3.4"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3.5 3v17.500H21M7 15.500l4-4.5 3 3 3.5-5"/><circle class="ia" cx="18.5" cy="7.5" r="2.4"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2.8 8 4.600v9.200l-8 4.6-8-4.600V7.400zM4 7.400l8 4.6 8-4.6"/><path class="ia" d="M13 13.200l6-3.400v6.200l-6 3.500z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle class="ia" cx="12" cy="12" r="4"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h12M3 18h18"/><circle class="ia" cx="20" cy="12" r="1.7"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
-    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
-    <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol>
-    <symbol id="bnb" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 3l4.9 4.9-2.3 2.3L12 7.6l-2.6 2.6-2.3-2.3zM12 21l-4.9-4.9 2.3-2.3 2.6 2.6 2.6-2.6 2.3 2.3zM3 12l2.3-2.3L7.6 12l-2.3 2.3zM16.4 12l2.3-2.3L21 12l-2.3 2.3zM12 9.7l2.3 2.3-2.3 2.3L9.7 12z"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><path d="M4 6c0-4 16-4 16 0v12c0 4-16 4-16 0zM4 6c0 4 16 4 16 0"/><path class="ia" d="M5 12c3 2.5 11 2.5 14 0v3.500c-3 2.5-11 2.5-14 0z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5h7l2 2 2-2h7v14h-7l-2 2-2-2H3zM12 7v14"/><path class="ia" d="M15 9h4v4h-4z"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></symbol>
-    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
-    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v5M12 18h.01"/></symbol>
-    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
-    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></symbol>
-    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4 10 14M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
-    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.3 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-.9c.6.5 1.3.9 2 1.2l.4 2.6h4l.4-2.6c.7-.3 1.4-.7 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></symbol>
-    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-6 6.500-6s6.500 2.4 6.500 6M16 4.5a3.500 3.500 0 0 1 0 7M18 14c2.200.7 3.500 2.600 3.500 6"/></symbol>
-    <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 19 7"/></symbol>
-    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
-    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></symbol>
-    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
-    <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M5 19c-1 0-2-1-2-2 0-2 1-3 3-3l3 3c0 2-1 3-3 3zM9 15l-3-3c3-6 8-9 15-9 0 7-3 12-9 15z"/><circle cx="15" cy="9" r="1.5"/></symbol>
-    <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 18 2 7l5.500 4L12 4l4.500 7L22 7l-1 11z"/><path d="M3 21h18"/></symbol>
-    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.500-7 8-7s8 3 8 7"/></symbol>
-    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9"/></symbol>
-    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></symbol>
-    <symbol id="i-trend-down" viewBox="0 0 24 24"><path d="m3 7 6 6 4-4 8 8M21 11v6h-6"/></symbol>
-    <symbol id="i-forex" viewBox="0 0 24 24"><circle cx="9" cy="9" r="5.500"/><circle cx="15" cy="15" r="5.500"/><path d="M9 7v4M7.800 8h2.400"/></symbol>
-    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.01"/></symbol>
-    <symbol id="i-stocks" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="M8 15v-4M8 9V7M13 17v-5M13 10V8M18 14v-3M18 9V6"/><rect x="6.500" y="9" width="3" height="6" rx=".5"/><rect x="11.500" y="10" width="3" height="7" rx=".5"/><rect x="16.500" y="9" width="3" height="5" rx=".5"/></symbol>
-    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.500"/></symbol>
-    <symbol id="i-wallet2" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></symbol>
-    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.400-5.700M20 4v5h-5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6.500h16M9 6V3.500h6V6M6 6.5 7 21h10l1-14.5"/><path class="ia" d="M10 10.500h4V17h-4z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10.5"/><path d="M8 10.500V7a4 4 0 0 1 8 0v3.5"/><circle class="ia" cx="12" cy="15.7" r="2"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 21.5 20h-19z"/><path class="ia" d="M11 9.500h2v5h-2zM11 16h2v2h-2z"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path class="ia" d="M13.5 2 4 14h6.500L9.5 22 20 9.500h-7z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.500L19 7"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M4 15.500V4h11.5"/><rect x="8.5" y="8.5" width="12" height="12"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M10 4.500H4.500v15h15V14M12 12l7-7"/><path class="ia" d="M14 3h7v7z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 2.8 20 7.400v9.200l-8 4.6-8-4.600V7.400z"/><circle class="ia" cx="12" cy="12" r="3.2"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M2.5 20.500c0-4 2.7-6 6-6s6 2 6 6zM17 14.700c2.7.3 4.5 2.3 4.5 5.800H18"/><circle class="ia" cx="8.5" cy="8" r="3.7"/><circle cx="16.5" cy="8.2" r="2.5"/></symbol>
+    <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path class="ia" d="M12 12 19 4.500A10 10 0 0 1 22 12z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6.500V12h4.5"/><circle class="ia" cx="12" cy="12" r="1.8"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path class="ia" d="M7 4v16l13-8z"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 7H3v10h7M14 7h7v10h-7"/><path class="ia" d="M8 11h8v2H8z"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 22V3"/><path class="ia" d="M5 4h14l-3.5 4.500L19 13H5z"/></symbol>
+    <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M8.5 15.500C9 9 12.5 4.5 20 4c-.5 7.5-5 11-11.5 11.500zM8.7 11H5l-2 3.5 4 .500M13 15.300V19l-3.5 2-.5-4"/><circle class="ia" cx="14.5" cy="9.5" r="2"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 18.5 2.5 7.5 8 11.5 12 4.500l4 7 5.5-4-.5 11z"/><circle class="ia" cx="12" cy="14.7" r="2"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M4 21c0-4.5 3.3-7 8-7s8 2.5 8 7z"/><circle class="ia" cx="12" cy="7.5" r="4"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H4v16h6M9.5 12H17"/><path class="ia" d="M15.5 7.5 21.5 12l-6 4.500z"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M3 8.500h13M21 15.500H8"/><path class="ia" d="M15 4.500l6 4-6 4zM9 11.500l-6 4 6 4z"/></symbol>
+    <symbol id="i-forex" viewBox="0 0 24 24"><circle cx="8.5" cy="8.5" r="5.5"/><circle class="ia" cx="15.5" cy="15.5" r="6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path class="ia" d="M11 10.500h2V17h-2zM11 7h2v2h-2z"/></symbol>
+    <symbol id="i-stocks" viewBox="0 0 24 24"><path d="M6 3v4M6 15v5M18 4v3M18 14v6M12 2v5M12 17v5"/><rect x="4" y="7" width="4" height="8"/><path class="ia" d="M9.5 7h5v10h-5z"/><rect x="16" y="7" width="4" height="7"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 3.500H12L21 12.5 12.5 21 3.5 12z"/><circle class="ia" cx="8.3" cy="8.3" r="2"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 13A7.5 7.5 0 1 1 17 6.5"/><path class="ia" d="M20.5 2.500v7h-7z"/></symbol>
+    <symbol id="i-verified" viewBox="0 0 24 24"><path class="ia seal" d="m12 1.5 3 2.3 3.7-.3.9 3.6 3.1 2-1.5 3.4.7 3.7-3.5 1.2-1.8 3.3-3.6-.8L12 22.500l-2.8-2.6-3.6.8-1.8-3.300L.3 16.200l.7-3.7-1.5-3.4 3.1-2 .9-3.6 3.7.3z"/><path class="ik" d="m7.5 12.3 3 3 6-6.3"/></symbol>
+    <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M3 9.500v5h4l9 4.500V5L7 9.500zM7 15l1.5 6H11l-1-5"/><path class="ia" d="M18.5 9a3.6 3.6 0 0 1 0 6z"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15"/><circle class="ia" cx="8.2" cy="9.5" r="2"/><path d="m4 18 6-5 3 2.5 3.5-4 4 4.5"/></symbol>
+    <symbol id="bnb" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 3l4.9 4.9-2.3 2.3L12 7.6l-2.6 2.6-2.3-2.3zM12 21l-4.9-4.9 2.3-2.3 2.6 2.6 2.6-2.6 2.3 2.3zM3 12l2.3-2.3L7.6 12l-2.3 2.3zM16.4 12l2.3-2.3L21 12l-2.3 2.3zM12 9.7l2.3 2.3-2.3 2.3L9.7 12z"/></symbol>
   </svg>
 
   <!-- ===== Header ===== -->
@@ -108,20 +112,15 @@
     </a>
     <div class="global-search" id="gSearch">
       <svg><use href="#i-search"/></svg>
-      <input id="globalSearch" type="search" placeholder="Search token name, symbol or contract address..." autocomplete="off" aria-label="Search tokens" />
+      <input id="globalSearch" type="search" placeholder="Search name, symbol or contract address" autocomplete="off" aria-label="Search tokens" />
       <div class="search-pop" id="searchPop" hidden></div>
     </div>
     <div class="topbar-right">
+      <button class="icon-btn search-btn" id="searchBtn" aria-label="Search tokens"><svg><use href="#i-search"/></svg></button>
       <label class="chain-select" title="Chain">
         <span class="chain-dot" id="chainDot"></span>
         <select id="chainSelect" aria-label="Select chain">
           <option value="all">All chains</option>
-          <option value="bsc">BNB Chain</option>
-          <option value="ethereum">Ethereum</option>
-          <option value="solana">Solana</option>
-          <option value="base">Base</option>
-          <option value="robinhood">Robinhood Chain</option>
-          <option value="ton">TON</option>
         </select>
         <svg class="chev"><use href="#i-chev-down"/></svg>
       </label>
@@ -143,19 +142,22 @@
         <button class="icon-btn" id="closeMenu" aria-label="Close menu"><svg><use href="#i-x"/></svg></button>
       </div>
       <nav class="nav">
+        <span class="nav-h">Markets</span>
         <a href="/home" data-key="home"><svg><use href="#i-home"/></svg>Home</a>
         <a href="/" data-key="screener"><svg><use href="#i-bars"/></svg>Screener</a>
-        <a href="/investigator" data-key="scan"><svg><use href="#i-brain"/></svg>Investigator</a>
-        <a href="/risk-radar" data-key="risk"><svg><use href="#i-shield"/></svg>Risk Radar</a>
         <a href="/stocks" data-key="stocks"><svg><use href="#i-stocks"/></svg>Stocks</a>
         <a href="/forex" data-key="forex"><svg><use href="#i-forex"/></svg>Forex</a>
+        <span class="nav-h">Research</span>
+        <a href="/investigator" data-key="scan"><svg><use href="#i-brain"/></svg>Investigator</a>
+        <a href="/risk-radar" data-key="risk"><svg><use href="#i-radar"/></svg>Risk Radar</a>
         <a href="/signal-alerts" class=" active" aria-current="page" data-key="alerts"><svg><use href="#i-bell"/></svg>Signal Alerts</a>
         <a href="/watchlist" data-key="watchlist"><svg><use href="#i-star"/></svg>Watchlist<span class="nav-count" id="navWatchCount" hidden></span></a>
         <a href="/academy" data-key="academy"><svg><use href="#i-cap"/></svg>Crypto Academy</a>
-        <a href="/boost" data-key="boost"><svg><use href="#i-flame"/></svg>Get Trending</a>
+        <span class="nav-h">For projects</span>
         <a href="/list-token" data-key="list"><svg><use href="#i-tag"/></svg>List Your Token</a>
+        <a href="/boost" data-key="boost"><svg><use href="#i-megaphone"/></svg>Get Trending</a>
         <a href="/pro" data-key="pro"><svg><use href="#i-crown"/></svg>Go Pro</a>
-        <a href="/more" class="more" data-key="more"><svg><use href="#i-grid"/></svg>More<svg class="chev"><use href="#i-chev-right"/></svg></a>
+        <a href="/more" class="more" data-key="more"><svg><use href="#i-grid"/></svg>More</a>
       </nav>
       <a class="promo" href="/eyes" aria-label="Explore $EYES">
         <img src="/assets/brand/eyes-token.jpg" alt="$EYES token" loading="lazy" />
@@ -191,7 +193,7 @@
           <label class="field"><span>Value</span><input class="input" id="aVal" type="number" step="any" placeholder="0" /></label>
           <button class="btn" type="submit"><svg><use href="#i-bell"/></svg>Add alert</button>
         </form>
-        <p class="update-note" id="aLimit" style="margin:10px 0 0"></p>
+        <div class="row between" style="margin-top:12px"><p class="update-note" id="aLimit" style="margin:0"></p><button class="btn ghost sm" id="aNotif" type="button" hidden><svg><use href="#i-bell"/></svg><span>Turn on browser notifications</span></button></div>
       </section>
 
       <section class="split">
@@ -204,6 +206,7 @@
           <ul class="feed" id="aFeed"></ul>
         </div>
       </section>
+      <div data-ad-slot></div>
     </main>
   </div>
 

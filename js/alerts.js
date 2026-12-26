@@ -16,7 +16,7 @@
       var res = results.filter(function (x) { return x.rule.id === r.id; })[0], q = res && res.quote;
       return '<div class="rule" data-id="' + r.id + '">' + D.avatar({ symbol: r.symbol, logo: q && q.logo, logoAlts: q && q.logoAlts }, 'tok-ic') +
         '<div class="txt"><b>' + fmt.esc(r.symbol) + '</b>' + D.chainTag(r.chain) + ' ' + LABEL[r.cond](r.value) +
-        '<small>' + (res && res.hit ? '<span class="t-good">● Triggered now</span> · ' : '') + (q && !q.noPair ? 'Now ' + fmt.price(q.priceUsd) + ' · ' + fmt.pct(q.change24h) : r.on ? 'Checking…' : 'Paused') + '</small></div>' +
+        '<small>' + (res && res.hit ? '<span class="t-good">Triggered now</span> · ' : '') + (q && !q.noPair ? 'Now ' + fmt.price(q.priceUsd) + ' · ' + fmt.pct(q.change24h) : r.on ? 'Checking…' : 'Paused') + '</small></div>' +
         '<button class="switch" role="switch" aria-checked="' + r.on + '" data-act="toggle" aria-label="Enable alert"></button>' +
         '<button class="act" data-act="del" aria-label="Delete alert"><svg><use href="#i-trash"/></svg></button></div>';
     }).join('') : '<div class="empty-state"><div class="big"><svg><use href="#i-bell"/></svg></div><h3>No alerts yet</h3><p>Create your first alert above and we will flag it when the condition is met.</p></div>';
@@ -24,19 +24,16 @@
   }
 
   function check() {
-    return A.evaluate().then(function (res) {
-      results = res;
-      var feed = D.store.get('dex-feed', []), changed = false;
-      res.forEach(function (x) {
-        var id = x.rule.id;
-        if (x.hit && !x.rule.fired) { x.rule.fired = Date.now(); feed.unshift({ t: Date.now(), c: 'good', i: '#i-bell', title: x.rule.symbol + ': ' + LABEL[x.rule.cond](x.rule.value), d: 'Your alert was triggered. Now ' + fmt.price(x.quote.priceUsd) + ' (' + fmt.pct(x.quote.change24h) + ' 24h).' }); changed = true; D.toast('Alert: ' + x.rule.symbol + ' ' + LABEL[x.rule.cond](x.rule.value)); }
-        else if (!x.hit && x.rule.fired) { x.rule.fired = 0; changed = true; }
-      });
-      if (changed) { var all = A.rules(); res.forEach(function (x) { var m = all.filter(function (r) { return r.id === x.rule.id; })[0]; if (m) m.fired = x.rule.fired; }); A.save(all); D.store.set('dex-feed', feed.slice(0, 30)); }
-      renderRules(); renderFeed();
-      var b = $('#alertBadge'); var n = res.filter(function (x) { return x.hit; }).length; if (b) { b.textContent = n; b.hidden = !n; }
-    }).catch(function () { renderRules(); });
+    return A.check().then(function (res) { results = res; renderRules(); renderFeed(); }).catch(function () { renderRules(); });
   }
+  // Browser notifications, so an alert is seen while another tab is in front.
+  function paintNotif() {
+    var b = $('#aNotif'); if (!b) return;
+    var p = window.Notification ? Notification.permission : 'none';
+    b.hidden = p === 'none' || p === 'denied'; b.disabled = p === 'granted'; b.lastChild.textContent = p === 'granted' ? 'Browser notifications on' : 'Turn on browser notifications';
+  }
+  if ($('#aNotif')) $('#aNotif').addEventListener('click', function () { Notification.requestPermission().then(paintNotif); });
+  paintNotif();
 
   var market = [];
   function ago(t) { var m = Math.max(1, Math.round((Date.now() - t) / 60000)); return m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; }

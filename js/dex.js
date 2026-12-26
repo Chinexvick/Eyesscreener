@@ -22,11 +22,28 @@
     avalanche: { name: 'Avalanche', short: 'AVAX', color: '#E84142', native: 'AVAX' },
     robinhood: { name: 'Robinhood Chain', short: 'HOOD', color: '#CCFF00', native: 'ETH' },
     solana: { name: 'Solana', short: 'SOL', color: '#14F195', native: 'SOL', explorerAddr: '/account/' },
-    ton: { name: 'TON', short: 'TON', color: '#0098EA', native: 'TON', explorerAddr: '/' }
+    ton: { name: 'TON', short: 'TON', color: '#0098EA', native: 'TON', explorerAddr: '/' },
+    tron: { name: 'Tron', short: 'TRX', color: '#EB0029', native: 'TRX' },
+    sui: { name: 'Sui', short: 'SUI', color: '#4DA2FF', native: 'SUI' },
+    sonic: { name: 'Sonic', short: 'S', color: '#FE9A4C', native: 'S' },
+    berachain: { name: 'Berachain', short: 'BERA', color: '#B8692B', native: 'BERA' },
+    hyperevm: { name: 'HyperEVM', short: 'HYPE', color: '#2BB59B', native: 'HYPE' },
+    monad: { name: 'Monad', short: 'MON', color: '#836EF9', native: 'MON' },
+    linea: { name: 'Linea', short: 'LINEA', color: '#3A9FC4', native: 'ETH' },
+    mantle: { name: 'Mantle', short: 'MNT', color: '#4B8F86', native: 'MNT' },
+    zksync: { name: 'zkSync Era', short: 'ZK', color: '#4E6CF0', native: 'ETH' },
+    scroll: { name: 'Scroll', short: 'SCR', color: '#C98B4B', native: 'ETH' },
+    cronos: { name: 'Cronos', short: 'CRO', color: '#3A5BA8', native: 'CRO' },
+    unichain: { name: 'Unichain', short: 'UNI', color: '#F50DB4', native: 'ETH' },
+    worldchain: { name: 'World Chain', short: 'WLD', color: '#6B7280', native: 'ETH' },
+    abstract: { name: 'Abstract', short: 'ABS', color: '#1F9D5A', native: 'ETH' },
+    plasma: { name: 'Plasma', short: 'XPL', color: '#2A8C7E', native: 'XPL' },
+    pulsechain: { name: 'PulseChain', short: 'PLS', color: '#C32BD8', native: 'PLS' }
   };
+  var ENABLED = ['bsc', 'ethereum', 'solana', 'base', 'robinhood', 'ton', 'polygon', 'arbitrum', 'optimism', 'avalanche', 'tron', 'sui', 'sonic', 'berachain', 'hyperevm', 'monad', 'linea', 'mantle', 'zksync', 'scroll', 'cronos', 'unichain', 'worldchain', 'abstract', 'plasma', 'pulsechain'];
   // view = what the header picker shows ('all' or a chain key). chain = a real chain, used by pages that need one.
   var view = store.get('dex-chain', 'all');
-  if (view !== 'all' && !CHAINS[view]) view = 'all';
+  if (view !== 'all' && ENABLED.indexOf(view) < 0) view = 'all';
   var chain = view === 'all' ? store.get('dex-real', 'bsc') : view;
   if (!CHAINS[chain]) chain = 'bsc';
 
@@ -38,6 +55,9 @@
       if (p >= 1000) return '$' + p.toLocaleString('en-US', { maximumFractionDigits: 0 });
       if (p >= 1) return '$' + p.toFixed(2);
       if (p === 0) return '$0';
+      // Tiny prices use the usual DEX shorthand: $0.0₇481 means seven zeros after the point.
+      var z = Math.floor(-Math.log10(p) + 1e-9);
+      if (z >= 4) { var SUB = '\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089'; return '$0.0' + String(z).split('').map(function (d) { return SUB[+d]; }).join('') + (String(Math.round(p * Math.pow(10, z + 4))).slice(0, 4).replace(/0+$/, '') || '0'); }
       var dec = Math.min(12, Math.ceil(-Math.log10(p)) + 3);
       return '$' + p.toFixed(dec).replace(/(\.\d*?[1-9])0+$/, '$1').replace(/\.0+$/, '');
     },
@@ -268,7 +288,7 @@
       (user.isPro ? '<span class="chip-s c-good">Pro until ' + fmt.date(user.proUntil) + '</span>' : '<span class="chip-s" style="--c:var(--muted)">Free plan</span>') + '</div>' +
       '<a href="/account"><svg><use href="#i-user"/></svg>My account</a>' +
       (user.isPro ? '' : '<a href="/pro"><svg><use href="#i-crown"/></svg>Go Pro</a>') +
-      '<a href="/list-token"><svg><use href="#i-tag"/></svg>List a token</a>' +
+      '<a href="/list-token"><svg><use href="#i-tag"/></svg>List a token</a><a href="/settings"><svg><use href="#i-settings"/></svg>Settings</a>' +
       (user.isAdmin ? '<a href="/admin"><svg><use href="#i-shield"/></svg>Admin</a>' : '') +
       '<button id="logoutBtn"><svg><use href="#i-logout"/></svg>Sign out</button>';
     $('#logoutBtn').addEventListener('click', function () {
@@ -277,7 +297,7 @@
   }
 
   // ---------- watchlist ----------
-  var isAddr = function (a) { return /^0x[0-9a-fA-F]{40}$/.test(a || '') || /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a || '') || /^(EQ|UQ|kQ|0Q)[A-Za-z0-9_-]{46}$/.test(a || ''); };
+  var isAddr = function (a) { return /^0x[0-9a-fA-F]{40}$/.test(a || '') || /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a || '') || /^(EQ|UQ|kQ|0Q)[A-Za-z0-9_-]{46}$/.test(a || '') || /^0x[0-9a-fA-F]{1,64}::[A-Za-z_]\w*::[A-Za-z_]\w*$/.test(a || ''); };
   var wKey = function (c, a) { return c + ':' + String(a).toLowerCase(); };
   var watch = {
     list: function () { return store.get('dex-watch', []); },
@@ -354,25 +374,29 @@
 
 
   // ---------- shared renderers ----------
-  function loadingRows(n, cols) { var h = ''; for (var i = 0; i < n; i++) { h += '<tr>' + new Array(cols + 1).join('<td><div class="skel"></div></td>') + '</tr>'; } return h; }
+  function loadingRows(n, cols) { var h = ''; for (var i = 0; i < n; i++) { h += '<tr class="skel-row">' + new Array(cols + 1).join('<td><div class="skel"></div></td>') + '</tr>'; } return h; }
   function actsHtml(r) {
     var on = watch.has(r.chain, r.address);
     return '<div class="acts"><button class="act star' + (on ? ' on' : '') + '" data-star="' + fmt.esc(r.chain + '|' + r.address + '|' + (r.symbol || '')) + '" aria-label="Toggle watchlist" aria-pressed="' + on + '"><svg><use href="#i-star"/></svg></button>' +
       '<a class="act" href="/signal-alerts?chain=' + r.chain + '&address=' + r.address + '" aria-label="Create alert"><svg><use href="#i-bell"/></svg></a></div>';
   }
+  // Verified seal (green = official, gold = listed) and the paid-boost tag.
+  function marks(r) {
+    return (r.official ? '<svg class="seal-i" role="img" aria-label="Official token"><title>Official Dex Eyes token</title><use href="#i-verified"/></svg>' : r.listed ? '<svg class="seal-i gold" role="img" aria-label="Listed token"><title>Listed on Dex Eyes</title><use href="#i-verified"/></svg>' : '') +
+      (r.boosted && !r.flagship ? '<span class="tok-badge">Boosted</span>' : '');
+  }
   // One screener row. opts.rank adds a rank cell.
   function rowHtml(r, rank) {
-    var tags = (r.official ? '<span class="tok-badge">OFFICIAL</span>' : r.listed ? '<span class="tok-badge">LISTED</span>' : '') + (r.boosted ? '<span class="tok-badge boost">BOOSTED</span>' : '');
     return '<tr data-k="' + fmt.esc(r.chain + ':' + r.address.toLowerCase()) + '">' +
       (rank != null ? '<td class="c-rank">' + rank + '</td>' : '') +
       '<td class="c-token"><a class="tok" href="' + tokenUrl(r.chain, r.address) + '">' + avatar({ symbol: r.symbol, name: r.name, logo: r.logo, logoAlts: r.logoAlts }, 'tok-ic') +
-      '<div class="tok-txt"><b>' + fmt.esc(r.name) + tags + '</b><small>' + fmt.esc(r.symbol) + chainTag(r.chain) + '</small></div></a></td>' +
+      '<div class="tok-txt"><b><span class="nm">' + fmt.esc(r.name) + '</span>' + marks(r) + '</b><small>' + fmt.esc(r.symbol) + chainTag(r.chain) + '</small></div></a></td>' +
       '<td class="c-price">' + (r.noPair ? '<span class="muted">No pair yet</span>' : fmt.price(r.priceUsd)) + '</td>' +
       '<td class="c-chg ' + (r.change24h == null ? '' : r.change24h >= 0 ? 'up' : 'down') + '">' + fmt.pct(r.change24h) + '</td>' +
       '<td class="c-liq">' + fmt.money(r.liquidityUsd) + '</td><td class="c-vol">' + fmt.money(r.volume24h) + '</td><td class="c-mcap">' + fmt.money(r.marketCap) + '</td>' +
       '<td class="c-tx">' + fmt.count(r.txns24h) + '</td>' +
       '<td class="c-center c-risk">' + riskPill(r.risk) + '</td><td class="c-center c-sig">' + ring(r.signal) + '</td>' +
-      '<td class="m-stats"><div><small>Liquidity</small><b>' + fmt.money(r.liquidityUsd) + '</b></div><div><small>Volume</small><b>' + fmt.money(r.volume24h) + '</b></div><div><small>Mkt cap</small><b>' + fmt.money(r.marketCap) + '</b></div><div><small>Txns</small><b>' + fmt.count(r.txns24h) + '</b></div></td>' +
+      '<td class="m-stats"><div><small>Liquidity</small><b>' + fmt.money(r.liquidityUsd) + '</b></div><div><small>Volume</small><b>' + fmt.money(r.volume24h) + '</b></div><div><small>Mkt cap</small><b>' + fmt.money(r.marketCap) + '</b></div>' + riskPill(r.risk) + '</td>' +
       '<td class="c-act c-center">' + actsHtml(r) + '</td></tr>';
   }
   // Delegated star clicks inside a container
@@ -422,15 +446,16 @@
   function candleChart(el, cs, opts) {
     opts = opts || {};
     var w = el.clientWidth || 600, h = opts.height || 260;
+    el.style.height = h + 'px';
     cs = (cs || []).filter(function (k) { return k && k.h != null && k.l != null; });
     if (cs.length < 2) { el.innerHTML = '<div class="state-box" style="padding:60px 12px">No chart data for this range yet</div>'; return; }
-    var padR = 66, top = 10, volH = 40, ph = h - volH - 22 - top, pw = w - padR - 4;
+    var padR = 74, top = 18, volH = 40, ph = h - volH - 22 - top, pw = w - padR - 4;
     var hi = Math.max.apply(null, cs.map(function (k) { return k.h; })), lo = Math.min.apply(null, cs.map(function (k) { return k.l; })), span = hi - lo || hi * 0.02 || 1;
     var vmax = Math.max.apply(null, cs.map(function (k) { return k.v || 0; })) || 1;
     var y = function (v) { return top + (1 - (v - lo) / span) * ph; };
     var step = pw / cs.length, bw = Math.max(1.5, Math.min(14, step * 0.68));
     var body = '', grid = '';
-    [0, 0.25, 0.5, 0.75, 1].forEach(function (g) { var v = lo + span * (1 - g), yy = top + g * ph; grid += '<line x1="0" x2="' + pw + '" y1="' + yy.toFixed(1) + '" y2="' + yy.toFixed(1) + '" stroke="var(--line)" stroke-dasharray="3 4"/><text x="' + (pw + 6) + '" y="' + (yy + 4).toFixed(1) + '" fill="var(--muted)" font-size="10" font-weight="400" font-family="inherit">' + axisPrice(v) + '</text>'; });
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (g) { var v = lo + span * (1 - g), yy = top + g * ph; grid += '<line x1="0" x2="' + pw + '" y1="' + yy.toFixed(1) + '" y2="' + yy.toFixed(1) + '" stroke="var(--line)" stroke-dasharray="3 4"/><text x="' + (pw + 6) + '" y="' + (yy + 4).toFixed(1) + '" fill="var(--muted)" font-size="11.5" font-weight="400" font-family="inherit">' + axisPrice(v) + '</text>'; });
     cs.forEach(function (k, i) {
       var x = i * step + step / 2, up = k.c >= k.o, col = up ? 'var(--up)' : 'var(--down)';
       var yo = y(k.o), yc = y(k.c), bt = Math.min(yo, yc), bh = Math.max(1.5, Math.abs(yo - yc));
@@ -439,10 +464,10 @@
       if (k.v) body += '<rect x="' + (x - bw / 2).toFixed(1) + '" y="' + (h - 22 - (k.v / vmax) * volH).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + ((k.v / vmax) * volH).toFixed(1) + '" fill="' + col + '" opacity=".28"/>';
     });
     var iHi = cs.findIndex(function (k) { return k.h === hi; }), iLo = cs.findIndex(function (k) { return k.l === lo; });
-    var mark = function (i, v, txt) { var x = i * step + step / 2, anchorEnd = x > pw * 0.7; return '<text x="' + (anchorEnd ? x - 4 : x + 4).toFixed(1) + '" y="' + (y(v) + (txt === 'High' ? -4 : 12)).toFixed(1) + '" text-anchor="' + (anchorEnd ? 'end' : 'start') + '" fill="var(--muted)" font-size="10" font-weight="400" font-family="inherit">' + txt + ' ' + axisPrice(v) + '</text>'; };
+    var mark = function (i, v, txt) { var x = i * step + step / 2, anchorEnd = x > pw * 0.7; return '<text x="' + (anchorEnd ? x - 4 : x + 4).toFixed(1) + '" y="' + (y(v) + (txt === 'High' ? -4 : 12)).toFixed(1) + '" text-anchor="' + (anchorEnd ? 'end' : 'start') + '" fill="var(--muted)" font-size="11.5" font-weight="400" font-family="inherit">' + txt + ' ' + axisPrice(v) + '</text>'; };
     var last = cs[cs.length - 1], ly = y(last.c);
     body += mark(iHi, hi, 'High') + mark(iLo, lo, 'Low') + '<line x1="0" x2="' + pw + '" y1="' + ly.toFixed(1) + '" y2="' + ly.toFixed(1) + '" stroke="' + (last.c >= last.o ? 'var(--up)' : 'var(--down)') + '" stroke-dasharray="2 3" opacity=".7"/>' +
-      '<rect x="' + pw + '" y="' + (ly - 9).toFixed(1) + '" width="' + (padR - 2) + '" height="18" rx="4" fill="' + (last.c >= last.o ? 'var(--up)' : 'var(--down)') + '"/><text x="' + (pw + 5) + '" y="' + (ly + 4).toFixed(1) + '" fill="#fff" font-size="10" font-weight="400" font-family="inherit" font-weight="700">' + axisPrice(last.c) + '</text>';
+      '<rect x="' + pw + '" y="' + (ly - 9).toFixed(1) + '" width="' + (padR - 2) + '" height="18" rx="4" fill="' + (last.c >= last.o ? 'var(--up)' : 'var(--down)') + '"/><text x="' + (pw + 5) + '" y="' + (ly + 4).toFixed(1) + '" fill="#fff" font-size="11.5" font-weight="400" font-family="inherit" font-weight="700">' + axisPrice(last.c) + '</text>';
     el.classList.add('cand-chart');
     el.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Candlestick chart">' + grid + body + '</svg><div class="chart-tip"></div>';
     var tip = $('.chart-tip', el), svg = $('svg', el);
@@ -464,26 +489,36 @@
   function paintChain() {
     var sel = $('#chainSelect'), dot = $('#chainDot');
     if (sel) sel.value = view;
-    if (dot) dot.style.background = view === 'all' ? '#F5C000' : CHAINS[chain].color;
+    if (dot) dot.style.background = view === 'all' ? '#0b7d37' : CHAINS[chain].color;
   }
   function setNav(open) { document.body.classList.toggle('nav-open', open); }
 
   function bindSearch() {
     var input = $('#globalSearch'), pop = $('#searchPop'), timer, seq = 0;
     if (!input) return;
-    function hide() { pop.hidden = true; }
+    function hide() { pop.hidden = true; document.body.classList.remove('search-open'); }
+    function row(r) {
+      return '<a class="sp-row" href="' + tokenUrl(r.chain, r.address) + '">' + avatar(r, 'tok-ic') +
+        '<span class="sp-txt"><b>' + fmt.esc(r.name) + '</b><small>' + fmt.esc(r.symbol) + ' · ' + (CHAINS[r.chain] ? CHAINS[r.chain].name : r.chain) + (r.liquidityUsd != null ? ' · ' + fmt.money(r.liquidityUsd) + ' liquidity' : '') + '</small></span>' +
+        (r.change24h != null ? '<span class="' + (r.change24h >= 0 ? 'up' : 'down') + '" style="font-weight:600;font-size:13px">' + fmt.pct(r.change24h) + '</span>' : '') + '</a>';
+    }
+    function adLine() { var a = ads.pick(); return a ? row(a).replace('class="sp-row"', 'class="sp-row sp-ad" rel="sponsored"').replace('</a>', '<span class="ad-tag">Ad</span></a>') : ''; }
     function render(rows, q) {
-      if (!rows.length) { pop.innerHTML = '<div class="sp-empty">No tokens found for “' + fmt.esc(q) + '”</div>'; pop.hidden = false; return; }
-      pop.innerHTML = rows.map(function (r) {
-        return '<a class="sp-row" href="' + tokenUrl(r.chain, r.address) + '">' + avatar(r, 'tok-ic') +
-          '<span class="sp-txt"><b>' + fmt.esc(r.name) + '</b><small>' + fmt.esc(r.symbol) + ' · ' + (CHAINS[r.chain] ? CHAINS[r.chain].name : r.chain) + (r.liquidityUsd != null ? ' · ' + fmt.money(r.liquidityUsd) + ' liq' : '') + '</small></span>' +
-          (r.listed ? '<span class="chip-s c-good">Listed</span>' : '') + '</a>';
-      }).join('');
+      pop.innerHTML = adLine() + (rows.length ? rows.map(row).join('') : '<div class="sp-empty">No tokens found for “' + fmt.esc(q) + '”</div>');
       pop.hidden = false;
     }
+    // Before anything is typed, show what is trending.
+    function suggest() {
+      if (input.value.trim().length >= 2) return;
+      ads.ready().then(function () { return api('tokens?chain=all&tab=trending'); }).then(function (r) {
+        if (input.value.trim().length >= 2 || document.activeElement !== input) return;
+        pop.innerHTML = adLine() + '<div class="sp-h">Trending now</div>' + r.rows.slice(0, 6).map(row).join(''); pop.hidden = false;
+      }).catch(function () {});
+    }
+    input.addEventListener('focus', suggest);
     input.addEventListener('input', function () {
       var q = input.value.trim(); clearTimeout(timer);
-      if (q.length < 2) return hide();
+      if (q.length < 2) { seq++; pop.hidden = true; return suggest(); }
       timer = setTimeout(function () {
         var my = ++seq;
         pop.innerHTML = '<div class="sp-empty">Searching…</div>'; pop.hidden = false;
@@ -491,8 +526,8 @@
       }, 300);
     });
     input.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { var a = $('.sp-row', pop); if (a) { location.href = a.getAttribute('href'); } }
-      if (e.key === 'Escape') hide();
+      if (e.key === 'Enter') { var a = $('.sp-row:not(.sp-ad)', pop); if (a) { location.href = a.getAttribute('href'); } }
+      if (e.key === 'Escape') { hide(); input.blur(); }
     });
     document.addEventListener('click', function (e) { if (!e.target.closest('#gSearch')) hide(); });
   }
@@ -510,6 +545,9 @@
     setTheme(document.documentElement.dataset.theme || 'light');
 
     var sel = $('#chainSelect');
+    if (sel) sel.insertAdjacentHTML('beforeend', ENABLED.map(function (k) { return '<option value="' + k + '">' + CHAINS[k].name + '</option>'; }).join(''));
+    var sb = $('#searchBtn');
+    if (sb) sb.addEventListener('click', function (e) { e.stopPropagation(); document.body.classList.add('search-open'); $('#globalSearch').focus(); });
     if (sel) sel.addEventListener('change', function () { view = sel.value; if (view !== 'all') { chain = view; store.set('dex-real', chain); } store.set('dex-chain', view); paintChain(); document.dispatchEvent(new CustomEvent('dex:chain', { detail: chain })); });
     paintChain();
 
@@ -556,20 +594,90 @@
       });
     }
   };
-  function refreshAlertBadge() {
-    var b = $('#alertBadge'); if (!b || !alerts.rules().some(function (r) { return r.on; })) return;
-    alerts.evaluate().then(function (res) { var n = res.filter(function (x) { return x.hit; }).length; b.textContent = n; b.hidden = n === 0; }).catch(function () {});
+  var ALERT_TXT = {
+    priceAbove: function (v) { return 'price is above ' + fmt.price(v); }, priceBelow: function (v) { return 'price is below ' + fmt.price(v); },
+    mcapAbove: function (v) { return 'market cap is above ' + fmt.money(v); }, mcapBelow: function (v) { return 'market cap is below ' + fmt.money(v); },
+    changeAbove: function (v) { return '24h change is above ' + v + '%'; }, signalAbove: function (v) { return 'signal is above ' + v; },
+    liqBelow: function (v) { return 'liquidity is below ' + fmt.money(v); }, riskHigh: function () { return 'risk is now High'; }
+  };
+  // Checks every rule on every page, so an alert fires wherever you are on the site. Resolves to the results.
+  function checkAlerts() {
+    var b = $('#alertBadge');
+    if (!alerts.rules().some(function (r) { return r.on; })) { if (b) b.hidden = true; return Promise.resolve([]); }
+    return alerts.evaluate().then(function (res) {
+      var all = alerts.rules(), feed = store.get('dex-feed', []), changed = false;
+      res.forEach(function (x) {
+        var rule = all.filter(function (r) { return r.id === x.rule.id; })[0]; if (!rule) return;
+        if (x.hit && !rule.fired) {
+          rule.fired = Date.now(); changed = true;
+          var msg = rule.symbol + ': ' + ALERT_TXT[rule.cond](rule.value), now = 'Now ' + fmt.price(x.quote.priceUsd) + ' (' + fmt.pct(x.quote.change24h) + ' in 24h).';
+          feed.unshift({ t: rule.fired, c: 'good', i: '#i-bell', title: msg, d: now });
+          toast('Alert: ' + msg);
+          try { if (window.Notification && Notification.permission === 'granted') new Notification('Dex Eyes alert', { body: msg + '. ' + now, icon: '/assets/brand/icon-192.png', tag: 'dex-' + rule.id }); } catch (e) {}
+        } else if (x.quote && !x.hit && rule.fired) { rule.fired = 0; changed = true; }
+        x.rule = rule;
+      });
+      if (changed) { alerts.save(all); store.set('dex-feed', feed.slice(0, 30)); }
+      var n = res.filter(function (x) { return x.hit; }).length;
+      if (b) { b.textContent = n; b.hidden = n === 0; }
+      return res;
+    });
   }
+  alerts.check = checkAlerts;
+  function watchAlerts() {
+    if (document.body.dataset.page === 'alerts') return; // that page runs its own timer
+    var go = function () { checkAlerts().catch(function () {}); };
+    go(); setInterval(go, 60000);
+  }
+
+  // ---------- ads: $EYES plus tokens with a running boost. Every placement says "Ad". ----------
+  var ads = (function () {
+    var list = [], cfg = { popup: false, lists: false }, loading = null, turn = 0;
+    try { turn = Number(sessionStorage.getItem('dex-ad-turn')) || 0; } catch (e) {}
+    function load() { return loading || (loading = api('ads').then(function (r) { list = r.ads || []; cfg = r; }).catch(function () { loading = null; })); }
+    // Takes turns so each sponsor gets a fair share. Never advertises the token you are already looking at.
+    function pick() {
+      var here = new URLSearchParams(location.search).get('address'), l = list.filter(function (a) { return !here || a.address.toLowerCase() !== here.toLowerCase(); });
+      if (!cfg.lists || !l.length) return null;
+      var a = l[turn % l.length]; turn++;
+      try { sessionStorage.setItem('dex-ad-turn', turn); } catch (e) {}
+      return a;
+    }
+    function chg(a) { return a.change24h == null ? '' : '<span class="' + (a.change24h >= 0 ? 'up' : 'down') + '">' + fmt.pct(a.change24h) + '</span>'; }
+    function card(a) {
+      return '<div class="ad-card">' + avatar(a, 'tok-ic') + '<div class="tx"><b><span class="nm">' + fmt.esc(a.name) + '</span><span class="ad-tag">Ad</span></b><small>' + fmt.esc(a.symbol) + ' on ' + fmt.esc((CHAINS[a.chain] || {}).name || a.chain) + (a.priceUsd != null ? ' · ' + fmt.price(a.priceUsd) + ' ' + chg(a) : '') + '</small></div>' +
+        '<a class="btn ghost sm" rel="sponsored" href="' + tokenUrl(a.chain, a.address) + '">View token</a></div>';
+    }
+    function slots() { $$('[data-ad-slot]').forEach(function (el) { var a = pick(); el.innerHTML = a ? card(a) : ''; el.hidden = !a; }); }
+    // At most 4 a session, 3 minutes apart, never over a dialog or while someone is paying.
+    var MAX = 4, GAP = 180000, FIRST = 12000;
+    function pop() {
+      var st; try { st = JSON.parse(sessionStorage.getItem('dex-ad-pop2') || '{"n":0,"t":0}'); } catch (e) { return; }
+      if (!cfg.popup || st.n >= MAX || Date.now() - st.t < GAP || document.hidden || $('.ad-pop') || $('#modalWrap') || document.body.classList.contains('nav-open') || document.body.classList.contains('search-open')) return;
+      if (/^\/(boost|list-token|pro|account|admin|settings)/.test(location.pathname)) return;
+      var was = cfg.lists; cfg.lists = true; var a = pick(); cfg.lists = was; if (!a) return;
+      var el = document.createElement('aside'); el.className = 'ad-pop'; el.setAttribute('aria-label', 'Advertisement');
+      el.innerHTML = '<div class="ad-pop-h"><span class="ad-tag">Ad</span>Trending on Dex Eyes<a href="/boost">Advertise</a><button type="button" aria-label="Close ad"><svg><use href="#i-x"/></svg></button></div>' +
+        '<div class="ad-pop-b">' + avatar(a, 'tok-ic') + '<div><span class="nm">' + fmt.esc(a.name) + '</span><small>' + fmt.esc(a.symbol) + ' on ' + fmt.esc((CHAINS[a.chain] || {}).name || a.chain) + '</small></div>' + (a.priceUsd != null ? '<div class="pr">' + fmt.price(a.priceUsd) + chg(a) + '</div>' : '') + '</div>' +
+        '<a class="btn" rel="sponsored" href="' + tokenUrl(a.chain, a.address) + '">View ' + fmt.esc(a.symbol) + '</a>';
+      document.body.appendChild(el);
+      $('button', el).addEventListener('click', function () { el.remove(); });
+      try { sessionStorage.setItem('dex-ad-pop2', JSON.stringify({ n: st.n + 1, t: Date.now() })); } catch (e) {}
+    }
+    function start() { load().then(function () { slots(); setTimeout(pop, FIRST); setInterval(pop, 30000); }); }
+    return { ready: load, pick: pick, start: start };
+  })();
 
   function init() {
     bindChrome();
     getConfig().then(function (c) { syncCounts(); showAnnouncement(c); setTimeout(welcomeAuth, 1500); }).catch(function () {});
     ready();
-    refreshAlertBadge();
+    ads.start();
+    watchAlerts();
   }
 
   window.DEX = {
-    $: $, $$: $$, store: store, fmt: fmt, api: api, config: getConfig, uploadLogo: uploadLogo, bindLogoUpload: bindLogoUpload, CHAINS: CHAINS, ENABLED: ['bsc', 'ethereum', 'solana', 'base', 'robinhood', 'ton'],
+    $: $, $$: $$, store: store, fmt: fmt, api: api, config: getConfig, uploadLogo: uploadLogo, bindLogoUpload: bindLogoUpload, CHAINS: CHAINS, ENABLED: ENABLED, marks: marks, ads: ads,
     chain: function () { return chain; }, view: function () { return view; }, setChain: function (c) { chain = c; view = c; store.set('dex-chain', c); store.set('dex-real', c); paintChain(); },
     user: function () { return user; }, ready: ready, isPro: isPro, limit: limit, loadUser: loadUser, setUser: setUser,
     authModal: authModal, requireLogin: requireLogin, needPro: needPro, modal: modal, closeModal: closeModal, toast: toast,

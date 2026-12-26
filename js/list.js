@@ -28,7 +28,7 @@
 
   $('#listForm').addEventListener('submit', function (e) {
     e.preventDefault(); var err = $('#lErr'); err.hidden = true;
-    if (!D.isAddr($('#lAddr').value.trim())) { err.textContent = 'Enter a valid contract address (0x… for EVM chains, or the Solana mint address)'; err.hidden = false; return; }
+    if (!D.isAddr($('#lAddr').value.trim())) { err.textContent = 'That does not look like a contract address. Check it matches the chain you picked'; err.hidden = false; return; }
     token = { chain: $('#lChain').value, address: $('#lAddr').value.trim(), name: $('#lName').value, symbol: $('#lSym').value, logoUrl: $('#lLogo').value, website: $('#lWeb').value, twitter: $('#lTw').value, telegram: $('#lTg').value, description: $('#lDesc').value };
     D.requireLogin(function () { $('#lsForm').hidden = true; $('#lsPay').hidden = false; $('#lsPick').hidden = false; $('#lMount').innerHTML = ''; var sv = D.store.get('dex-payer', ''); if (sv) $('#lPayer').value = sv; window.scrollTo({ top: 0, behavior: 'smooth' }); });
   });

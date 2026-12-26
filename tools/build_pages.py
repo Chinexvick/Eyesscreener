@@ -94,6 +94,7 @@ def main():
   <link rel="stylesheet" href="/css/pages.css" />
   <link rel="stylesheet" href="/css/dex.css" />
   <link rel="stylesheet" href="/css/admin.css" />
+  <link rel="stylesheet" href="/css/ui.css" />
   <script>
     try {{ document.documentElement.dataset.theme = localStorage.getItem('dex-theme2') || 'light'; }} catch (e) {{ document.documentElement.dataset.theme = 'light'; }}
   </script>
@@ -132,6 +133,7 @@ def main():
   <link rel="stylesheet" href="/css/styles.css" />
   <link rel="stylesheet" href="/css/pages.css" />
   <link rel="stylesheet" href="/css/dex.css" />
+  <link rel="stylesheet" href="/css/ui.css" />
   <script>
     try {{ document.documentElement.dataset.theme = localStorage.getItem('dex-theme2') || 'light'; }} catch (e) {{ document.documentElement.dataset.theme = 'light'; }}
   </script>
