@@ -326,21 +326,22 @@
     var tc = 'hsl(' + hue(t.symbol || t.name || '?') + ' 55% 42%)';
     var srcs = [t.logo].concat(t.logoAlts || []).filter(Boolean);
     if (!srcs.length) return '<span class="' + cls + ' letter" style="--tc:' + tc + '">' + fmt.esc(sym) + '</span>';
-    return '<img class="' + cls + '" src="' + fmt.esc(srcs[0]) + '" alt="" loading="lazy" referrerpolicy="no-referrer" data-alts="' + fmt.esc(srcs.slice(1).join('|')) + '" data-sym="' + fmt.esc(sym) + '" data-tc="' + tc + '" onerror="DEX.imgFail(this)" onload="if(this.naturalWidth&&this.naturalWidth<8)DEX.imgFail(this)" />';
+    return '<img class="' + cls + '" src="' + fmt.esc(srcs[0]) + '" alt="" loading="lazy" referrerpolicy="no-referrer" data-alts="' + fmt.esc(srcs.slice(1).join('|')) + '" data-sym="' + fmt.esc(sym) + '" data-tc="' + tc + '" onerror="DEX.imgFail(this)" onload="DEX.imgOk(this)" />';
   }
-  // Stock logos: tried in order by our server, kept in our own store once found.
+  // Popular stocks ship with the site (assets/stocks). Any other symbol goes through our server, which finds the logo once and keeps it.
+  var STOCK_LOGOS = ' AAL AAPL ABNB ACN ADBE ADSK AMD AMZN ARM AVGO AXP BA BABA BAC BCS BIDU BKNG CAT COIN CRM CSCO DAL DASH DBX DDOG DE DELL DOCU EA EBAY ERIC ETSY EXPE F FDX FOXA FTNT GE GM GOOG GOOGL GRMN GS GTLB HLT HMC HOOD HPQ HSBC HUBS IBM INFY INTC INTU JPM KO LCID LOGI LYFT MA MAR MCD MDB META MMM MSFT MSTR NET NFLX NKE NOK NVDA OKTA ORCL PANW PEP PINS PLTR PYPL QCOM RACE RBLX RDDT SAP SBUX SHEL SHOP SNAP SNOW SONY SPOT STX T TEAM TGT TM TMUS TRIP TSLA TWLO U UAA UAL UBER UPS V VOD VZ WBD WDC WFC WIT WMT ZM ';
   function stockAvatar(sym, cls) {
-    sym = String(sym || '').toUpperCase().replace(/[^A-Z0-9.\-]/g, '');
-    var base = sym.split(':')[0];
-    var urls = ['https://financialmodelingprep.com/image-stock/' + encodeURIComponent(base) + '.png', 'https://assets.parqet.com/logos/symbol/' + encodeURIComponent(base) + '?format=png', 'https://eodhd.com/img/logos/US/' + encodeURIComponent(base) + '.png'];
-    return avatar({ symbol: base, logo: '/api/img?' + urls.map(function (u) { return 'u=' + encodeURIComponent(u); }).join('&') }, cls || 'tok-ic');
+    var base = String(sym || '').toUpperCase().split(':')[0].replace(/[^A-Z0-9.\-]/g, '');
+    if (!base) return avatar({ symbol: '?' }, cls);
+    var live = '/api/icon/stock/' + encodeURIComponent(base), own = STOCK_LOGOS.indexOf(' ' + base + ' ') >= 0;
+    return avatar({ symbol: base, logo: own ? '/assets/stocks/' + base + '.svg' : live, logoAlts: own ? [live] : [] }, cls);
   }
   // Forex: two overlapping country flags (or a metal coin) for a pair like EUR/USD.
   var FX_FLAG = { EUR: 'eu', GBP: 'gb', USD: 'us', JPY: 'jp', CHF: 'ch', AUD: 'au', NZD: 'nz', CAD: 'ca', NGN: 'ng', ZAR: 'za', KES: 'ke', GHS: 'gh', CNH: 'cn', CNY: 'cn', INR: 'in', MXN: 'mx', TRY: 'tr', SGD: 'sg', AED: 'ae', HKD: 'hk', SEK: 'se', NOK: 'no', BRL: 'br', PLN: 'pl' };
   function fxPart(code, cls) {
     if (code === 'XAU' || code === 'XAG') return '<span class="' + cls + ' letter coin ' + (code === 'XAU' ? 'gold' : 'silver') + '">' + (code === 'XAU' ? 'Au' : 'Ag') + '</span>';
     var f = FX_FLAG[code];
-    return avatar({ symbol: code, logo: f ? '/api/img?u=' + encodeURIComponent('https://flagcdn.com/w80/' + f + '.png') + '&u=' + encodeURIComponent('https://flagcdn.com/80x60/' + f + '.png') : null }, cls + ' flag');
+    return avatar({ symbol: code, logo: f ? '/assets/flags/' + f + '.svg' : null }, cls + ' flag');
   }
   function fxAvatar(pair, cls) {
     var p = String(pair || '').toUpperCase().split('/');
@@ -349,6 +350,26 @@
   }
   // Try the next image source, then fall back to a letter avatar.
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-copy]'); if (b) copy(b.dataset.copy); });
+  // Some logos are pure white (or black) on a transparent background and vanish on a matching page. Put a contrasting disc behind those.
+  function imgOk(img) {
+    if (img.naturalWidth && img.naturalWidth < 8) return imgFail(img);
+    if (/\.svg$/.test(img.src)) return;
+    try {
+      var n = 24, c = document.createElement('canvas'); c.width = c.height = n;
+      var x = c.getContext('2d'); x.drawImage(img, 0, 0, n, n);
+      var d = x.getImageData(0, 0, n, n).data, solid = 0, white = 0, black = 0;
+      for (var i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 128) continue;
+        solid++; var hi = Math.max(d[i], d[i + 1], d[i + 2]), lo = Math.min(d[i], d[i + 1], d[i + 2]);
+        if (lo > 215) white++; else if (hi < 60) black++;
+      }
+      if (!solid) return imgFail(img);
+      if (solid > n * n * 0.75) return;
+      img.classList.add('see-through'); img.style.padding = (Math.round(img.offsetWidth * 0.13) || 4) + 'px';
+      if (white / solid > 0.35) img.style.background = '#17211b';
+      else if (black / solid > 0.35) img.style.background = '#fff';
+    } catch (e) { /* cannot read the pixels: leave the logo as it is */ }
+  }
   function imgFail(img) {
     var alts = (img.getAttribute('data-alts') || '').split('|').filter(Boolean);
     if (alts.length) { img.setAttribute('data-alts', alts.slice(1).join('|')); img.src = alts[0]; return; }
@@ -485,7 +506,22 @@
   function every(fn, ms) { setInterval(function () { if (!document.hidden) fn(); }, ms); }
 
   // ---------- chrome ----------
-  function setTheme(t) { document.documentElement.dataset.theme = t; try { localStorage.setItem('dex-theme2', t); } catch (e) {} var u = $('#themeBtn use'); if (u) u.setAttribute('href', t === 'dark' ? '#i-moon' : '#i-sun'); document.dispatchEvent(new CustomEvent('dex:theme')); }
+  function paintTheme() {
+    var dark = document.documentElement.dataset.theme === 'dark', u = $('#themeBtn use');
+    if (u) u.setAttribute('href', dark ? '#i-moon' : '#i-sun');
+    $$('[data-theme-toggle]').forEach(function (b) { b.setAttribute('aria-checked', dark); });
+  }
+  // Only runs when the visitor picks a theme. Kept in the browser and in a one-year cookie set by our server,
+  // because phones clear browser storage for sites that have not been opened for a while.
+  function setTheme(t) {
+    t = t === 'dark' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem('dex-theme2', t); } catch (e) {}
+    try { document.cookie = 'dex_theme=' + t + '; Path=/; Max-Age=31536000; SameSite=Lax'; } catch (e) {}
+    fetch('/api/theme', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ theme: t }), keepalive: true }).catch(function () {});
+    paintTheme();
+    document.dispatchEvent(new CustomEvent('dex:theme', { detail: t }));
+  }
   function paintChain() {
     var sel = $('#chainSelect'), dot = $('#chainDot');
     if (sel) sel.value = view;
@@ -542,7 +578,12 @@
 
     var tb = $('#themeBtn');
     if (tb) tb.addEventListener('click', function () { setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); });
-    setTheme(document.documentElement.dataset.theme || 'light');
+    paintTheme();
+    $$('[data-theme-toggle]').forEach(function (b) { b.addEventListener('click', function () { setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); }); });
+    // Another tab changed it, or the phone brought back an old copy of this page.
+    function resync() { var t = window.__dexTheme && window.__dexTheme(); if (t && t !== document.documentElement.dataset.theme) { document.documentElement.dataset.theme = t; paintTheme(); document.dispatchEvent(new CustomEvent('dex:theme', { detail: t })); } }
+    window.addEventListener('storage', function (e) { if (e.key === 'dex-theme2') resync(); });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) resync(); });
 
     var sel = $('#chainSelect');
     if (sel) sel.insertAdjacentHTML('beforeend', ENABLED.map(function (k) { return '<option value="' + k + '">' + CHAINS[k].name + '</option>'; }).join(''));
@@ -681,7 +722,7 @@
     chain: function () { return chain; }, view: function () { return view; }, setChain: function (c) { chain = c; view = c; store.set('dex-chain', c); store.set('dex-real', c); paintChain(); },
     user: function () { return user; }, ready: ready, isPro: isPro, limit: limit, loadUser: loadUser, setUser: setUser,
     authModal: authModal, requireLogin: requireLogin, needPro: needPro, modal: modal, closeModal: closeModal, toast: toast,
-    isAddr: isAddr, alerts: alerts, watch: watch, avatar: avatar, imgFail: imgFail, riskPill: riskPill, ring: ring, chainTag: chainTag, tokenUrl: tokenUrl, copy: copy, signalColor: signalColor,
+    isAddr: isAddr, alerts: alerts, watch: watch, avatar: avatar, imgFail: imgFail, imgOk: imgOk, setTheme: setTheme, riskPill: riskPill, ring: ring, chainTag: chainTag, tokenUrl: tokenUrl, copy: copy, signalColor: signalColor,
     loadingRows: loadingRows, rowHtml: rowHtml, actsHtml: actsHtml, bindStars: bindStars, lineChart: lineChart, candleChart: candleChart, stockAvatar: stockAvatar, fxAvatar: fxAvatar, errorBox: errorBox, every: every,
     on: function (ev, fn) { document.addEventListener('dex:' + ev, fn); }
   };

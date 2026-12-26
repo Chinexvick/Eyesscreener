@@ -360,6 +360,6 @@
     }).catch(loadErr);
   }
   $('#adLogout').addEventListener('click', function () { D.api('admin/logout', { body: {} }).then(function () { location.reload(); }); });
-  $('#adTheme').addEventListener('click', function () { var t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('dex-theme2', t); } catch (e) {} });
+  $('#adTheme').addEventListener('click', function () { var t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { document.cookie = 'dex_theme=' + t + '; Path=/; Max-Age=31536000; SameSite=Lax'; localStorage.setItem('dex-theme2', t); } catch (e) {} });
   start();
 })();

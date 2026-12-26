@@ -96,7 +96,12 @@ def main():
   <link rel="stylesheet" href="/css/admin.css" />
   <link rel="stylesheet" href="/css/ui.css" />
   <script>
-    try {{ document.documentElement.dataset.theme = localStorage.getItem('dex-theme2') || 'light'; }} catch (e) {{ document.documentElement.dataset.theme = 'light'; }}
+    window.__dexTheme = function () {{
+      var t = null; try {{ t = localStorage.getItem('dex-theme2'); }} catch (e) {{}}
+      if (t !== 'dark' && t !== 'light') {{ var m = /(?:^|; )dex_theme=(dark|light)/.exec(document.cookie); t = m && m[1]; }}
+      return t || 'light';
+    }};
+    document.documentElement.dataset.theme = window.__dexTheme();
   </script>
 </head>
 <body class="admin-bare" data-page="admin">
@@ -135,7 +140,12 @@ def main():
   <link rel="stylesheet" href="/css/dex.css" />
   <link rel="stylesheet" href="/css/ui.css" />
   <script>
-    try {{ document.documentElement.dataset.theme = localStorage.getItem('dex-theme2') || 'light'; }} catch (e) {{ document.documentElement.dataset.theme = 'light'; }}
+    window.__dexTheme = function () {{
+      var t = null; try {{ t = localStorage.getItem('dex-theme2'); }} catch (e) {{}}
+      if (t !== 'dark' && t !== 'light') {{ var m = /(?:^|; )dex_theme=(dark|light)/.exec(document.cookie); t = m && m[1]; }}
+      return t || 'light';
+    }};
+    document.documentElement.dataset.theme = window.__dexTheme();
   </script>
 </head>
 <body data-page="{key}">

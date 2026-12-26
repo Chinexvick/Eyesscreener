@@ -14,7 +14,8 @@ test('safeUrl blocks private and odd targets', async () => {
 test('logoList: own first, one relay for the rest', () => {
   const l = logoList('bsc', '0x6Ec90334d89dBdc89E08A133271be3d104128Edb', '/api/logo/11111111-1111-1111-1111-111111111111', 'https://x.test/a.png');
   assert.equal(l[0], '/api/logo/11111111-1111-1111-1111-111111111111');
-  assert.equal(l.length, 2);
+  assert.equal(l.length, 3);
+  assert.equal(l[2], '/api/icon/token/bsc/0x6Ec90334d89dBdc89E08A133271be3d104128Edb');
   assert.ok(l[1].startsWith('/api/img?u='));
   assert.ok(l[1].includes(encodeURIComponent('https://x.test/a.png')));
   assert.ok(l[1].includes('dd.dexscreener.com'));

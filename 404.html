@@ -35,7 +35,12 @@
   <link rel="stylesheet" href="/css/dex.css" />
   <link rel="stylesheet" href="/css/ui.css" />
   <script>
-    try { document.documentElement.dataset.theme = localStorage.getItem('dex-theme2') || 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }
+    window.__dexTheme = function () {
+      var t = null; try { t = localStorage.getItem('dex-theme2'); } catch (e) {}
+      if (t !== 'dark' && t !== 'light') { var m = /(?:^|; )dex_theme=(dark|light)/.exec(document.cookie); t = m && m[1]; }
+      return t || 'light';
+    };
+    document.documentElement.dataset.theme = window.__dexTheme();
   </script>
 </head>
 <body data-page="none">
@@ -159,6 +164,7 @@
         <a href="/pro" data-key="pro"><svg><use href="#i-crown"/></svg>Go Pro</a>
         <a href="/more" class="more" data-key="more"><svg><use href="#i-grid"/></svg>More</a>
       </nav>
+      <button type="button" class="nav-theme" role="switch" aria-checked="false" data-theme-toggle><svg><use href="#i-moon"/></svg><span>Dark mode</span><i></i></button>
       <a class="promo" href="/eyes" aria-label="Explore $EYES">
         <img src="/assets/brand/eyes-token.jpg" alt="$EYES token" loading="lazy" />
         <span class="promo-btn">Explore $EYES <svg><use href="#i-arrow-right"/></svg></span>
