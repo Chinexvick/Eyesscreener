@@ -33,7 +33,7 @@
     var m = t.market || {}, a = t.analysis, col = a.score == null ? 'warn' : a.score >= 75 ? 'good' : a.score >= 50 ? 'warn' : 'bad';
     var bad = a.flags.filter(function (f) { return f.status === 'bad'; }).length, warn = a.flags.filter(function (f) { return f.status === 'warn'; }).length;
     var logo = D.avatar({ symbol: t.symbol, name: t.name, logo: t.logo, logoAlts: t.logoAlts }, 'tk-ic-lg');
-    var socials = (t.links.socials || []).map(function (s) { return '<a class="btn ghost sm" href="' + fmt.esc(s.url) + '" target="_blank" rel="noopener nofollow">' + fmt.esc(s.type) + '</a>'; }).join('');
+    var socials = (t.links.socials || []).map(function (s) { return '<a class="btn ghost sm" href="' + fmt.esc(s.url) + '" target="_blank" rel="noopener nofollow">' + fmt.esc(D.socialName(s.type)) + '</a>'; }).join('');
     var site = t.links.website ? '<a class="btn ghost sm" href="' + fmt.esc(t.links.website) + '" target="_blank" rel="noopener nofollow">Website</a>' : '';
     var seoDesc = t.name + ' (' + t.symbol + ') on ' + t.chainName + ': live price' + (m.priceUsd != null ? ' ' + fmt.price(m.priceUsd) : '') + ', safety score ' + (a.score == null ? 'n/a' : a.score + '/100') + ', buy and sell tax, max buy, max wallet, top holders and whale moves. Free token report by Dex Eyes.';
     seo(t.name + ' (' + t.symbol + ') price, risk and holders | Dex Eyes', seoDesc, false);

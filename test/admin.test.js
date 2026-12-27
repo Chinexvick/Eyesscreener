@@ -99,3 +99,19 @@ test('manual approval needs a reason and grants Pro exactly once', async () => {
   const u = await one('SELECT pro_until FROM users WHERE id = $1', [user.id]);
   assert.ok(new Date(u.pro_until) > new Date(Date.now() + 89 * 86400000) && new Date(u.pro_until) < new Date(Date.now() + 91 * 86400000));
 });
+
+test('free listings keep Telegram and X links, and those win over links found elsewhere', async () => {
+  clearMemoryCache(); await freshDb();
+  const admin = await setupAdmin();
+  const base = { chain: 'bsc', address: '0x' + 'ab'.repeat(20), name: 'Test Coin', symbol: 'tst' };
+  await assert.rejects(() => adm.createListing(req, admin, { ...base, telegram: 'https://x.com/wrongbox' }), /Telegram link/);
+  await assert.rejects(() => adm.createListing(req, admin, { ...base, twitter: 'javascript:alert(1)' }), /X link/);
+  const l = await adm.createListing(req, admin, { ...base, telegram: '@testcoin', twitter: 'x.com/testcoin' });
+  assert.equal(l.telegram, 'https://t.me/testcoin'); assert.equal(l.twitter, 'https://x.com/testcoin');
+  assert.equal(adm.socialUrl('telegram', 'https://t.me/+AbC-12_x'), 'https://t.me/+AbC-12_x');
+  assert.equal(adm.socialUrl('twitter', ''), null);
+  const { listingMeta, mergeSocials } = await import('../lib/service.js');
+  const meta = await listingMeta('bsc', base.address);
+  assert.deepEqual(mergeSocials(meta, { socials: [{ type: 'twitter', url: 'https://x.com/old' }, { type: 'discord', url: 'https://discord.gg/a' }] }, null).map((s) => s.url),
+    ['https://t.me/testcoin', 'https://x.com/testcoin', 'https://discord.gg/a']);
+});

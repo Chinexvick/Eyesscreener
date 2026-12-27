@@ -717,7 +717,9 @@
     watchAlerts();
   }
 
+  function socialName(type) { var k = String(type || '').toLowerCase(); return { twitter: 'X', x: 'X', tiktok: 'TikTok', youtube: 'YouTube', github: 'GitHub' }[k] || k.charAt(0).toUpperCase() + k.slice(1); }
   window.DEX = {
+    socialName: socialName,
     $: $, $$: $$, store: store, fmt: fmt, api: api, config: getConfig, uploadLogo: uploadLogo, bindLogoUpload: bindLogoUpload, CHAINS: CHAINS, ENABLED: ENABLED, marks: marks, ads: ads,
     chain: function () { return chain; }, view: function () { return view; }, setChain: function (c) { chain = c; view = c; store.set('dex-chain', c); store.set('dex-real', c); paintChain(); },
     user: function () { return user; }, ready: ready, isPro: isPro, limit: limit, loadUser: loadUser, setUser: setUser,

@@ -199,7 +199,7 @@
     var big = D.avatar({ symbol: t.symbol, name: t.name, logo: t.logo, logoAlts: t.logoAlts }, 'tk-ic-xl');
     var tags = (p.categories || []).map(function (c) { return '<span class="chip-s" style="--c:#8a8a8a">' + E(c) + '</span>'; }).join('') + (p.verified ? '<span class="listed-badge">VERIFIED PROFILE</span>' : '');
     var links = p.websites.map(function (u) { return '<a class="btn ghost sm" href="' + E(u) + '" target="_blank" rel="noopener nofollow">' + E(u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '')) + '</a>'; }).join('') +
-      p.socials.map(function (x) { return '<a class="btn ghost sm" href="' + E(x.url) + '" target="_blank" rel="noopener nofollow">' + E(x.type) + '</a>'; }).join('') +
+      p.socials.map(function (x) { return '<a class="btn ghost sm" href="' + E(x.url) + '" target="_blank" rel="noopener nofollow">' + E(D.socialName(x.type)) + '</a>'; }).join('') +
       (p.coingeckoId ? '<a class="btn ghost sm" href="https://www.coingecko.com/en/coins/' + E(p.coingeckoId) + '" target="_blank" rel="noopener nofollow">CoinGecko</a>' : '');
     var age = p.createdAt ? fmt.date(new Date(p.createdAt).toISOString()) + ' (' + Math.max(0, Math.floor((Date.now() - p.createdAt) / 864e5)) + ' days ago)' : null;
     var facts = row('Name', E(t.name)) + row('Symbol', E(t.symbol)) + row('Network', E(t.chainName)) +
