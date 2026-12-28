@@ -3,13 +3,13 @@
   var D = window.DEX, $ = D.$, fmt = D.fmt;
   var qs = new URLSearchParams(location.search);
   var tab = qs.get('tab') || 'listed', rows = [], ad = null, sort = { k: null, dir: -1 }, loaded = false;
-  var TABS = ['listed', 'trending', 'gainers', 'new', 'volume'];
+  var TABS = ['listed', 'trending', 'gainers', 'votes', 'new', 'volume'];
   if (TABS.indexOf(tab) < 0) tab = 'listed';
 
   var body = $('#tokenBody'), box = $('#stateBox');
   D.bindStars(body);
 
-  function paintTabs() { D.$$('#heroTabs .tab').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === tab); }); }
+  function paintTabs() { D.$$('#heroTabs .tab').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === tab); }); var th = $('#thTx'), v = tab === 'votes'; th.textContent = v ? 'Votes (24h)' : 'Txns (24h)'; th.dataset.sort = v ? 'votes24h' : 'txns24h'; }
   function riskScore(r) { return r.risk && r.risk.score != null ? r.risk.score : -1; }
 
   function filtered() {
@@ -44,11 +44,11 @@
     });
     // One sponsored row inside the list. It keeps its place while prices refresh.
     // Skipped while the same token is already in the list on its own merit.
-    if (list.length >= 3 && ad && !list.some(function (r) { return r.chain === ad.chain && r.address.toLowerCase() === ad.address.toLowerCase(); })) html.splice(Math.min(4, html.length), 0, D.rowHtml(ad, 0).replace('<tr ', '<tr class="ad-row" ').replace('<td class="c-rank">0</td>', '<td class="c-rank"><span class="ad-tag">Ad</span></td>'));
+    if (list.length >= 3 && tab !== 'votes' && ad && !list.some(function (r) { return r.chain === ad.chain && r.address.toLowerCase() === ad.address.toLowerCase(); })) html.splice(Math.min(4, html.length), 0, D.rowHtml(ad, 0).replace('<tr ', '<tr class="ad-row" ').replace('<td class="c-rank">0</td>', '<td class="c-rank"><span class="ad-tag">Ad</span></td>'));
     body.innerHTML = html.join('');
     if (!list.length && loaded) {
       box.innerHTML = '<div class="state-box"><h3>' + (rows.length ? 'No tokens match your filters' : 'Nothing to show here yet') + '</h3><p>' +
-        (rows.length ? 'Try loosening a filter.' : (tab === 'listed' || tab === 'trending' || tab === 'gainers') ? 'No listed tokens on this chain yet. Open Trending to see what is moving, or be the first to list one.' : 'No data was returned for this chain right now.') + '</p>' +
+        (rows.length ? 'Try loosening a filter.' : tab === 'votes' ? 'No votes on this chain yet. Open any token and press Vote to put it here.' : (tab === 'listed' || tab === 'trending' || tab === 'gainers') ? 'No listed tokens on this chain yet. Open Trending to see what is moving, or be the first to list one.' : 'No data was returned for this chain right now.') + '</p>' +
         ((tab === 'listed' || tab === 'trending' || tab === 'gainers') && !rows.length ? '<a class="btn" href="/list-token">List your token</a>' : '') + '</div>';
     } else box.innerHTML = '';
     $('#showing').textContent = loaded ? 'Showing ' + list.length + ' of ' + rows.length + ' tokens on ' + (D.view() === 'all' ? 'all chains' : D.CHAINS[D.chain()].name) : '';

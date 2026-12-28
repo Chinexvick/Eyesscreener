@@ -14,7 +14,8 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 
 http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
-  if (url.pathname.startsWith('/api/')) return handler(req, res);
+  if (url.pathname.startsWith('/t/')) req.url = '/api/share/' + url.pathname.slice(3);
+  if (req.url.startsWith('/api/')) return handler(req, res);
   let p = decodeURIComponent(url.pathname);
   if (p === '/') p = '/index';
   let file = path.join(root, p);

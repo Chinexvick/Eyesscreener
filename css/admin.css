@@ -36,3 +36,5 @@ body.admin-bare { margin: 0; background: #ffffff; color: var(--text); font-famil
 
 .logo-up { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .logo-up img { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; border: 1px solid #e5e7eb; }
+.cl-pics { display: flex; gap: 12px; align-items: center; margin-top: 12px; flex-wrap: wrap; } .cl-pics img { width: min(420px, 100%); aspect-ratio: 3 / 1; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); } .cl-pics img.lg { width: 72px; aspect-ratio: 1; }
+#adTabs [data-t] { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }

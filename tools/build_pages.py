@@ -188,6 +188,9 @@ def write_site_files(sitemap):
     robots = f"""User-agent: *
 Allow: /
 Disallow: /api/
+Allow: /api/logo/
+Allow: /api/icon/
+Allow: /api/img
 Disallow: /account
 Disallow: /admin
 Disallow: /settings

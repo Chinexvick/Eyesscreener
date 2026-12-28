@@ -137,7 +137,7 @@
     var ch = m.change && m.change.h24 != null ? m.change.h24 : t.change24h;
     return '★ NEW LISTING ON DEX EYES\n\n' + (t.name || sym) + ' (' + sym + ') on ' + chain + ' is now live on Dex Eyes.\n' +
       'Price ' + price(m.priceUsd != null ? m.priceUsd : t.priceUsd) + ' · Market cap ' + fmt.money(m.marketCap != null ? m.marketCap : t.marketCap) + ' · Liquidity ' + fmt.money(m.liquidityUsd != null ? m.liquidityUsd : t.liquidityUsd) + (ch != null ? ' · 24h ' + pct(ch) : '') + '\n\n' +
-      'Contract: ' + (t.address || '') + '\nSee the full safety report: ' + ORIGIN + '/token?chain=' + t.chain + '&address=' + (t.address || '') + '\n\n#' + chain.replace(/\s+/g, '') + ' #' + (t.symbol || 'token') + ' #DexEyes';
+      'Contract: ' + (t.address || '') + '\nSee the full safety report: ' + link(t.chain, t.address || '') + '\n\n#' + chain.replace(/\s+/g, '') + ' #' + (t.symbol || 'token') + ' #DexEyes';
   }
   // Share through the phone's share sheet when it can send files, otherwise download the image.
   function share(out, text) {
@@ -147,6 +147,40 @@
     }
     download(out.blob, out.name); return Promise.resolve();
   }
+  function link(chain, address) { return ORIGIN + '/t/' + encodeURIComponent(chain) + '/' + encodeURIComponent(address); }
+  function priceText(t) {
+    var m = t.market || {}, ch = m.change && m.change.h24 != null ? m.change.h24 : t.change24h, sym = '$' + String(t.symbol || '').replace(/^\$/, '').toUpperCase();
+    return sym + ' is at ' + price(m.priceUsd != null ? m.priceUsd : t.priceUsd) + (ch != null ? ', ' + pct(ch) + ' in 24 hours' : '') + '.\nMarket cap ' + fmt.money(m.marketCap != null ? m.marketCap : t.marketCap) + '.\nSee the chart and vote on Dex Eyes.';
+  }
+  // The share window: shows the finished image, sends it straight to an app on phones, and links to each social site.
+  function dialog(kind, t, candles) {
+    var make = kind === 'listing' ? listing(t, { blob: true }) : pnl(t, candles, { blob: true });
+    return make.then(function (out) {
+      var esc = function (v) { return String(v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+      var url = URL.createObjectURL(out.blob), file = new File([out.blob], out.name, { type: 'image/png' }), page = link(t.chain, t.address);
+      var full = kind === 'listing' ? caption(t) : priceText(t) + '\n' + page, text = kind === 'listing' ? '$' + String(t.symbol || '').replace(/^\$/, '').toUpperCase() + ' is now listed on Dex Eyes. See the safety report and vote.' : priceText(t);
+      var can = false; try { can = Boolean(navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { /* not supported */ }
+      var canCopy = Boolean(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write), u = encodeURIComponent(page), x = encodeURIComponent(text);
+      var sites = [['X', 'https://x.com/intent/post?text=' + x + '&url=' + u], ['Telegram', 'https://t.me/share/url?url=' + u + '&text=' + x], ['WhatsApp', 'https://wa.me/?text=' + encodeURIComponent(text + '\n' + page)], ['Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + u]];
+      var w = document.createElement('div'); w.className = 'sh-wrap'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Share');
+      w.innerHTML = '<div class="sh-card"><button class="sh-x" type="button" aria-label="Close"><svg><use href="#i-x"/></svg></button><h2>' + (kind === 'listing' ? 'Share listing card' : 'Share price card') + '</h2><img class="sh-img" alt="Card image" src="' + url + '" />' +
+        (can ? '<button class="btn sh-main" type="button" data-s="send">Share image to an app</button>' : '') +
+        '<div class="sh-sites">' + sites.map(function (s) { return '<a class="btn' + (can ? ' ghost' : '') + '" target="_blank" rel="noopener" href="' + esc(s[1]) + '">' + s[0] + '</a>'; }).join('') + '</div>' +
+        '<div class="sh-more"><button class="btn ghost" type="button" data-s="dl">Download</button>' + (canCopy ? '<button class="btn ghost" type="button" data-s="img">Copy image</button>' : '') + '<button class="btn ghost" type="button" data-s="text">Copy text</button></div>' +
+        '<div class="sh-link"><span>' + esc(page) + '</span><button class="btn" type="button" data-s="link">Copy link</button></div>' +
+        '<p class="sh-hint">' + (can ? 'The first button sends the image itself. The site buttons send your text and link.' : 'The site buttons send your text and link. To post the image too, ' + (canCopy ? 'copy' : 'download') + ' it and add it to your post.') + '</p></div>';
+      function close() { w.remove(); document.removeEventListener('keydown', key); document.body.style.overflow = ''; URL.revokeObjectURL(url); }
+      function key(e) { if (e.key === 'Escape') close(); }
+      w.addEventListener('mousedown', function (e) { if (e.target === w) close(); });
+      w.addEventListener('click', function (e) {
+        if (e.target.closest('.sh-x')) return close();
+        var b = e.target.closest('[data-s]'); if (!b) return;
+        ({ send: function () { share(out, full); }, dl: function () { download(out.blob, out.name); }, text: function () { D.copy(full); }, link: function () { D.copy(page); },
+          img: function () { navigator.clipboard.write([new window.ClipboardItem({ 'image/png': out.blob })]).then(function () { D.toast('Image copied. Paste it into your post.'); }, function () { download(out.blob, out.name); }); } })[b.dataset.s]();
+      });
+      document.addEventListener('keydown', key); document.body.style.overflow = 'hidden'; document.body.appendChild(w); w.querySelector('.sh-x').focus();
+    });
+  }
   // "Your listing is live" panel: builds the announcement image right away with Share / Download / Copy text.
   function panel(el, chain, address) {
     el.innerHTML = '<div class="card pad ann"><h3 style="margin:0 0 4px">Your listing announcement is ready</h3><p class="muted small" style="margin:0 0 12px">Share it on X, Telegram or WhatsApp, or download it and post it anywhere.</p><div class="ann-box"><span class="spin"></span></div></div>';
@@ -155,13 +189,13 @@
       t.chain = t.chain || chain; t.address = t.address || address;
       return listing(t, { blob: true }).then(function (out) {
         var url = URL.createObjectURL(out.blob);
-        box.innerHTML = '<img class="ann-img" alt="Listing announcement" src="' + url + '" /><div class="row" style="gap:10px;margin-top:12px;flex-wrap:wrap"><button class="btn" id="annShare" type="button">Share</button><button class="btn ghost" id="annDl" type="button">Download image</button><button class="btn ghost" id="annCap" type="button">Copy post text</button></div>';
+        box.innerHTML = '<img class="ann-img" alt="Listing announcement" src="' + url + '" /><div class="row" style="gap:10px;margin-top:12px;flex-wrap:wrap"><button class="btn" id="annShare" type="button">Share on socials</button><button class="btn ghost" id="annDl" type="button">Download image</button><button class="btn ghost" id="annCap" type="button">Copy post text</button></div>';
         var text = caption(t);
-        box.querySelector('#annShare').addEventListener('click', function () { share(out, text); });
+        box.querySelector('#annShare').addEventListener('click', function () { dialog('listing', t); });
         box.querySelector('#annDl').addEventListener('click', function () { download(out.blob, out.name); });
         box.querySelector('#annCap').addEventListener('click', function () { D.copy(text); });
       });
     }).catch(function () { box.innerHTML = '<p class="muted small" style="margin:0">We could not build the image just now. Open your token page and use <b>Listing card</b>.</p>'; });
   }
-  D.cards = { pnl: pnl, listing: listing, caption: caption, share: share, panel: panel };
+  D.cards = { pnl: pnl, listing: listing, caption: caption, share: share, panel: panel, link: link, dialog: dialog };
 })();

@@ -2,7 +2,7 @@
   'use strict';
   var D = window.DEX, $ = D.$, fmt = D.fmt;
   var qs = new URLSearchParams(location.search), chain = qs.get('chain') || 'bsc', address = qs.get('address') || '';
-  var body = $('#tkBody'), tf = '24H', ctype = 'candles', t = null, candles = null;
+  var body = $('#tkBody'), tf = '24H', ctype = 'candles', t = null, candles = null, vote = null, voteAt = 0;
 
   function icon(s) { return s === 'good' ? '#i-check' : s === 'warn' ? '#i-alert' : '#i-x'; }
   function setMeta(sel, attr, val) {
@@ -41,7 +41,7 @@
     var chg = m.change ? m.change.h24 : null;
 
     body.innerHTML = '<div class="grid" style="gap:14px">' +
-      (t.banner ? '<div class="tk-hero-banner"><img src="' + fmt.esc(t.banner) + '" alt="' + fmt.esc(t.name) + ' banner" /></div>' : '') +
+      (t.banner ? '<div class="tk-hero-banner' + (/^\/api\/logo\//.test(t.banner) ? ' wide' : '') + '"><img src="' + fmt.esc(t.banner) + '" alt="' + fmt.esc(t.name) + ' banner" /></div>' : '') +
       '<div class="card pad"><div class="tk-head">' + logo +
         '<div><h1>' + fmt.esc(t.name) + ' <small>' + fmt.esc(t.symbol) + (m.quote ? ' / ' + fmt.esc(m.quote) : '') + '</small></h1>' +
         '<div class="row" style="margin-top:8px;gap:8px"><span class="pill ' + (a.level === 'unknown' ? 'unknown' : a.level) + '">' + (a.level === 'unknown' ? 'Risk unknown' : ({ low: 'Low', medium: 'Medium', high: 'High' })[a.level] + ' risk') + '</span>' +
@@ -49,6 +49,7 @@
         (t.official ? '<span class="listed-badge"><svg><use href="#i-verified"/></svg>Official</span>' : t.listed ? '<span class="listed-badge"><svg><use href="#i-verified"/></svg>Listed</span>' : '') + '</div></div>' +
         '<div class="tk-price"><b>' + (m.priceUsd != null ? fmt.price(m.priceUsd) : 'No price yet') + '</b><span class="' + ((chg || 0) >= 0 ? 'up' : 'down') + '" style="font-weight:600">' + (chg == null ? '' : fmt.pct(chg) + ' (24h)') + '</span></div></div>' +
         (t.tagline ? '<p class="muted" style="margin:14px 0 0;font-size:13.5px">' + fmt.esc(t.tagline) + '</p>' : '') +
+        '<div class="vote-bar" id="tkVote"></div>' +
         '<div class="tk-chart" id="tkChart"></div>' +
         '<div class="row between" style="margin-top:12px;gap:10px;flex-wrap:wrap"><div class="seg-inline" id="tkTf"><button data-tf="1H">1H</button><button data-tf="24H" class="active">24H</button><button data-tf="7D">7D</button><button data-tf="30D">30D</button></div>' +
         '<div class="seg-inline" id="tkType"><button data-ct="candles" class="active">Candles</button><button data-ct="line">Line</button></div></div>' +
@@ -70,7 +71,7 @@
         '<div class="card pad"><dl class="kv"><div><dt>Contract</dt><dd class="mono" style="font-size:12px">' + fmt.short(address) + '</dd></div><div><dt>Holders</dt><dd>' + (t.holders && t.holders.count ? t.holders.count.toLocaleString('en-US') : '—') + '</dd></div>' +
         (a.facts && a.facts.ageDays != null ? '<div><dt>Pair age</dt><dd>' + (a.facts.ageDays > 60 ? Math.round(a.facts.ageDays / 30) + ' months' : a.facts.ageDays + ' days') + '</dd></div>' : '') +
         (a.facts && a.facts.top10Pct != null ? '<div><dt>Top 10 holders</dt><dd>' + a.facts.top10Pct + '%</dd></div>' : '') + '</dl>' +
-        '<div class="row" style="margin-top:16px"><button class="btn sm" id="tkWatch"></button><button class="btn ghost sm" id="tkCopy">Copy address</button><button class="btn ghost sm" id="tkPnl">Download 24h card</button>' + (t.listed || t.official ? '<button class="btn ghost sm" id="tkList">Listing card</button><button class="btn ghost sm" id="tkShare">Share</button><button class="btn ghost sm" id="tkCap">Copy post text</button>' : '') +
+        '<div class="row" style="margin-top:16px"><button class="btn sm" id="tkWatch"></button><button class="btn ghost sm" id="tkCopy">Copy address</button><button class="btn ghost sm" id="tkPnl">Share price card</button>' + (t.listed || t.official ? '<button class="btn ghost sm" id="tkList">Share listing card</button>' : '') +
         '<a class="btn ghost sm" href="/signal-alerts?chain=' + chain + '&address=' + address + '">Create alert</a>' +
         '<a class="btn ghost sm" href="/investigator?q=' + address + '">Full report</a></div>' +
         '<div class="links-row" style="margin-top:12px"><a class="btn ghost sm" href="' + fmt.esc(t.links.explorer) + '" target="_blank" rel="noopener">Explorer <svg><use href="#i-external"/></svg></a>' +
@@ -78,6 +79,7 @@
         (t.links.dexscreener ? '<a class="btn ghost sm" href="' + fmt.esc(t.links.dexscreener) + '" target="_blank" rel="noopener">DexScreener <svg><use href="#i-external"/></svg></a>' : '') + site + socials + '</div></div></div></div>' +
       D.insight.all(t) +
       (t.listed ? '' : '<div class="card pad row between" style="gap:14px"><div><b>Is this your token?</b><p class="muted small" style="margin:4px 0 0">Get the Dex Eyes listing badge and a spot in the Listed tab for $30.</p></div><a class="btn sm" href="/list-token?chain=' + chain + '&address=' + address + '">List this token</a></div>') +
+      (t.flagship ? '' : '<div class="card pad row between" style="gap:14px"><div><b>Is this your project?</b><p class="muted small" style="margin:4px 0 0">Add your banner, logo, links and description to this page for a one-time $10.</p></div><a class="btn sm" href="/claim?chain=' + chain + '&address=' + encodeURIComponent(address) + '">Update this token</a></div>') +
       '<p class="disclaimer">Market data from public DEX feeds, security checks from GoPlus. Automated, not financial advice.</p></div>';
 
     var wl = $('#tkWatch');
@@ -90,18 +92,40 @@
       b.addEventListener('click', function () {
         b.disabled = true; var old = b.textContent; b.textContent = 'Preparing…';
         var done = function () { b.disabled = false; b.textContent = old; };
-        var run = function (cs) { return D.cards[kind](t, cs); };
+        var run = function (cs) { return D.cards.dialog(kind, Object.assign({}, t, { chain: chain, address: address }), cs); };
         (kind === 'pnl' && !candles && t.market && t.market.pairAddress ? D.api('chart?chain=' + chain + '&pool=' + t.market.pairAddress + '&tf=24H').then(function (c) { return run(c.candles); }, function () { return run(null); }) : run(candles)).then(done, function () { done(); D.toast('Could not create the image'); });
       });
     }
     card('#tkPnl', 'pnl'); card('#tkList', 'listing');
-    if ($('#tkShare')) $('#tkShare').addEventListener('click', function () { var tt = Object.assign({ address: address, chain: chain }, t); D.cards.listing(tt, { blob: true }).then(function (o) { return D.cards.share(o, D.cards.caption(tt)); }); });
-    if ($('#tkCap')) $('#tkCap').addEventListener('click', function () { D.copy(D.cards.caption(Object.assign({ address: address, chain: chain }, t))); });
     $('#tkTf').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; D.$$('#tkTf button').forEach(function (x) { x.classList.toggle('active', x === b); }); tf = b.dataset.tf; loadChart(); });
     D.$$('#tkTf button').forEach(function (x) { x.classList.toggle('active', x.dataset.tf === tf); });
     $('#tkType').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; ctype = b.dataset.ct; D.$$('#tkType button').forEach(function (x) { x.classList.toggle('active', x === b); }); drawChart(); });
-    loadChart(); loadAth();
+    paintVote(); loadChart(); loadAth();
   }
+
+  // ----- community vote: one per member, per token, every hour -----
+  function setVote(v) { vote = v; voteAt = Date.now() + (v.waitMs || 0); paintVote(); }
+  function loadVote() { return D.api('vote?chain=' + chain + '&address=' + encodeURIComponent(address)).then(setVote).catch(function () {}); }
+  function left() { var s = Math.ceil((voteAt - Date.now()) / 1000); return s > 0 ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : ''; }
+  function paintVote() {
+    var el = $('#tkVote'); if (!el) return;
+    var v = vote || {}, w = left(), n = function (x) { return x == null ? '—' : x.toLocaleString('en-US'); };
+    el.innerHTML = '<button class="btn vote-go" id="voteGo" type="button"' + (w ? ' disabled' : '') + '>' + (w ? 'Vote again in ' + w : '<svg><use href="#i-vote"/></svg>Vote for ' + fmt.esc(String(t.symbol).slice(0, 12))) + '</button>' +
+      '<div class="vote-n"><div><small>Votes (24h)</small><b>' + n(v.votes24h) + '</b></div><div><small>All votes</small><b>' + n(v.votesTotal) + '</b></div><div><small>Vote rank</small><b>' + (v.rank ? '<a href="/?tab=votes">#' + v.rank + '</a>' : '—') + '</b></div></div>' +
+      '<div class="row"><button class="btn ghost sm" id="voteLink" type="button"><svg><use href="#i-link"/></svg>Copy link</button><button class="btn ghost sm" id="voteShare" type="button"><svg><use href="#i-share"/></svg>Share</button></div>';
+    $('#voteGo').addEventListener('click', castVote);
+    $('#voteLink').addEventListener('click', function () { D.copy(D.cards.link(chain, address)); });
+    $('#voteShare').addEventListener('click', function () { $('#tkPnl').click(); });
+  }
+  function castVote() {
+    D.requireLogin(function () {
+      var b = $('#voteGo'); b.disabled = true;
+      D.api('vote', { body: { chain: chain, address: address } }).then(function (v) { setVote(v); D.toast('Vote counted. Share the link so others can vote too.'); })
+        .catch(function (e) { if (e.status === 401) return D.authModal('login', castVote); D.toast(e.message); return loadVote().then(paintVote); });
+    });
+  }
+  setInterval(function () { var b = $('#voteGo'); if (!b || !voteAt) return; var w = left(); if (w) b.textContent = 'Vote again in ' + w; else { voteAt = 0; paintVote(); } }, 1000);
+  D.on('user', loadVote);
 
   function loadChart() {
     var el = $('#tkChart');
@@ -136,7 +160,7 @@
   }
 
   function load() {
-    D.api('token?chain=' + chain + '&address=' + address).then(function (r) { t = r; render(); })
+    D.api('token?chain=' + chain + '&address=' + address).then(function (r) { t = r; render(); loadVote(); })
       .catch(function (e) { notFound(e.message, e.status); });
   }
   window.addEventListener('resize', drawChart);

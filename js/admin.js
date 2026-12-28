@@ -25,7 +25,7 @@
     return new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = '/js/cards.js'; sc.onload = function () { res(D.cards); }; sc.onerror = function () { rej(new Error('Could not load the card maker')); }; document.head.appendChild(sc); });
   }
   function listingToken(l) { return D.api('token?chain=' + encodeURIComponent(l.chain) + '&address=' + encodeURIComponent(l.address)); }
-  var TABS = [['overview', 'Overview'], ['orders', 'Payments'], ['flags', 'Flagged'], ['users', 'Members'], ['wallets', 'Wallets'], ['trending', 'Trending'], ['listings', 'Listings'], ['site', 'Site'], ['audit', 'Activity log']];
+  var TABS = [['overview', 'Overview'], ['orders', 'Payments'], ['flags', 'Flagged'], ['users', 'Members'], ['wallets', 'Wallets'], ['trending', 'Trending'], ['listings', 'Listings'], ['claims', 'Token updates'], ['site', 'Site'], ['audit', 'Activity log']];
   var tab = 'overview', filt = { status: 'all', q: '', flagged: '' };
   function usd(n) { return '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function dt(s) { return s ? new Date(s).toLocaleString([], { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'; }
@@ -88,15 +88,15 @@
     $('#adTabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { tab = b.dataset.t; D.$$('#adTabs button').forEach(function (x) { x.classList.toggle('active', x === b); }); view(); } });
   }
   function view() {
-    var v = $('#adView'); v.innerHTML = '<div class="card pad"><div class="state-box" style="padding:30px"><span class="spin"></span></div></div>';
-    ({ overview: vOverview, orders: vOrders, flags: vFlags, users: vUsers, wallets: vWallets, listings: vListings, trending: vTrending, site: vSite, audit: vAudit })[tab](v);
+    var v = $('#adView'); v.onclick = null; v.innerHTML = '<div class="card pad"><div class="state-box" style="padding:30px"><span class="spin"></span></div></div>';
+    ({ overview: vOverview, orders: vOrders, flags: vFlags, users: vUsers, wallets: vWallets, listings: vListings, claims: vClaims, trending: vTrending, site: vSite, audit: vAudit })[tab](v);
   }
   function setBadge(k, n) { var b = $('[data-badge="' + k + '"]'); if (b) { b.textContent = n; b.hidden = !n; } }
 
   function vOverview(v) {
     D.api('admin/overview').then(function (r) {
       var s = r.stats, max = Math.max.apply(null, r.series.map(function (d) { return d.usd; }).concat([1]));
-      setBadge('flags', s.open_flags);
+      setBadge('flags', s.open_flags); setBadge('claims', s.pending_updates);
       var bars = r.series.map(function (d, i) { var h = Math.round((d.usd / max) * 100); return '<div class="ad-col" title="' + d.day + ': ' + usd(d.usd) + ' · ' + d.orders + ' orders · ' + d.signups + ' sign-ups"><i style="height:' + Math.max(h, d.usd ? 4 : 1) + '%"></i><small>' + d.day.slice(8) + '</small></div>'; }).join('');
       v.innerHTML = (r.walletAlert ? '<div class="card pad" style="border:2px solid #e5484d;background:#fff1f1;margin-bottom:14px"><b style="color:#b42318">Payment wallet changed</b><p class="muted" style="margin:6px 0 0">' + E(r.walletAlert.detail) + '. If you did not do this, rotate your keys and restore PAYMENT_WALLET now.</p></div>' : '') + '<div class="grid g4"><div class="card stat"><small>Revenue (all time)</small><b>' + usd(s.revenue) + '</b></div><div class="card stat"><small>Last 30 days</small><b>' + usd(s.revenue_30d) + '</b></div><div class="card stat"><small>Last 24 hours</small><b>' + usd(s.revenue_24h) + '</b></div><div class="card stat"><small>Paid orders</small><b>' + s.paid_orders + '</b></div>' +
         '<div class="card stat"><small>Members</small><b>' + s.users + '</b><span class="delta muted">+' + s.new_users_7d + ' this week</span></div><div class="card stat"><small>Pro members</small><b>' + s.pro + '</b><span class="delta muted">' + s.expiring + ' expire within 7 days</span></div>' +
@@ -110,7 +110,7 @@
   }
 
   function orderCard(o) {
-    var who = o.kind === 'trending' ? 'Trending · ' + E((o.meta && o.meta.symbol) || '') + ' (' + E(o.plan) + ')' : o.kind === 'pro' ? 'Pro · ' + E(o.plan) : 'Listing · ' + E((o.meta && o.meta.symbol) || '') + ' (' + E((o.meta && o.meta.chain) || '') + ')';
+    var who = o.kind === 'trending' ? 'Trending · ' + E((o.meta && o.meta.symbol) || '') + ' (' + E(o.plan) + ')' : o.kind === 'pro' ? 'Pro · ' + E(o.plan) : (o.kind === 'profile' ? 'Token update · ' : 'Listing · ') + E((o.meta && o.meta.symbol) || '') + ' (' + E((o.meta && o.meta.chain) || '') + ')';
     var acts = o.status === 'paid' ? '' :
       (o.txHash ? '<button class="btn ghost sm" data-a="recheck" data-id="' + o.id + '">Re-check on chain</button>' : '') +
       '<button class="btn ghost sm" data-a="approve" data-id="' + o.id + '">Approve manually</button>' + (o.status === 'failed' || o.status === 'expired' ? '' : '<button class="btn ghost sm" data-a="reject" data-id="' + o.id + '">Reject</button>');
@@ -315,8 +315,8 @@
     D.api('admin/listings').then(function (r) {
       window.__listings = r.listings.concat((r.official || []).map(function (o, i) { return Object.assign({ id: 'off' + i }, o); }));
       v.innerHTML = '<div class="card pad"><h2 class="card-title">Add a listing (free)</h2><form id="fList" class="form-grid"><label class="field"><span>Chain</span><select class="input" id="lc">' + Object.keys(D.CHAINS).map(function (k) { return '<option value="' + k + '">' + E(D.CHAINS[k].name) + '</option>'; }).join('') + '</select></label><label class="field"><span>Contract address</span><input class="input mono" id="la" required /></label><label class="field"><span>Name</span><input class="input" id="ln" required maxlength="40" /></label><label class="field"><span>Symbol</span><input class="input" id="ls" required maxlength="12" /></label><div class="field"><span>Logo</span><div class="logo-up"><img id="llPrev" alt="" hidden /><label class="btn ghost sm" for="llFile">Upload image</label><input type="file" id="llFile" accept="image/png,image/jpeg,image/webp" hidden /><small class="muted" id="llNote">PNG, JPG or WebP</small></div><input type="hidden" id="ll" /></div><label class="field"><span>Website</span><input class="input" id="lw" placeholder="https://…" /></label><label class="field"><span>Telegram</span><input class="input" id="ltg" maxlength="200" placeholder="https://t.me/… or @name" /></label><label class="field"><span>X (Twitter)</span><input class="input" id="ltw" maxlength="200" placeholder="https://x.com/… or @name" /></label><label class="field full"><span>Description</span><input class="input" id="ld" maxlength="300" /></label></form><p class="form-err" id="lErr" hidden></p><button class="btn" id="lAdd" type="button" style="margin-top:10px">Add listing</button></div>' +
-        '<div class="card pad" style="margin-top:14px"><h2 class="card-title">Official listed tokens</h2>' + (r.official || []).map(function (o, i) { return '<div class="order-row"><div class="grow"><b>' + E(o.name) + ' (' + E(o.symbol) + ')</b><small>' + E(o.chain) + ' · <span class="mono">' + fmt.short(o.address) + '</span></small></div><button class="btn ghost sm" data-c="off' + i + '">Announcement image</button><button class="btn ghost sm" data-t="off' + i + '">Copy post text</button></div>'; }).join('') + '</div>' +
-        '<div class="card pad" style="margin-top:14px"><h2 class="card-title">Community listings</h2>' + (r.listings.map(function (l) { return '<div class="order-row"><div class="grow"><b>' + E(l.name) + ' (' + E(l.symbol) + ')</b><small>' + E(l.chain) + ' · <span class="mono">' + fmt.short(l.address) + '</span> · ' + E(l.email || 'admin') + ' · ' + dt(l.created_at) + '</small></div>' + chip(l.status) + '<a class="btn ghost sm" href="/token?chain=' + E(l.chain) + '&address=' + E(l.address) + '">Open</a><button class="btn ghost sm" data-c="' + l.id + '">Announcement image</button><button class="btn ghost sm" data-t="' + l.id + '">Copy post text</button><button class="btn ghost sm" data-l="' + l.id + '" data-s="' + (l.status === 'live' ? 'hidden' : 'live') + '">' + (l.status === 'live' ? 'Hide' : 'Show') + '</button><button class="btn ghost sm" data-d="' + l.id + '">Delete</button></div>'; }).join('') || '<p class="muted">No community listings yet.</p>') + '</div>';
+        '<div class="card pad" style="margin-top:14px"><h2 class="card-title">Official listed tokens</h2>' + (r.official || []).map(function (o, i) { return '<div class="order-row"><div class="grow"><b>' + E(o.name) + ' (' + E(o.symbol) + ')</b><small>' + E(o.chain) + ' · <span class="mono">' + fmt.short(o.address) + '</span></small></div><button class="btn sm" data-e="off' + i + '">Edit</button><button class="btn ghost sm" data-c="off' + i + '">Share image</button><button class="btn ghost sm" data-t="off' + i + '">Copy post text</button></div>'; }).join('') + '</div>' +
+        '<div class="card pad" style="margin-top:14px"><h2 class="card-title">Community listings</h2>' + (r.listings.map(function (l) { return '<div class="order-row"><div class="grow"><b>' + E(l.name) + ' (' + E(l.symbol) + ')</b><small>' + E(l.chain) + ' · <span class="mono">' + fmt.short(l.address) + '</span> · ' + E(l.email || 'admin') + ' · ' + dt(l.created_at) + '</small></div>' + chip(l.status) + '<a class="btn ghost sm" href="/token?chain=' + E(l.chain) + '&address=' + E(l.address) + '">Open</a><button class="btn sm" data-e="' + l.id + '">Edit</button><button class="btn ghost sm" data-c="' + l.id + '">Share image</button><button class="btn ghost sm" data-t="' + l.id + '">Copy post text</button><button class="btn ghost sm" data-l="' + l.id + '" data-s="' + (l.status === 'live' ? 'hidden' : 'live') + '">' + (l.status === 'live' ? 'Hide' : 'Show') + '</button><button class="btn ghost sm" data-d="' + l.id + '">Delete</button></div>'; }).join('') || '<p class="muted">No community listings yet.</p>') + '</div>';
       $('#llFile').addEventListener('change', function () {
         var f = this.files && this.files[0]; if (!f) return; $('#llNote').textContent = 'Uploading…';
         uploadLogo(f).then(function (u) { $('#ll').value = u; $('#llPrev').src = u; $('#llPrev').hidden = false; $('#llNote').textContent = 'Logo uploaded.'; }).catch(function (e) { $('#llNote').textContent = e.message; });
@@ -328,14 +328,65 @@
     }).catch(loadErr);
     v.onclick = function (e) {
       var b = e.target.closest('[data-l]'), d = e.target.closest('[data-d]'), cd = e.target.closest('[data-c]'), tx2 = e.target.closest('[data-t]');
+      var ed = e.target.closest('[data-e]');
       var pick = function (id) { return (window.__listings || []).filter(function (x) { return String(x.id) === String(id); })[0]; };
+      if (ed) { var el = pick(ed.dataset.e); return el && editToken(v, el.chain, el.address); }
       if (cd || tx2) {
         var btn = cd || tx2, l = pick(btn.dataset.c || btn.dataset.t); if (!l) return; btn.disabled = true;
-        Promise.all([cards(), listingToken(l)]).then(function (r) { var t = r[1]; t.chain = t.chain || l.chain; t.address = t.address || l.address; return cd ? r[0].listing(t) : D.copy(r[0].caption(t)); }).catch(fail).then(function () { btn.disabled = false; });
+        Promise.all([cards(), listingToken(l)]).then(function (r) { var t = r[1]; t.chain = t.chain || l.chain; t.address = t.address || l.address; return cd ? r[0].dialog('listing', t) : D.copy(r[0].caption(t)); }).catch(fail).then(function () { btn.disabled = false; });
         return;
       }
       if (b) D.api('admin/listings/' + b.dataset.l + '/status', { body: { status: b.dataset.s } }).then(view).catch(fail);
       if (d && window.confirm('Delete this listing permanently?')) D.api('admin/listings/' + d.dataset.d + '/delete', { body: {} }).then(view).catch(fail);
+    };
+  }
+
+  // ---------- edit a token's details, and check updates sent by project owners ----------
+  function uploadData(data) { return D.api('admin/upload-logo', { body: { image: data } }).then(function (r) { return r.url; }); }
+  function editToken(v, chain, address) {
+    v.innerHTML = '<div class="card pad"><span class="spin"></span></div>'; v.onclick = null;
+    D.api('admin/profile?chain=' + encodeURIComponent(chain) + '&address=' + encodeURIComponent(address)).then(function (r) {
+      v.innerHTML = '<div class="card pad"><h2 class="card-title">Edit ' + E(r.symbol || fmt.short(address)) + '</h2><p class="muted small" style="margin-top:0">' + E((CH[chain] || chain)) + ' · <span class="mono" style="word-break:break-all">' + E(address) + '</span></p>' +
+        (r.canRename ? '<div class="form-grid" style="margin-bottom:16px"><label class="field"><span>Name</span><input class="input" id="teName" maxlength="40" value="' + E(r.name) + '" /></label><label class="field"><span>Symbol</span><input class="input" id="teSym" maxlength="12" value="' + E(r.symbol) + '" /></label></div>' : '') +
+        '<div id="teForm">' + window.ProfileForm.html(r.profile, r) + '</div><p class="form-err" id="teErr" hidden style="margin-top:12px"></p><div class="row" style="gap:10px;margin-top:16px"><button class="btn" id="teSave" type="button">Save changes</button><button class="btn ghost" id="teBack" type="button">Back</button></div></div>';
+      window.scrollTo(0, 0); window.ProfileForm.bind($('#teForm'), uploadData, '/api/icon/token/' + chain + '/' + encodeURIComponent(address));
+      $('#teBack').addEventListener('click', view);
+      $('#teSave').addEventListener('click', function () {
+        var b = this, err = $('#teErr'), d = window.ProfileForm.read($('#teForm')); err.hidden = true; b.disabled = true; d.chain = chain; d.address = address;
+        if (r.canRename) { d.name = $('#teName').value; d.symbol = $('#teSym').value; }
+        D.api('admin/profile', { body: d }).then(function () { toast('Saved. The token page updates within a minute.'); view(); }).catch(function (x) { err.textContent = x.message; err.hidden = false; b.disabled = false; });
+      });
+    }).catch(loadErr);
+  }
+  var CLAIM = { 'new': 'paid, nothing sent yet', pending: 'waiting for you', live: 'live', rejected: 'sent back', revoked: 'access removed' };
+  function vClaims(v) {
+    v.innerHTML = '<div class="card pad"><h2 class="card-title">Edit any token</h2><p class="muted small" style="margin-top:0">Search by name, symbol or contract address.</p><form class="row" id="fTe" style="gap:10px"><input class="input" id="teq" style="flex:1" placeholder="Token name, symbol or contract address" /><button class="btn" type="submit">Search</button></form><div id="teRes" style="margin-top:12px"></div></div><div id="clList" style="margin-top:14px"><span class="spin"></span></div>';
+    var found = [], list = [];
+    $('#fTe').addEventListener('submit', function (e) {
+      e.preventDefault(); var q = $('#teq').value.trim(); if (q.length < 2) return; $('#teRes').innerHTML = '<span class="spin"></span>';
+      D.api('search?q=' + encodeURIComponent(q)).then(function (r) { found = r.results.slice(0, 8); $('#teRes').innerHTML = found.map(function (t, i) { return '<div class="order-row"><div class="grow"><b>' + E(t.name) + ' (' + E(t.symbol) + ')</b><small>' + E(CH[t.chain] || t.chain) + ' · <span class="mono">' + fmt.short(t.address) + '</span></small></div><button class="btn sm" type="button" data-te="' + i + '">Edit</button></div>'; }).join('') || '<p class="muted small">No token found.</p>'; }).catch(function (x) { $('#teRes').innerHTML = '<p class="form-err">' + E(x.message) + '</p>'; });
+    });
+    D.api('admin/claims').then(function (r) {
+      list = r.claims; setBadge('claims', list.filter(function (c) { return c.status === 'pending'; }).length);
+      var L = [['website', 'Website'], ['twitter', 'X'], ['telegram', 'Telegram'], ['discord', 'Discord'], ['description', 'Description']];
+      $('#clList').innerHTML = '<div class="card pad"><h2 class="card-title">Updates from project owners</h2><p class="muted small" style="margin:0">Each owner paid $10. Updates paid from the wallet that created the token go live by themselves. Open every link before you approve the others.</p></div>' + (list.map(function (c) {
+        var p = c.profile, was = c.current;
+        return '<div class="card pad" style="margin-top:12px"><div class="row between" style="gap:10px;flex-wrap:wrap"><div><b>' + E(c.name) + ' (' + E(c.symbol) + ')</b> <small class="muted">' + E(CH[c.chain] || c.chain) + ' · <span class="mono">' + fmt.short(c.address) + '</span> · ' + E(c.email || '') + '</small></div><span class="chip-s c-' + (c.status === 'live' ? 'good' : c.status === 'pending' || c.status === 'new' ? 'warn' : 'bad') + '">' + CLAIM[c.status] + '</span></div>' +
+          (c.verified ? '<p class="small" style="margin:8px 0 0">Paid from the wallet that created or owns the contract.</p>' : c.status === 'pending' ? '<p class="small" style="margin:8px 0 0"><b>Not proven to be the owner.</b> Paid from ' + (c.payer ? wal(c.payer) : 'an unconfirmed wallet') + '.</p>' : '') +
+          (c.status === 'pending' ? '<div class="cl-pics">' + (p.bannerUrl ? '<img alt="Banner" src="' + E(p.bannerUrl) + '" />' : '') + (p.logoUrl ? '<img class="lg" alt="Logo" src="' + E(p.logoUrl) + '" />' : '') + '</div><dl class="kv tp-kv" style="margin:10px 0 0">' + L.map(function (f) {
+            var a = p[f[0]], b = was[f[0]], url = f[0] !== 'description' && a; return a || b ? '<div><dt>' + f[1] + '</dt><dd style="word-break:break-word">' + (url ? '<a href="' + E(a) + '" target="_blank" rel="noopener noreferrer">' + E(a) + '</a>' : E(a || 'Removed')) + (b && b !== a ? '<small class="muted" style="display:block">Now: ' + E(b) + '</small>' : '') + '</dd></div>' : ''; }).join('') + '</dl>' : '') +
+          '<div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">' + (c.status === 'pending' ? '<button class="btn sm" type="button" data-cl="approve" data-id="' + c.id + '">Approve</button><button class="btn ghost sm" type="button" data-cl="reject" data-id="' + c.id + '">Send back</button>' : '') + '<a class="btn ghost sm" target="_blank" rel="noopener" href="/token?chain=' + E(c.chain) + '&address=' + E(encodeURIComponent(c.address)) + '">Token page</a>' + (c.status === 'revoked' ? '' : '<button class="btn ghost sm" type="button" data-cl="revoke" data-id="' + c.id + '">Remove access</button>') + '</div></div>';
+      }).join('') || '<div class="card pad" style="margin-top:12px"><p class="muted" style="margin:0">No project owner has sent an update yet.</p></div>');
+    }).catch(loadErr);
+    v.onclick = function (e) {
+      var te = e.target.closest('[data-te]'), b = e.target.closest('[data-cl]');
+      if (te) { var t = found[Number(te.dataset.te)]; return editToken(v, t.chain, t.address); }
+      if (!b) return;
+      var c = list.filter(function (x) { return x.id === b.dataset.id; })[0], act = b.dataset.cl, note = '';
+      if (act === 'reject' && !(note = ask('What should the owner fix? They will see this message.'))) return;
+      if (act === 'revoke' && !window.confirm('Stop this person from editing ' + c.symbol + '? What is live now stays until you edit it.')) return;
+      b.disabled = true;
+      D.api('admin/claims/' + c.id + '/' + act, { body: { version: c.version, note: note } }).then(function () { toast('Done'); view(); }).catch(function (x) { fail(x); view(); });
     };
   }
 

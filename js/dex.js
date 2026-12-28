@@ -415,9 +415,9 @@
       '<td class="c-price">' + (r.noPair ? '<span class="muted">No pair yet</span>' : fmt.price(r.priceUsd)) + '</td>' +
       '<td class="c-chg ' + (r.change24h == null ? '' : r.change24h >= 0 ? 'up' : 'down') + '">' + fmt.pct(r.change24h) + '</td>' +
       '<td class="c-liq">' + fmt.money(r.liquidityUsd) + '</td><td class="c-vol">' + fmt.money(r.volume24h) + '</td><td class="c-mcap">' + fmt.money(r.marketCap) + '</td>' +
-      '<td class="c-tx">' + fmt.count(r.txns24h) + '</td>' +
+      '<td class="c-tx">' + (r.votes24h != null ? '<b>' + r.votes24h.toLocaleString('en-US') + '</b>' : fmt.count(r.txns24h)) + '</td>' +
       '<td class="c-center c-risk">' + riskPill(r.risk) + '</td><td class="c-center c-sig">' + ring(r.signal) + '</td>' +
-      '<td class="m-stats"><div><small>Liquidity</small><b>' + fmt.money(r.liquidityUsd) + '</b></div><div><small>Volume</small><b>' + fmt.money(r.volume24h) + '</b></div><div><small>Mkt cap</small><b>' + fmt.money(r.marketCap) + '</b></div>' + riskPill(r.risk) + '</td>' +
+      '<td class="m-stats"><div>' + (r.votes24h != null ? '<small>Votes (24h)</small><b>' + r.votes24h.toLocaleString('en-US') + '</b>' : '<small>Liquidity</small><b>' + fmt.money(r.liquidityUsd) + '</b>') + '</div><div><small>Volume</small><b>' + fmt.money(r.volume24h) + '</b></div><div><small>Mkt cap</small><b>' + fmt.money(r.marketCap) + '</b></div>' + riskPill(r.risk) + '</td>' +
       '<td class="c-act c-center">' + actsHtml(r) + '</td></tr>';
   }
   // Delegated star clicks inside a container

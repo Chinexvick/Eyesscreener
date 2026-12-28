@@ -59,6 +59,10 @@
   ],
   "rewrites": [
     {
+      "source": "/t/:chain/:address",
+      "destination": "/api/index?__p=share/:chain/:address"
+    },
+    {
       "source": "/api/:path*",
       "destination": "/api/index?__p=:path*"
     }

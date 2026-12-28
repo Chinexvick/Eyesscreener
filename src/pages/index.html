@@ -31,6 +31,7 @@ scripts: js/screener.js
             <button class="tab active" data-tab="listed" role="tab"><svg><use href="#i-star"/></svg>Listed</button>
             <button class="tab" data-tab="trending" role="tab"><svg><use href="#i-flame"/></svg>Trending</button>
             <button class="tab" data-tab="gainers" role="tab"><svg><use href="#i-trend-up"/></svg>Top Gainers</button>
+            <button class="tab" data-tab="votes" role="tab"><svg><use href="#i-vote"/></svg>Most Voted</button>
             <button class="tab" data-tab="new" role="tab"><svg><use href="#i-sparkles"/></svg>New Pairs</button>
             <button class="tab" data-tab="volume" role="tab"><svg><use href="#i-bars"/></svg>Volume</button>
         </div>
@@ -63,7 +64,7 @@ scripts: js/screener.js
                 <th data-sort="liquidityUsd">Liquidity</th>
                 <th data-sort="volume24h">24h Volume</th>
                 <th data-sort="marketCap">Market Cap</th>
-                <th data-sort="txns24h">Txns (24h)</th>
+                <th data-sort="txns24h" id="thTx">Txns (24h)</th>
                 <th class="c-center" data-sort="riskScore">Risk</th>
                 <th class="c-center" data-sort="signal">Signal</th>
                 <th class="c-center">Actions</th>
