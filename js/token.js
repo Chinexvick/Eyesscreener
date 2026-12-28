@@ -41,7 +41,7 @@
     var chg = m.change ? m.change.h24 : null;
 
     body.innerHTML = '<div class="grid" style="gap:14px">' +
-      (t.banner ? '<div class="tk-hero-banner' + (/^\/api\/logo\//.test(t.banner) ? ' wide' : '') + '"><img src="' + fmt.esc(t.banner) + '" alt="' + fmt.esc(t.name) + ' banner" /></div>' : '') +
+      (t.banner ? '<div class="tk-hero-banner' + (/^\/api\/logo\/|-banner\.jpg$/.test(t.banner) ? ' wide' : '') + '"><img src="' + fmt.esc(t.banner) + '" alt="' + fmt.esc(t.name) + ' banner" /></div>' : '') +
       '<div class="card pad"><div class="tk-head">' + logo +
         '<div><h1>' + fmt.esc(t.name) + ' <small>' + fmt.esc(t.symbol) + (m.quote ? ' / ' + fmt.esc(m.quote) : '') + '</small></h1>' +
         '<div class="row" style="margin-top:8px;gap:8px"><span class="pill ' + (a.level === 'unknown' ? 'unknown' : a.level) + '">' + (a.level === 'unknown' ? 'Risk unknown' : ({ low: 'Low', medium: 'Medium', high: 'High' })[a.level] + ' risk') + '</span>' +
