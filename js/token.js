@@ -48,7 +48,6 @@
         '<span class="chip-s" style="--c:' + (D.CHAINS[chain].color) + '">' + fmt.esc(t.chainName) + '</span>' +
         (t.official ? '<span class="listed-badge"><svg><use href="#i-verified"/></svg>Official</span>' : t.listed ? '<span class="listed-badge"><svg><use href="#i-verified"/></svg>Listed</span>' : '') + '</div></div>' +
         '<div class="tk-price"><b>' + (m.priceUsd != null ? fmt.price(m.priceUsd) : 'No price yet') + '</b><span class="' + ((chg || 0) >= 0 ? 'up' : 'down') + '" style="font-weight:600">' + (chg == null ? '' : fmt.pct(chg) + ' (24h)') + '</span></div></div>' +
-        (t.tagline ? '<p class="muted" style="margin:14px 0 0;font-size:13.5px">' + fmt.esc(t.tagline) + '</p>' : '') +
         '<div class="vote-bar" id="tkVote"></div>' +
         '<div class="tk-chart" id="tkChart"></div>' +
         '<div class="row between" style="margin-top:12px;gap:10px;flex-wrap:wrap"><div class="seg-inline" id="tkTf"><button data-tf="1H">1H</button><button data-tf="24H" class="active">24H</button><button data-tf="7D">7D</button><button data-tf="30D">30D</button></div>' +
@@ -78,6 +77,7 @@
         (t.links.swap ? '<a class="btn ghost sm" href="' + fmt.esc(t.links.swap) + '" target="_blank" rel="noopener">Trade <svg><use href="#i-external"/></svg></a>' : '') +
         (t.links.dexscreener ? '<a class="btn ghost sm" href="' + fmt.esc(t.links.dexscreener) + '" target="_blank" rel="noopener">DexScreener <svg><use href="#i-external"/></svg></a>' : '') + site + socials + '</div></div></div></div>' +
       D.insight.all(t) +
+      (t.tagline ? '<div class="card pad" id="tkAbout"><h2 class="card-title"><svg><use href="#i-info"/></svg>About ' + fmt.esc(t.name) + '</h2><p class="muted" style="margin:0;font-size:14px;line-height:1.65;overflow-wrap:anywhere;white-space:pre-line">' + fmt.esc(t.tagline) + '</p></div>' : '') +
       (t.listed ? '' : '<div class="card pad row between" style="gap:14px"><div><b>Is this your token?</b><p class="muted small" style="margin:4px 0 0">Get the Dex Eyes listing badge and a spot in the Listed tab for ' + D.price('listing') + '.</p></div><a class="btn sm" href="/list-token?chain=' + chain + '&address=' + address + '">List this token</a></div>') +
       (t.flagship ? '' : '<div class="card pad row between" style="gap:14px"><div><b>Is this your project?</b><p class="muted small" style="margin:4px 0 0">Add your banner, logo, links and description to this page for a one-time ' + D.price('profile') + '.</p></div><a class="btn sm" href="/claim?chain=' + chain + '&address=' + encodeURIComponent(address) + '">Update this token</a></div>') +
       '<p class="disclaimer">Market data from public DEX feeds, security checks from GoPlus. Automated, not financial advice.</p></div>';

@@ -7,7 +7,7 @@ import { getSettings, savePrices, saveWallet, setGreen, clearSettingsCache, DEFA
 import { createOrder, submitTx } from '../lib/payments.js';
 import { changeWallet, createListing, notices, markListingsSeen, walletWatch } from '../lib/admin.js';
 import { listingMeta } from '../lib/service.js';
-import { getProfile } from '../lib/profiles.js';
+import { getProfile, adminClaims, listClaimed, adminSave } from '../lib/profiles.js';
 import { hashPassword } from '../lib/auth.js';
 import { parseAltcoinIndex, parseFearGreed } from '../lib/providers.js';
 import { listingMessage, announceListings } from '../lib/telegram.js';
@@ -110,4 +110,20 @@ test('market indexes are read from the page and never guessed', () => {
   assert.deepEqual(parseAltcoinIndex('{"now":{"name":"","altcoinIndex":"38","altcoinMarketcap":"1.2","timestamp":"1798793114"}'), { value: 38, at: 1798793114000 });
   assert.equal(parseFearGreed('"fearGreedIndexData":{"currentIndex":{"score":15,"maxScore":100,"name":"Extreme fear","updateTime":"2027-01-01T08:38:10.033Z"}').value, 15);
   assert.throws(() => parseAltcoinIndex('<html></html>')); assert.throws(() => parseFearGreed('blocked'));
+});
+
+test('an accepted token update can be put on the Listed tab, once, with its full symbol', async () => {
+  const { user, admin } = await setup();
+  const addr = '0xFB77149621c7d9c76778452C11bB9394F81B923b';
+  const c = await one(`INSERT INTO claims (chain, address, name, symbol, user_id, status) VALUES ('bsc',$1,'Emptycoin','MTY',$2,'pending') RETURNING *`, [addr, user.id]);
+  await assert.rejects(listClaimed(c.id), /Approve the update first/);
+  await query(`UPDATE claims SET status = 'live' WHERE id = $1`, [c.id]);
+  assert.equal((await adminClaims())[0].listed, false);
+  await listClaimed(c.id);
+  assert.equal((await adminClaims())[0].listed, true);
+  assert.equal((await listingMeta('bsc', addr)).listed, true);
+  await assert.rejects(listClaimed(c.id), /already in Listings/);
+  await adminSave({ chain: 'bsc', address: addr, name: 'Crystal Stones', symbol: 'crystal stones' });
+  assert.equal((await one('SELECT symbol FROM listings')).symbol, 'CRYSTAL STONES');
+  assert.ok(admin);
 });
