@@ -177,18 +177,6 @@
       '<div class="hm-wrap">' + svg + '</div>' + stack + stats + tiers + flow + '</div>';
   }
 
-  function cost(t) {
-    var x = t.deep; if (!x || !x.impact.length) return '';
-    var max = Math.max.apply(null, x.impact.map(function (r) { return r.roundTripLoss; }).concat([1]));
-    var rows = x.impact.map(function (r) {
-      var cl = r.roundTripLoss > 25 ? 'bad' : r.roundTripLoss > 10 ? 'warn' : 'ok';
-      return '<div class="ct-row"><span class="ct-usd">' + fmt.money(r.usd) + '</span><div class="ct-bar"><i class="' + cl + '" style="width:' + Math.max(3, r.roundTripLoss / Math.max(max, 1) * 100) + '%"></i></div><span class="ct-loss ' + cl + '">-' + pct(r.roundTripLoss, 1) + '</span><small class="muted">price impact ' + pct(r.buyImpact, 1) + ' in · ' + pct(r.sellImpact, 1) + ' out · get back ' + fmt.money(r.back) + '</small></div>';
-    }).join('');
-    return '<div class="card pad"><h2 class="card-title"><svg><use href="#i-bars"/></svg>Cost to trade</h2>' +
-      '<p class="muted small" style="margin:-4px 0 10px">Estimated loss from buying and then selling, including tax and price impact. Based on current liquidity' + (x.sensibleBuyUsd ? '; about ' + fmt.money(x.sensibleBuyUsd) + ' moves the price 1%' : '') + '. Estimate only: real pools differ.</p>' + rows + '</div>';
-  }
-
-
   // ---- Token profile: everything known about the contract ----
   function profile(t) {
     var p = t.profile; if (!p) return '';
@@ -220,6 +208,6 @@
       '<dl class="kv tp-kv" style="margin-top:16px">' + facts + '</dl>' + pools + '</div>';
   }
 
-  D.insight = { rules: rules, whales: whales, compact: compact, analyst: analyst, holderMap: holderMap, cost: cost, profile: profile,
-    all: function (t) { return profile(t) + analyst(t) + holderMap(t) + '<div class="split">' + rules(t) + cost(t) + '</div>' + whales(t); } };
+  D.insight = { rules: rules, whales: whales, compact: compact, analyst: analyst, holderMap: holderMap, profile: profile,
+    all: function (t) { return profile(t) + analyst(t) + holderMap(t) + rules(t) + whales(t); } };
 })();
