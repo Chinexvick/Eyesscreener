@@ -1,11 +1,11 @@
 ---
 title: Update Your Token | Dex Eyes
 key: claim
-desc: Claim your token on Dex Eyes for a one-time $10, then add your banner, logo, website, X, Telegram, Discord and description.
+desc: Claim your token on Dex Eyes for a one-time fee, then add your banner, logo, website, X, Telegram, Discord and description.
 scripts: js/profile-form.js js/pay.js js/claim.js
 ---
 <main class="page">
-      <div class="page-head"><div><h1>Update your token</h1><p>Add your own banner, logo, links and description to your token page. You pay <b data-fee>$10</b> once per token, and later edits are free.</p></div></div>
+      <div class="page-head"><div><h1>Update your token</h1><p>Add your own banner, logo, links and description to your token page. You pay <b data-price="profile">$10</b> once per token, and later edits are free.</p></div></div>
       <section class="card pad" id="cMine" hidden></section>
       <section id="csForm" class="card pad">
         <h2 class="card-title"><svg><use href="#i-edit"/></svg>Which token is yours?</h2>
@@ -15,14 +15,14 @@ scripts: js/profile-form.js js/pay.js js/claim.js
             <label class="field"><span>Contract address</span><input class="input mono" id="cAddr" placeholder="0x…" required spellcheck="false" /></label>
           </div>
           <div id="cPreview" style="margin-top:14px"></div>
-          <ul class="steps3"><li><b>Pay $10 once</b><small>BNB, USDT or $EYES.</small></li><li><b>Add your details</b><small>Banner, logo, website, X, Telegram, Discord and description.</small></li><li><b>Go live</b><small>Straight away if you pay from the wallet that created the token. Otherwise we check your details first, to keep scam links out.</small></li></ul>
+          <ul class="steps3"><li><b>Pay <span data-price="profile">$10</span> once</b><small>BNB, USDT or $EYES.</small></li><li><b>Add your details</b><small>Banner, logo, website, X, Telegram, Discord and description.</small></li><li><b>Go live</b><small>Straight away if you pay from the wallet that created the token. Otherwise we check your details first, to keep scam links out.</small></li></ul>
           <p class="form-err" id="cErr" hidden style="margin-top:12px"></p>
           <div class="row" style="margin-top:16px"><button class="btn" type="submit" id="cGo">Continue to payment</button></div>
         </form>
       </section>
       <section id="csPay" hidden>
         <div class="card pad" id="csPick">
-          <h2 class="card-title"><svg><use href="#i-wallet2"/></svg>Pay <span data-fee>$10</span> to claim <span id="cSym"></span></h2>
+          <h2 class="card-title"><svg><use href="#i-wallet2"/></svg>Pay <span data-price="profile">$10</span> to claim <span id="cSym"></span></h2>
           <div class="form-grid">
             <div class="full"><div class="small muted" style="margin-bottom:8px">Pay with</div><div class="opt-grid" id="cCur"><button class="opt sel" data-c="BNB" type="button"><b>BNB</b><small>Native BNB on BNB Smart Chain</small></button><button class="opt" data-c="USDT" type="button"><b>USDT (BEP-20)</b><small>Tether on BNB Smart Chain</small></button><button class="opt" data-c="EYES" type="button"><b>$EYES</b><small>The Dex Eyes token, priced live</small></button></div></div>
             <label class="field full"><span>The wallet address you will pay from</span><input class="input mono" id="cPayer" placeholder="0x…" spellcheck="false" /><small class="muted">Use the wallet that created the token if you can. Your updates then go live without a check.</small></label>

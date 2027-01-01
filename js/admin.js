@@ -4,7 +4,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var E = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
   var fmt = { esc: E, short: function (a) { return a ? a.slice(0, 6) + '…' + a.slice(-4) : ''; }, date: function (s) { return new Date(s).toLocaleDateString(); } };
-  var CH = { bsc: 'BNB Chain', ethereum: 'Ethereum', base: 'Base', polygon: 'Polygon', arbitrum: 'Arbitrum', optimism: 'Optimism', avalanche: 'Avalanche', robinhood: 'Robinhood Chain', solana: 'Solana', ton: 'TON', tron: 'Tron', sui: 'Sui', sonic: 'Sonic', berachain: 'Berachain', hyperevm: 'HyperEVM', monad: 'Monad', linea: 'Linea', mantle: 'Mantle', zksync: 'zkSync Era', scroll: 'Scroll', cronos: 'Cronos', unichain: 'Unichain', worldchain: 'World Chain', abstract: 'Abstract', plasma: 'Plasma', pulsechain: 'PulseChain' };
+  var CH = { bsc: 'BNB Chain', ethereum: 'Ethereum', base: 'Base', polygon: 'Polygon', arbitrum: 'Arbitrum', optimism: 'Optimism', avalanche: 'Avalanche', robinhood: 'Robinhood Chain', solana: 'Solana', ton: 'TON', tron: 'Tron', sui: 'Sui', sonic: 'Sonic', berachain: 'Berachain', hyperevm: 'HyperEVM', monad: 'Monad', linea: 'Linea', mantle: 'Mantle', zksync: 'zkSync Era', scroll: 'Scroll', cronos: 'Cronos', unichain: 'Unichain', worldchain: 'World Chain', abstract: 'Abstract', plasma: 'Plasma', pulsechain: 'PulseChain', core: 'Core', assetchain: 'Asset Chain' };
   var D = {
     $$: function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); },
     CHAINS: Object.keys(CH).reduce(function (o, k) { o[k] = { name: CH[k] }; return o; }, {}),
@@ -25,7 +25,7 @@
     return new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = '/js/cards.js'; sc.onload = function () { res(D.cards); }; sc.onerror = function () { rej(new Error('Could not load the card maker')); }; document.head.appendChild(sc); });
   }
   function listingToken(l) { return D.api('token?chain=' + encodeURIComponent(l.chain) + '&address=' + encodeURIComponent(l.address)); }
-  var TABS = [['overview', 'Overview'], ['orders', 'Payments'], ['flags', 'Flagged'], ['users', 'Members'], ['wallets', 'Wallets'], ['trending', 'Trending'], ['listings', 'Listings'], ['claims', 'Token updates'], ['site', 'Site'], ['audit', 'Activity log']];
+  var TABS = [['overview', 'Overview'], ['orders', 'Payments'], ['flags', 'Flagged'], ['users', 'Members'], ['wallets', 'Wallets'], ['trending', 'Trending'], ['listings', 'Listings'], ['claims', 'Token updates'], ['pricing', 'Prices and wallet'], ['site', 'Site'], ['audit', 'Activity log']];
   var tab = 'overview', filt = { status: 'all', q: '', flagged: '' };
   function usd(n) { return '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function dt(s) { return s ? new Date(s).toLocaleString([], { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'; }
@@ -89,16 +89,16 @@
   }
   function view() {
     var v = $('#adView'); v.onclick = null; v.innerHTML = '<div class="card pad"><div class="state-box" style="padding:30px"><span class="spin"></span></div></div>';
-    ({ overview: vOverview, orders: vOrders, flags: vFlags, users: vUsers, wallets: vWallets, listings: vListings, claims: vClaims, trending: vTrending, site: vSite, audit: vAudit })[tab](v);
+    ({ overview: vOverview, orders: vOrders, flags: vFlags, users: vUsers, wallets: vWallets, listings: vListings, claims: vClaims, trending: vTrending, pricing: vPricing, site: vSite, audit: vAudit })[tab](v);
   }
   function setBadge(k, n) { var b = $('[data-badge="' + k + '"]'); if (b) { b.textContent = n; b.hidden = !n; } }
 
   function vOverview(v) {
     D.api('admin/overview').then(function (r) {
       var s = r.stats, max = Math.max.apply(null, r.series.map(function (d) { return d.usd; }).concat([1]));
-      setBadge('flags', s.open_flags); setBadge('claims', s.pending_updates);
+      setBadge('flags', s.open_flags); setBadge('claims', s.pending_updates); setBadge('listings', s.new_listings);
       var bars = r.series.map(function (d, i) { var h = Math.round((d.usd / max) * 100); return '<div class="ad-col" title="' + d.day + ': ' + usd(d.usd) + ' · ' + d.orders + ' orders · ' + d.signups + ' sign-ups"><i style="height:' + Math.max(h, d.usd ? 4 : 1) + '%"></i><small>' + d.day.slice(8) + '</small></div>'; }).join('');
-      v.innerHTML = (r.walletAlert ? '<div class="card pad" style="border:2px solid #e5484d;background:#fff1f1;margin-bottom:14px"><b style="color:#b42318">Payment wallet changed</b><p class="muted" style="margin:6px 0 0">' + E(r.walletAlert.detail) + '. If you did not do this, rotate your keys and restore PAYMENT_WALLET now.</p></div>' : '') + '<div class="grid g4"><div class="card stat"><small>Revenue (all time)</small><b>' + usd(s.revenue) + '</b></div><div class="card stat"><small>Last 30 days</small><b>' + usd(s.revenue_30d) + '</b></div><div class="card stat"><small>Last 24 hours</small><b>' + usd(s.revenue_24h) + '</b></div><div class="card stat"><small>Paid orders</small><b>' + s.paid_orders + '</b></div>' +
+      v.innerHTML = (r.walletAlert ? '<div class="card pad" style="border:2px solid #e5484d;background:#fff1f1;margin-bottom:14px"><b style="color:#b42318">Payment wallet changed</b><p class="muted" style="margin:6px 0 0">' + E(r.walletAlert.detail) + '. If you did not do this, open Prices and wallet, put your own address back, and change your admin password.</p></div>' : '') + '<div class="grid g4"><div class="card stat"><small>Revenue (all time)</small><b>' + usd(s.revenue) + '</b></div><div class="card stat"><small>Last 30 days</small><b>' + usd(s.revenue_30d) + '</b></div><div class="card stat"><small>Last 24 hours</small><b>' + usd(s.revenue_24h) + '</b></div><div class="card stat"><small>Paid orders</small><b>' + s.paid_orders + '</b></div>' +
         '<div class="card stat"><small>Members</small><b>' + s.users + '</b><span class="delta muted">+' + s.new_users_7d + ' this week</span></div><div class="card stat"><small>Pro members</small><b>' + s.pro + '</b><span class="delta muted">' + s.expiring + ' expire within 7 days</span></div>' +
         '<div class="card stat"><small>Waiting for payment</small><b>' + s.awaiting + '</b><span class="delta muted">' + s.verifying + ' verifying now</span></div><div class="card stat"><small>Flagged, needs review</small><b class="' + (s.open_flags ? 'down' : '') + '">' + s.open_flags + '</b><span class="delta muted">' + s.failed + ' failed orders</span></div></div>' +
         '<div class="split" style="margin-top:14px"><div class="card pad"><h2 class="card-title">Revenue, last 14 days</h2><div class="ad-bars">' + bars + '</div></div>' +
@@ -256,8 +256,14 @@
         '<label class="row" style="gap:8px"><input type="checkbox" id="adPop"' + (s.ads.popup ? ' checked' : '') + ' /> Pop-up card while people browse</label>' +
         '<label class="row" style="gap:8px;margin-top:6px"><input type="checkbox" id="adLst"' + (s.ads.lists ? ' checked' : '') + ' /> Inside token lists, search and pages</label></div>' +
         '<button class="btn" id="stSave" type="button" style="margin-top:14px">Save changes</button>' +
+        '<div class="card pad" style="margin-top:22px"><h2 class="card-title">Telegram announcements</h2><div id="tgBox"><span class="spin"></span></div></div>' +
         '<div class="card pad" style="margin-top:22px"><h2 class="card-title">Home banners</h2><p class="muted small" style="margin-top:0">Five slides at the top of the screener. Wide pictures work best (3 to 1, for example 1500 by 500). While no slot is switched on, visitors see the Dex Eyes banner. Free slots show trending tokens.</p><div id="bnList"></div><button class="btn" id="bnSave" type="button" style="margin-top:14px">Save banners</button></div>';
       bannerEditor(s.banners);
+      D.api('admin/telegram').then(function (t) {
+        $('#tgBox').innerHTML = t.connected ? '<p class="small" style="margin:0 0 12px">Connected. Every new listing is posted to <b>' + E(t.channel) + '</b>.</p><button class="btn ghost sm" type="button" id="tgTest">Send a test message</button>'
+          : '<p class="small" style="margin:0">Not connected yet. Make a bot with @BotFather, add it to <b>' + E(t.channel) + '</b> as an admin, then save its token in Vercel as <span class="mono">TELEGRAM_BOT_TOKEN</span>. New listings are posted by themselves after that. Keep the token private.</p>';
+        var b = $('#tgTest'); if (b) b.addEventListener('click', function () { b.disabled = true; D.api('admin/telegram/test', { body: {} }).then(function () { toast('Sent. Check the channel.'); }).catch(fail).then(function () { b.disabled = false; }); });
+      }).catch(function (x) { $('#tgBox').textContent = x.message; });
       $('#stSave').addEventListener('click', function () {
         var btn = this; btn.disabled = true;
         D.api('admin/settings', { body: { ads: { popup: $('#adPop').checked, lists: $('#adLst').checked }, announcementOn: $('#stOn').checked, announcementText: $('#stText').value, announcementLink: $('#stLink').value, stocksForexFree: document.querySelector('input[name=stFree]:checked').value === '1' } })
@@ -311,25 +317,31 @@
     });
   }
 
+  function badgeBtn(id, green) { return '<button type="button" class="btn ghost sm bd" data-g="' + id + '" title="Press to change the badge"><i class="' + (green ? 'g' : '') + '"></i>' + (green ? 'Green badge' : 'Gold badge') + '</button>'; }
   function vListings(v) {
     D.api('admin/listings').then(function (r) {
       window.__listings = r.listings.concat((r.official || []).map(function (o, i) { return Object.assign({ id: 'off' + i }, o); }));
-      v.innerHTML = '<div class="card pad"><h2 class="card-title">Add a listing (free)</h2><form id="fList" class="form-grid"><label class="field"><span>Chain</span><select class="input" id="lc">' + Object.keys(D.CHAINS).map(function (k) { return '<option value="' + k + '">' + E(D.CHAINS[k].name) + '</option>'; }).join('') + '</select></label><label class="field"><span>Contract address</span><input class="input mono" id="la" required /></label><label class="field"><span>Name</span><input class="input" id="ln" required maxlength="40" /></label><label class="field"><span>Symbol</span><input class="input" id="ls" required maxlength="12" /></label><div class="field"><span>Logo</span><div class="logo-up"><img id="llPrev" alt="" hidden /><label class="btn ghost sm" for="llFile">Upload image</label><input type="file" id="llFile" accept="image/png,image/jpeg,image/webp" hidden /><small class="muted" id="llNote">PNG, JPG or WebP</small></div><input type="hidden" id="ll" /></div><label class="field"><span>Website</span><input class="input" id="lw" placeholder="https://…" /></label><label class="field"><span>Telegram</span><input class="input" id="ltg" maxlength="200" placeholder="https://t.me/… or @name" /></label><label class="field"><span>X (Twitter)</span><input class="input" id="ltw" maxlength="200" placeholder="https://x.com/… or @name" /></label><label class="field full"><span>Description</span><input class="input" id="ld" maxlength="300" /></label></form><p class="form-err" id="lErr" hidden></p><button class="btn" id="lAdd" type="button" style="margin-top:10px">Add listing</button></div>' +
-        '<div class="card pad" style="margin-top:14px"><h2 class="card-title">Official listed tokens</h2>' + (r.official || []).map(function (o, i) { return '<div class="order-row"><div class="grow"><b>' + E(o.name) + ' (' + E(o.symbol) + ')</b><small>' + E(o.chain) + ' · <span class="mono">' + fmt.short(o.address) + '</span></small></div><button class="btn sm" data-e="off' + i + '">Edit</button><button class="btn ghost sm" data-c="off' + i + '">Share image</button><button class="btn ghost sm" data-t="off' + i + '">Copy post text</button></div>'; }).join('') + '</div>' +
-        '<div class="card pad" style="margin-top:14px"><h2 class="card-title">Community listings</h2>' + (r.listings.map(function (l) { return '<div class="order-row"><div class="grow"><b>' + E(l.name) + ' (' + E(l.symbol) + ')</b><small>' + E(l.chain) + ' · <span class="mono">' + fmt.short(l.address) + '</span> · ' + E(l.email || 'admin') + ' · ' + dt(l.created_at) + '</small></div>' + chip(l.status) + '<a class="btn ghost sm" href="/token?chain=' + E(l.chain) + '&address=' + E(l.address) + '">Open</a><button class="btn sm" data-e="' + l.id + '">Edit</button><button class="btn ghost sm" data-c="' + l.id + '">Share image</button><button class="btn ghost sm" data-t="' + l.id + '">Copy post text</button><button class="btn ghost sm" data-l="' + l.id + '" data-s="' + (l.status === 'live' ? 'hidden' : 'live') + '">' + (l.status === 'live' ? 'Hide' : 'Show') + '</button><button class="btn ghost sm" data-d="' + l.id + '">Delete</button></div>'; }).join('') || '<p class="muted">No community listings yet.</p>') + '</div>';
+      v.innerHTML = '<div class="card pad"><h2 class="card-title">Add a listing (free)</h2><form id="fList" class="form-grid"><label class="field"><span>Chain</span><select class="input" id="lc">' + Object.keys(D.CHAINS).map(function (k) { return '<option value="' + k + '">' + E(D.CHAINS[k].name) + '</option>'; }).join('') + '</select></label><label class="field"><span>Contract address</span><input class="input mono" id="la" required /></label><label class="field"><span>Name</span><input class="input" id="ln" required maxlength="40" /></label><label class="field"><span>Symbol</span><input class="input" id="ls" required maxlength="12" /></label><div class="field"><span>Logo</span><div class="logo-up"><img id="llPrev" alt="" hidden /><label class="btn ghost sm" for="llFile">Upload image</label><input type="file" id="llFile" accept="image/png,image/jpeg,image/webp" hidden /><small class="muted" id="llNote">PNG, JPG or WebP</small></div><input type="hidden" id="ll" /></div><label class="field"><span>Website</span><input class="input" id="lw" placeholder="https://…" /></label><label class="field"><span>Telegram</span><input class="input" id="ltg" maxlength="200" placeholder="https://t.me/… or @name" /></label><label class="field"><span>X (Twitter)</span><input class="input" id="ltw" maxlength="200" placeholder="https://x.com/… or @name" /></label><label class="field full"><span>Description</span><input class="input" id="ld" maxlength="300" /></label><div class="field full"><span>Banner (optional)</span><div class="ls-ban" id="lbPrev">1500 by 500 works best</div><div class="row" style="gap:10px"><label class="btn ghost sm" for="lbFile">Upload banner</label><button class="btn ghost sm" type="button" id="lbClear" hidden>Remove</button><input type="file" id="lbFile" accept="image/png,image/jpeg,image/webp" hidden /><small class="muted" id="lbNote">PNG, JPG or WebP. It shows at the top of the token page.</small></div><input type="hidden" id="lb" /></div></form><p class="form-err" id="lErr" hidden></p><button class="btn" id="lAdd" type="button" style="margin-top:10px">Add listing</button></div>' +
+        '<div class="card pad" style="margin-top:14px"><h2 class="card-title">Official listed tokens</h2>' + (r.official || []).map(function (o, i) { return '<div class="order-row"><div class="grow"><b>' + E(o.name) + ' (' + E(o.symbol) + ')</b><small>' + E(o.chain) + ' · <span class="mono">' + fmt.short(o.address) + '</span></small></div>' + badgeBtn('off' + i, o.green) + '<button class="btn sm" data-e="off' + i + '">Edit</button><button class="btn ghost sm" data-c="off' + i + '">Share image</button><button class="btn ghost sm" data-t="off' + i + '">Copy post text</button></div>'; }).join('') + '</div>' +
+        '<div class="card pad" style="margin-top:14px"><h2 class="card-title">Community listings</h2>' + (r.listings.map(function (l) { return '<div class="order-row"><div class="grow"><b>' + E(l.name) + ' (' + E(l.symbol) + ')</b><small>' + E(l.chain) + ' · <span class="mono">' + fmt.short(l.address) + '</span> · ' + E(l.email || 'admin') + ' · ' + dt(l.created_at) + '</small></div>' + chip(l.status) + '<a class="btn ghost sm" href="/token?chain=' + E(l.chain) + '&address=' + E(l.address) + '">Open</a>' + badgeBtn(l.id, l.green) + '<button class="btn sm" data-e="' + l.id + '">Edit</button><button class="btn ghost sm" data-c="' + l.id + '">Share image</button><button class="btn ghost sm" data-t="' + l.id + '">Copy post text</button><button class="btn ghost sm" data-l="' + l.id + '" data-s="' + (l.status === 'live' ? 'hidden' : 'live') + '">' + (l.status === 'live' ? 'Hide' : 'Show') + '</button><button class="btn ghost sm" data-d="' + l.id + '">Delete</button></div>'; }).join('') || '<p class="muted">No community listings yet.</p>') + '</div>';
       $('#llFile').addEventListener('change', function () {
         var f = this.files && this.files[0]; if (!f) return; $('#llNote').textContent = 'Uploading…';
         uploadLogo(f).then(function (u) { $('#ll').value = u; $('#llPrev').src = u; $('#llPrev').hidden = false; $('#llNote').textContent = 'Logo uploaded.'; }).catch(function (e) { $('#llNote').textContent = e.message; });
       });
+      function setBan(u) { $('#lb').value = u; $('#lbPrev').innerHTML = u ? '<img alt="Banner" src="' + E(u) + '" />' : '1500 by 500 works best'; $('#lbClear').hidden = !u; }
+      $('#lbFile').addEventListener('change', function () { var f = this.files && this.files[0]; this.value = ''; if (!f) return; $('#lbNote').textContent = 'Uploading…'; bannerFile(f).then(function (u) { setBan(u); $('#lbNote').textContent = 'Banner uploaded.'; }).catch(function (e) { $('#lbNote').textContent = e.message; }); });
+      $('#lbClear').addEventListener('click', function () { setBan(''); $('#lbNote').textContent = 'Banner removed.'; });
+      if (!$('[data-badge="listings"]').hidden) D.api('admin/listings/seen', { body: {} }).then(function () { setBadge('listings', 0); document.title = TITLE; }).catch(function () {});
       $('#lAdd').addEventListener('click', function () {
         var err = $('#lErr'); err.hidden = true;
-        D.api('admin/listings', { body: { chain: $('#lc').value, address: $('#la').value.trim(), name: $('#ln').value, symbol: $('#ls').value, logoUrl: $('#ll').value, website: $('#lw').value, telegram: $('#ltg').value, twitter: $('#ltw').value, description: $('#ld').value } }).then(function () { toast('Listed'); view(); }).catch(function (x) { err.textContent = x.message; err.hidden = false; });
+        D.api('admin/listings', { body: { chain: $('#lc').value, address: $('#la').value.trim(), name: $('#ln').value, symbol: $('#ls').value, logoUrl: $('#ll').value, website: $('#lw').value, telegram: $('#ltg').value, twitter: $('#ltw').value, description: $('#ld').value, bannerUrl: $('#lb').value } }).then(function () { toast('Listed'); view(); }).catch(function (x) { err.textContent = x.message; err.hidden = false; });
       });
     }).catch(loadErr);
     v.onclick = function (e) {
       var b = e.target.closest('[data-l]'), d = e.target.closest('[data-d]'), cd = e.target.closest('[data-c]'), tx2 = e.target.closest('[data-t]');
-      var ed = e.target.closest('[data-e]');
+      var ed = e.target.closest('[data-e]'), gb = e.target.closest('[data-g]');
       var pick = function (id) { return (window.__listings || []).filter(function (x) { return String(x.id) === String(id); })[0]; };
+      if (gb) { var gl = pick(gb.dataset.g); gb.disabled = true; return D.api('admin/badge', { body: { chain: gl.chain, address: gl.address, green: !gl.green } }).then(function () { toast(gl.symbol + (gl.green ? ' now has the gold badge' : ' now has the green badge')); view(); }).catch(function (x) { fail(x); gb.disabled = false; }); }
       if (ed) { var el = pick(ed.dataset.e); return el && editToken(v, el.chain, el.address); }
       if (cd || tx2) {
         var btn = cd || tx2, l = pick(btn.dataset.c || btn.dataset.t); if (!l) return; btn.disabled = true;
@@ -369,7 +381,7 @@
     D.api('admin/claims').then(function (r) {
       list = r.claims; setBadge('claims', list.filter(function (c) { return c.status === 'pending'; }).length);
       var L = [['website', 'Website'], ['twitter', 'X'], ['telegram', 'Telegram'], ['discord', 'Discord'], ['description', 'Description']];
-      $('#clList').innerHTML = '<div class="card pad"><h2 class="card-title">Updates from project owners</h2><p class="muted small" style="margin:0">Each owner paid $10. Updates paid from the wallet that created the token go live by themselves. Open every link before you approve the others.</p></div>' + (list.map(function (c) {
+      $('#clList').innerHTML = '<div class="card pad"><h2 class="card-title">Updates from project owners</h2><p class="muted small" style="margin:0">Each owner paid the update fee. Updates paid from the wallet that created the token go live by themselves. Open every link before you approve the others.</p></div>' + (list.map(function (c) {
         var p = c.profile, was = c.current;
         return '<div class="card pad" style="margin-top:12px"><div class="row between" style="gap:10px;flex-wrap:wrap"><div><b>' + E(c.name) + ' (' + E(c.symbol) + ')</b> <small class="muted">' + E(CH[c.chain] || c.chain) + ' · <span class="mono">' + fmt.short(c.address) + '</span> · ' + E(c.email || '') + '</small></div><span class="chip-s c-' + (c.status === 'live' ? 'good' : c.status === 'pending' || c.status === 'new' ? 'warn' : 'bad') + '">' + CLAIM[c.status] + '</span></div>' +
           (c.verified ? '<p class="small" style="margin:8px 0 0">Paid from the wallet that created or owns the contract.</p>' : c.status === 'pending' ? '<p class="small" style="margin:8px 0 0"><b>Not proven to be the owner.</b> Paid from ' + (c.payer ? wal(c.payer) : 'an unconfirmed wallet') + '.</p>' : '') +
@@ -390,6 +402,47 @@
     };
   }
 
+  // ---------- prices and the payment wallet ----------
+  var PRICES = [['Listings', [['listing', 'List a token'], ['profile', 'Token update (banner, logo, links)']]], ['Trending boost', [['tr_3h', '3 hours'], ['tr_6h', '6 hours'], ['tr_12h', '12 hours'], ['tr_24h', '24 hours']]], ['Pro plans', [['pro_1m', 'Pro, 1 month'], ['pro_3m', 'Pro Plus, 3 months'], ['pro_12m', 'Pro Elite, 12 months']]]];
+  function vPricing(v) {
+    D.api('admin/pricing').then(function (r) {
+      v.innerHTML = '<div class="card pad"><h2 class="card-title">Prices</h2><p class="muted small" style="margin-top:0">In US dollars. New prices show on the site within a minute. Orders already open keep the price they started with.</p>' + PRICES.map(function (g) {
+        return '<h3 class="pr-h">' + g[0] + '</h3><div class="pr-grid">' + g[1].map(function (p) { return '<label class="field"><span>' + p[1] + '</span><span class="pr-in"><i>$</i><input class="input" type="number" inputmode="decimal" min="' + r.min + '" max="100000" step="0.01" data-p="' + p[0] + '" value="' + r.prices[p[0]] + '" /></span></label>'; }).join('') + '</div>';
+      }).join('') + '<p class="form-err" id="prErr" hidden></p><div class="row" style="gap:10px;margin-top:16px"><button class="btn" id="prSave" type="button">Save prices</button><button class="btn ghost" id="prReset" type="button">Fill in the original prices</button></div></div>' +
+        '<div class="card pad" style="margin-top:14px"><h2 class="card-title">Payment wallet</h2><p class="muted small" style="margin-top:0">Every payment goes here (BNB, USDT and $EYES on BNB Chain).</p><p class="mono pr-now">' + E(r.wallet) + '</p>' +
+        '<form id="wlForm" class="form-grid" autocomplete="off"><label class="field full"><span>New wallet address</span><input class="input mono" id="wl1" spellcheck="false" autocapitalize="off" placeholder="0x…" required /></label><label class="field full"><span>New wallet address again</span><input class="input mono" id="wl2" spellcheck="false" autocapitalize="off" placeholder="0x…" required /></label><label class="field full"><span>Your admin password</span><input class="input" id="wlPw" type="password" autocomplete="current-password" required /></label></form>' +
+        '<p class="small" style="margin:12px 0 0"><b>Use a wallet you control yourself, not an exchange deposit address.</b> Payments sent to a wrong address cannot be recovered. Orders already open still pay to the old wallet, so keep access to it.</p>' +
+        '<p class="form-err" id="wlErr" hidden></p><button class="btn" id="wlSave" type="button" style="margin-top:14px">Change wallet</button></div>';
+      $('#prReset').addEventListener('click', function () { D.$$('[data-p]', v).forEach(function (i) { i.value = r.defaults[i.dataset.p]; }); toast('Press Save prices to use them'); });
+      $('#prSave').addEventListener('click', function () {
+        var b = this, err = $('#prErr'), p = {}; err.hidden = true; D.$$('[data-p]', v).forEach(function (i) { p[i.dataset.p] = i.value; }); b.disabled = true;
+        D.api('admin/pricing', { body: { prices: p } }).then(function () { toast('Prices saved'); view(); }).catch(function (x) { err.textContent = x.message; err.hidden = false; b.disabled = false; });
+      });
+      function change() {
+        var b = $('#wlSave'), err = $('#wlErr'), a = $('#wl1').value.trim(); err.hidden = true;
+        if (!window.confirm('All new payments will go to:\n\n' + a + '\n\nIs every character correct?')) return;
+        b.disabled = true;
+        D.api('admin/wallet', { body: { wallet: a, wallet2: $('#wl2').value.trim(), password: $('#wlPw').value } }).then(function () { toast('Payment wallet changed'); view(); }).catch(function (x) { err.textContent = x.message; err.hidden = false; b.disabled = false; });
+      }
+      $('#wlSave').addEventListener('click', change); $('#wlForm').addEventListener('submit', function (e) { e.preventDefault(); change(); });
+    }).catch(loadErr);
+  }
+
+  // New listings pop up while the console is open, and count on the tab and in the page title until Listings is opened.
+  var TITLE = document.title, seen = null, timer = null;
+  function watch() {
+    function poll() {
+      if (!$('#adTabs')) return;
+      D.api('admin/notices').then(function (n) {
+        setBadge('flags', n.flags); setBadge('claims', n.claims); setBadge('listings', n.listings.length);
+        document.title = (n.listings.length ? '(' + n.listings.length + ') ' : '') + TITLE;
+        var fresh = seen ? n.listings.filter(function (l) { return !seen[l.id]; }) : []; seen = seen || {}; n.listings.forEach(function (l) { seen[l.id] = 1; });
+        if (fresh.length) toast('New listing: ' + fresh.map(function (l) { return l.symbol; }).join(', '));
+      }).catch(function (e) { if (e.status === 401) { clearInterval(timer); timer = null; } });
+    }
+    poll(); if (!timer) timer = setInterval(poll, 45000);
+  }
+
   function vAudit(v) {
     D.api('admin/audit').then(function (r) {
       v.innerHTML = '<div class="card" style="padding-bottom:6px"><div class="table-wrap" style="padding:6px"><table class="wl-table"><thead><tr><th>When</th><th>Admin</th><th>Action</th><th>Target</th><th>Detail</th></tr></thead><tbody>' +
@@ -407,7 +460,7 @@
       if (!r.admin) { $('#adLogout').hidden = true; $('#adWho').textContent = ''; return authView(); }
       $('#adWho').textContent = r.admin.email; $('#adLogout').hidden = false;
       shell(); view();
-      D.api('admin/flags').then(function (f) { setBadge('flags', f.flags.length); }).catch(function () {});
+      watch();
     }).catch(loadErr);
   }
   $('#adLogout').addEventListener('click', function () { D.api('admin/logout', { body: {} }).then(function () { location.reload(); }); });

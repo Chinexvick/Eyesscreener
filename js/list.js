@@ -5,7 +5,7 @@
   var qs = new URLSearchParams(location.search);
 
   D.config().then(function (c) {
-    cfg = c; $('#feeLbl').textContent = '$' + c.listingFeeUsd;
+    cfg = c;
     $('#lChain').innerHTML = c.chains.map(function (x) { return '<option value="' + x.key + '">' + fmt.esc(x.name) + '</option>'; }).join('');
     $('#lChain').value = qs.get('chain') || D.chain();
     if (qs.get('address')) { $('#lAddr').value = qs.get('address'); lookup(); }

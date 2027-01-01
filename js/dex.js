@@ -38,9 +38,11 @@
     worldchain: { name: 'World Chain', short: 'WLD', color: '#6B7280', native: 'ETH' },
     abstract: { name: 'Abstract', short: 'ABS', color: '#1F9D5A', native: 'ETH' },
     plasma: { name: 'Plasma', short: 'XPL', color: '#2A8C7E', native: 'XPL' },
-    pulsechain: { name: 'PulseChain', short: 'PLS', color: '#C32BD8', native: 'PLS' }
+    pulsechain: { name: 'PulseChain', short: 'PLS', color: '#C32BD8', native: 'PLS' },
+    core: { name: 'Core', short: 'CORE', color: '#FF9211', native: 'CORE' },
+    assetchain: { name: 'Asset Chain', short: 'RWA', color: '#2F6BFF', native: 'RWA' }
   };
-  var ENABLED = ['bsc', 'ethereum', 'solana', 'base', 'robinhood', 'ton', 'polygon', 'arbitrum', 'optimism', 'avalanche', 'tron', 'sui', 'sonic', 'berachain', 'hyperevm', 'monad', 'linea', 'mantle', 'zksync', 'scroll', 'cronos', 'unichain', 'worldchain', 'abstract', 'plasma', 'pulsechain'];
+  var ENABLED = ['bsc', 'ethereum', 'solana', 'base', 'robinhood', 'ton', 'polygon', 'arbitrum', 'optimism', 'avalanche', 'tron', 'sui', 'sonic', 'berachain', 'hyperevm', 'monad', 'linea', 'mantle', 'zksync', 'scroll', 'cronos', 'unichain', 'worldchain', 'abstract', 'plasma', 'pulsechain', 'core', 'assetchain'];
   // view = what the header picker shows ('all' or a chain key). chain = a real chain, used by pages that need one.
   var view = store.get('dex-chain', 'all');
   if (view !== 'all' && ENABLED.indexOf(view) < 0) view = 'all';
@@ -97,7 +99,14 @@
     });
   }
   var config = null;
-  function getConfig() { return config ? Promise.resolve(config) : api('config').then(function (c) { config = c; return c; }); }
+  function getConfig() { return config ? Promise.resolve(config) : api('config').then(function (c) { config = c; fillPrices(); return c; }); }
+  // Prices are set in the admin console. Text shows the usual price first and is corrected as soon as the live ones arrive.
+  function low(l) { return Math.min.apply(null, l.map(function (p) { return p.usd; })); }
+  function priceOf(k) { return config ? '$' + ({ listing: config.listingFeeUsd, profile: config.profileFeeUsd, pro: low(config.plans), trending: low(config.trendingPlans) })[k] : { listing: '$30' }[k] || '$10'; }
+  function price(k) { return '<span data-price="' + k + '">' + priceOf(k) + '</span>'; }
+  var cardsJob;
+  function loadCards() { return window.DEX.cards ? Promise.resolve(window.DEX.cards) : cardsJob || (cardsJob = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '/js/cards.js'; s.onload = function () { ok(window.DEX.cards); }; s.onerror = function () { cardsJob = null; no(new Error('Could not load the card maker')); }; document.head.appendChild(s); })); }
+  function fillPrices() { $$('[data-price]').forEach(function (e) { e.textContent = priceOf(e.dataset.price); }); }
 
   // ---------- user ----------
   var user = null, userReady;
@@ -271,7 +280,7 @@
   function limit(k) { if (user && user.isPro && user.limits) return user.limits[k]; return config ? config.freeLimits[k] : 10; }
   function needPro(feature) {
     modal('<div class="pro-modal"><div class="pro-crown"><svg><use href="#i-crown"/></svg></div><h2>' + fmt.esc(feature) + ' is a Pro feature</h2>' +
-      '<p class="muted">Plans start at $10, with more reports, alerts and watchlist room on every step up.</p>' +
+      '<p class="muted">Plans start at ' + price('pro') + ', with more reports, alerts and watchlist room on every step up.</p>' +
       '<div class="row" style="justify-content:center;margin-top:18px"><a class="btn" href="/pro">See Pro plans</a><button class="btn ghost" id="proLater">Not now</button></div></div>');
     $('#proLater').addEventListener('click', closeModal);
   }
@@ -720,7 +729,7 @@
   function socialName(type) { var k = String(type || '').toLowerCase(); return { twitter: 'X', x: 'X', tiktok: 'TikTok', youtube: 'YouTube', github: 'GitHub' }[k] || k.charAt(0).toUpperCase() + k.slice(1); }
   window.DEX = {
     socialName: socialName,
-    $: $, $$: $$, store: store, fmt: fmt, api: api, config: getConfig, uploadLogo: uploadLogo, bindLogoUpload: bindLogoUpload, CHAINS: CHAINS, ENABLED: ENABLED, marks: marks, ads: ads,
+    $: $, $$: $$, store: store, fmt: fmt, api: api, config: getConfig, price: price, loadCards: loadCards, uploadLogo: uploadLogo, bindLogoUpload: bindLogoUpload, CHAINS: CHAINS, ENABLED: ENABLED, marks: marks, ads: ads,
     chain: function () { return chain; }, view: function () { return view; }, setChain: function (c) { chain = c; view = c; store.set('dex-chain', c); store.set('dex-real', c); paintChain(); },
     user: function () { return user; }, ready: ready, isPro: isPro, limit: limit, loadUser: loadUser, setUser: setUser,
     authModal: authModal, requireLogin: requireLogin, needPro: needPro, modal: modal, closeModal: closeModal, toast: toast,

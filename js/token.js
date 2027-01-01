@@ -75,11 +75,11 @@
         '<a class="btn ghost sm" href="/signal-alerts?chain=' + chain + '&address=' + address + '">Create alert</a>' +
         '<a class="btn ghost sm" href="/investigator?q=' + address + '">Full report</a></div>' +
         '<div class="links-row" style="margin-top:12px"><a class="btn ghost sm" href="' + fmt.esc(t.links.explorer) + '" target="_blank" rel="noopener">Explorer <svg><use href="#i-external"/></svg></a>' +
-        '<a class="btn ghost sm" href="' + fmt.esc(t.links.swap) + '" target="_blank" rel="noopener">Trade <svg><use href="#i-external"/></svg></a>' +
+        (t.links.swap ? '<a class="btn ghost sm" href="' + fmt.esc(t.links.swap) + '" target="_blank" rel="noopener">Trade <svg><use href="#i-external"/></svg></a>' : '') +
         (t.links.dexscreener ? '<a class="btn ghost sm" href="' + fmt.esc(t.links.dexscreener) + '" target="_blank" rel="noopener">DexScreener <svg><use href="#i-external"/></svg></a>' : '') + site + socials + '</div></div></div></div>' +
       D.insight.all(t) +
-      (t.listed ? '' : '<div class="card pad row between" style="gap:14px"><div><b>Is this your token?</b><p class="muted small" style="margin:4px 0 0">Get the Dex Eyes listing badge and a spot in the Listed tab for $30.</p></div><a class="btn sm" href="/list-token?chain=' + chain + '&address=' + address + '">List this token</a></div>') +
-      (t.flagship ? '' : '<div class="card pad row between" style="gap:14px"><div><b>Is this your project?</b><p class="muted small" style="margin:4px 0 0">Add your banner, logo, links and description to this page for a one-time $10.</p></div><a class="btn sm" href="/claim?chain=' + chain + '&address=' + encodeURIComponent(address) + '">Update this token</a></div>') +
+      (t.listed ? '' : '<div class="card pad row between" style="gap:14px"><div><b>Is this your token?</b><p class="muted small" style="margin:4px 0 0">Get the Dex Eyes listing badge and a spot in the Listed tab for ' + D.price('listing') + '.</p></div><a class="btn sm" href="/list-token?chain=' + chain + '&address=' + address + '">List this token</a></div>') +
+      (t.flagship ? '' : '<div class="card pad row between" style="gap:14px"><div><b>Is this your project?</b><p class="muted small" style="margin:4px 0 0">Add your banner, logo, links and description to this page for a one-time ' + D.price('profile') + '.</p></div><a class="btn sm" href="/claim?chain=' + chain + '&address=' + encodeURIComponent(address) + '">Update this token</a></div>') +
       '<p class="disclaimer">Market data from public DEX feeds, security checks from GoPlus. Automated, not financial advice.</p></div>';
 
     var wl = $('#tkWatch');

@@ -9,7 +9,7 @@
   var body = $('#tokenBody'), box = $('#stateBox');
   D.bindStars(body);
 
-  function paintTabs() { D.$$('#heroTabs .tab').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === tab); }); var th = $('#thTx'), v = tab === 'votes'; th.textContent = v ? 'Votes (24h)' : 'Txns (24h)'; th.dataset.sort = v ? 'votes24h' : 'txns24h'; }
+  function paintTabs() { $('#shareTrend').hidden = tab !== 'trending'; D.$$('#heroTabs .tab').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === tab); }); var th = $('#thTx'), v = tab === 'votes'; th.textContent = v ? 'Votes (24h)' : 'Txns (24h)'; th.dataset.sort = v ? 'votes24h' : 'txns24h'; }
   function riskScore(r) { return r.risk && r.risk.score != null ? r.risk.score : -1; }
 
   function filtered() {
@@ -48,7 +48,7 @@
     body.innerHTML = html.join('');
     if (!list.length && loaded) {
       box.innerHTML = '<div class="state-box"><h3>' + (rows.length ? 'No tokens match your filters' : 'Nothing to show here yet') + '</h3><p>' +
-        (rows.length ? 'Try loosening a filter.' : tab === 'votes' ? 'No votes on this chain yet. Open any token and press Vote to put it here.' : (tab === 'listed' || tab === 'trending' || tab === 'gainers') ? 'No listed tokens on this chain yet. Open Trending to see what is moving, or be the first to list one.' : 'No data was returned for this chain right now.') + '</p>' +
+        (rows.length ? 'Try loosening a filter.' : D.view() === 'assetchain' ? 'Asset Chain has no public price feed yet, so only tokens listed on Dex Eyes show here.' : tab === 'votes' ? 'No votes on this chain yet. Open any token and press Vote to put it here.' : (tab === 'listed' || tab === 'trending' || tab === 'gainers') ? 'No listed tokens on this chain yet. Open Trending to see what is moving, or be the first to list one.' : 'No data was returned for this chain right now.') + '</p>' +
         ((tab === 'listed' || tab === 'trending' || tab === 'gainers') && !rows.length ? '<a class="btn" href="/list-token">List your token</a>' : '') + '</div>';
     } else box.innerHTML = '';
     $('#showing').textContent = loaded ? 'Showing ' + list.length + ' of ' + rows.length + ' tokens on ' + (D.view() === 'all' ? 'all chains' : D.CHAINS[D.chain()].name) : '';
@@ -95,11 +95,27 @@
     D.api('tokens?chain=' + chain + '&tab=new').then(function (r) { $('#pairsList').innerHTML = r.rows.slice(0, 5).map(function (x, i) { return miniRow(x, i, 'new'); }).join('') || '<li class="muted">No data</li>'; }).catch(function () { $('#pairsList').innerHTML = '<li class="muted">Unavailable</li>'; });
   }
   function pct(el, v) { el.textContent = fmt.pct(v); el.className = v >= 0 ? 'up' : 'down'; }
+  // Altcoin Index and Fear & Greed. Each one stays hidden while its source has no current number.
+  function gauges(s) {
+    var a = s.altcoin, f = s.fearGreed;
+    $('#idxAlt').hidden = !a; $('#idxFg').hidden = !f;
+    if (a) { $('#altV').textContent = a.value; $('#altDot').style.left = a.value + '%'; }
+    if (f) { var r = Math.PI * (1 - f.value / 100); $('#fgV').textContent = f.value; $('#fgN').textContent = f.name; $('#fgDot').setAttribute('cx', 50 + 42 * Math.cos(r)); $('#fgDot').setAttribute('cy', 50 - 42 * Math.sin(r)); }
+  }
+  // The trending list as one picture to share or download.
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-share-trending]'); if (!b || b.disabled) return; b.disabled = true;
+    Promise.all([D.loadCards(), D.api('tokens?chain=' + D.view() + '&tab=trending')]).then(function (r) {
+      if (!r[1].rows.length) throw new Error('Nothing is trending here right now');
+      return r[0].dialog('trending', { rows: r[1].rows.slice(0, 10), chain: D.view() });
+    }).catch(function (x) { D.toast(x.message); }).then(function () { b.disabled = false; });
+  });
   function loadMarket() {
     D.api('market').then(function (m) {
       $('#stBnb').textContent = fmt.price(m.bnb.usd); pct($('#stBnbC'), m.bnb.change24h);
       $('#stEth').textContent = fmt.price(m.eth.usd); pct($('#stEthC'), m.eth.change24h);
       $('#stBtc').textContent = fmt.price(m.btc.usd); pct($('#stBtcC'), m.btc.change24h);
+      gauges(m.sentiment || {});
     }).catch(function () { $('#stBnb').textContent = 'n/a'; });
     // BNB / WBNB-USDT pool chart via the same chart endpoint
     D.api('chart?chain=bsc&pool=0x58F876857a02D6762E0101bb5C46A8c1ED44Dc16&tf=24H').then(function (c) {

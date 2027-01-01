@@ -15,13 +15,16 @@ scripts: js/screener.js
             <div><small>ETH</small><b id="stEth">—</b><span id="stEthC">&nbsp;</span></div>
             <div><small>BTC</small><b id="stBtc">—</b><span id="stBtcC">&nbsp;</span></div>
           </div>
-          <div class="chart" id="chart"></div>
-          <div class="update-note" id="chartNote">BNB price, last 24 hours</div>
+          <div class="mk-low">
+            <div class="mk-chart"><div class="chart" id="chart"></div><div class="update-note" id="chartNote">BNB price, last 24 hours</div></div>
+            <a class="idx" id="idxAlt" href="https://coinmarketcap.com/charts/altcoin-season-index/" target="_blank" rel="noopener" title="Source: CoinMarketCap" hidden><small>Altcoin Index</small><b><span id="altV"></span><i>/100</i></b><span class="idx-bar"><u id="altDot"></u></span><em><span>Bitcoin</span><span>Altcoin</span></em></a>
+            <a class="idx" id="idxFg" href="https://coinmarketcap.com/charts/fear-and-greed-index/" target="_blank" rel="noopener" title="Source: CoinMarketCap" hidden><small>Fear &amp; Greed</small><span class="fg-g"><svg viewBox="0 0 100 54" aria-hidden="true"><path d="M8 50A42 42 0 0 1 21.3 19.5" stroke="#ea3943"/><path d="M25.3 16A42 42 0 0 1 47 8.1" stroke="#ea8c00"/><path d="M53 8.1A42 42 0 0 1 74.7 16" stroke="#e0b400"/><path d="M78.7 19.5A42 42 0 0 1 92 50" stroke="#16a34a"/><circle id="fgDot" r="6" cx="8" cy="50"/></svg><b id="fgV"></b></span><em id="fgN"></em></a>
+          </div>
         </div>
       </section>
 
       <section class="tri">
-        <div class="card list-card"><h2><svg><use href="#i-flame"/></svg>Trending<a href="/?tab=trending" data-go="trending">View all</a></h2><ol class="mini-list" id="trendList"><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li></ol></div>
+        <div class="card list-card"><h2><svg><use href="#i-flame"/></svg>Trending<button type="button" class="share-tr" data-share-trending aria-label="Share the trending list as an image"><svg><use href="#i-share"/></svg>Share</button><a href="/?tab=trending" data-go="trending">View all</a></h2><ol class="mini-list" id="trendList"><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li></ol></div>
         <div class="card list-card"><h2><svg><use href="#i-trend-up"/></svg>Top gainers<a href="/?tab=gainers" data-go="gainers">View all</a></h2><ol class="mini-list" id="gainersList"><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li></ol></div>
         <div class="card list-card"><h2><svg><use href="#i-sparkles"/></svg>New pairs<a href="/?tab=new" data-go="new">View all</a></h2><ol class="mini-list" id="pairsList"><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li><li class="sk"><span class="skel"></span></li></ol></div>
       </section>
@@ -74,7 +77,7 @@ scripts: js/screener.js
           </table>
           <div id="stateBox"></div>
         </div>
-        <div class="pager"><div class="update-note" id="updNote">Listed tokens are checked by Dex Eyes. The rest is live public DEX data. Not financial advice.</div><div class="showing" id="showing"></div></div>
+        <div class="pager"><div class="update-note" id="updNote">Listed tokens are checked by Dex Eyes. The rest is live public DEX data. Not financial advice.</div><button type="button" class="btn sm" id="shareTrend" data-share-trending hidden><svg><use href="#i-share"/></svg>Share trending image</button><div class="showing" id="showing"></div></div>
       </section>
 
       <section class="card pad" id="comingSoon" hidden>
@@ -83,9 +86,9 @@ scripts: js/screener.js
       </section>
 
       <section class="features">
-        <div class="feature"><span class="f-ic"><svg><use href="#i-db"/></svg></span><div><b>Real-Time Data</b><small>Live DEX prices on 26 chains</small></div></div>
+        <div class="feature"><span class="f-ic"><svg><use href="#i-db"/></svg></span><div><b>Real-Time Data</b><small>Live DEX prices on 27 chains</small></div></div>
         <div class="feature"><span class="f-ic"><svg><use href="#i-brain"/></svg></span><div><b>Safety Reports</b><small>Clear explanations, not just numbers</small></div></div>
         <div class="feature"><span class="f-ic"><svg><use href="#i-shield"/></svg></span><div><b>Contract Risk Checks</b><small>Honeypot, tax, owner and LP lock</small></div></div>
-        <div class="feature"><span class="f-ic"><svg><use href="#i-tag"/></svg></span><div><b>List Your Token</b><small>Get verified for $30</small></div></div>
+        <div class="feature"><span class="f-ic"><svg><use href="#i-tag"/></svg></span><div><b>List Your Token</b><small>Get verified for <span data-price="listing">$30</span></small></div></div>
       </section>
     </main>

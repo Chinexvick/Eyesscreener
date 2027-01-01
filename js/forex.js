@@ -64,7 +64,7 @@
   function gate(u) {
     var g = $('#fxGate');
     if ((u && u.isPro) || freeNow) { g.innerHTML = ''; return true; }
-    g.innerHTML = '<div class="card pad" style="margin-top:14px"><div class="empty-state"><div class="big"><svg><use href="#i-crown"/></svg></div><h3>Pair analysis is a Pro feature</h3><p>' + (u ? 'Upgrade from $10 to unlock trend, levels, pivots and bias for every pair.' : 'Sign in or create an account, then upgrade from $10.') + '</p>' +
+    g.innerHTML = '<div class="card pad" style="margin-top:14px"><div class="empty-state"><div class="big"><svg><use href="#i-crown"/></svg></div><h3>Pair analysis is a Pro feature</h3><p>' + (u ? 'Upgrade from ' + D.price('pro') + ' to unlock trend, levels, pivots and bias for every pair.' : 'Sign in or create an account, then upgrade from $10.') + '</p>' +
       '<div class="row" style="justify-content:center;margin-top:6px">' + (u ? '' : '<button class="btn ghost" id="fxSign">Sign in</button>') + '<a class="btn" href="/pro">See Pro plans</a></div></div></div>';
     var s = $('#fxSign'); if (s) s.addEventListener('click', function () { D.authModal('login'); });
     return false;

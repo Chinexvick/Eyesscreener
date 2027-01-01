@@ -10,7 +10,7 @@
       var g = $('#stGate'), app = $('#stApp');
       if ((u && u.isPro) || freeNow) { g.innerHTML = ''; app.hidden = false; init(); return; }
       app.hidden = true;
-      g.innerHTML = '<div class="card pad"><div class="empty-state"><div class="big"><svg><use href="#i-crown"/></svg></div><h3>Stock analysis is a Pro feature</h3><p>' + (u ? 'Upgrade from $10 to unlock stock analysis and the Stock Radar.' : 'Create a free account, then upgrade from $10 to unlock stock analysis.') + '</p>' +
+      g.innerHTML = '<div class="card pad"><div class="empty-state"><div class="big"><svg><use href="#i-crown"/></svg></div><h3>Stock analysis is a Pro feature</h3><p>' + (u ? 'Upgrade from ' + D.price('pro') + ' to unlock stock analysis and the Stock Radar.' : 'Create a free account, then upgrade from $10 to unlock stock analysis.') + '</p>' +
         '<div class="row" style="justify-content:center;margin-top:6px">' + (u ? '' : '<button class="btn ghost" id="stSign">Sign in</button>') + '<a class="btn" href="/pro">See Pro plans</a></div></div></div>';
       var s = $('#stSign'); if (s) s.addEventListener('click', function () { D.authModal('login'); });
     });

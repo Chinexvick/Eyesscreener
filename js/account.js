@@ -8,10 +8,10 @@
   function render(u, orders) {
     var open = orders.filter(function (o) { return o.status === 'awaiting_payment' || o.status === 'verifying' || o.status === 'failed'; });
     body.innerHTML = '<div class="grid g3 stats3">' +
-      '<div class="card stat"><small>Plan</small><b>' + (u.isPro ? 'Pro' : 'Free') + '</b><span class="delta ' + (u.isPro ? 'up' : 'muted') + '">' + (u.isPro ? 'Active until ' + fmt.date(u.proUntil) : 'Upgrade from $10') + '</span></div>' +
+      '<div class="card stat"><small>Plan</small><b>' + (u.isPro ? 'Pro' : 'Free') + '</b><span class="delta ' + (u.isPro ? 'up' : 'muted') + '">' + (u.isPro ? 'Active until ' + fmt.date(u.proUntil) : 'Upgrade from ' + D.price('pro')) + '</span></div>' +
       '<div class="card stat"><small>Account</small><b style="font-size:17px;overflow-wrap:anywhere">' + fmt.esc(u.name) + '</b><span class="delta muted">' + fmt.esc(u.email) + '</span></div>' +
       '<div class="card stat"><small>Member since</small><b style="font-size:17px">' + fmt.date(u.createdAt) + '</b><span class="delta muted">&nbsp;</span></div></div>' +
-      (u.isPro ? '' : '<div class="card pad row between" style="gap:14px"><div><b>Go Pro</b><p class="muted small" style="margin:4px 0 0">Stocks, unlimited reports and alerts, from $10.</p></div><a class="btn sm" href="/pro">See plans</a></div>') +
+      (u.isPro ? '' : '<div class="card pad row between" style="gap:14px"><div><b>Go Pro</b><p class="muted small" style="margin:4px 0 0">Stocks, unlimited reports and alerts, from ' + D.price('pro') + '.</p></div><a class="btn sm" href="/pro">See plans</a></div>') +
       '<div class="card pad"><h2 class="card-title"><svg><use href="#i-wallet2"/></svg>Payments</h2>' +
       (orders.length ? orders.map(function (o) {
         var s = STATUS[o.status] || [o.status, 'warn'];

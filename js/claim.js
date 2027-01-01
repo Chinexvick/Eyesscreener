@@ -8,7 +8,6 @@
   function find(ch, a) { return claims.filter(function (c) { return same(c, ch, a); })[0]; }
 
   D.config().then(function (c) {
-    D.$$('[data-fee]').forEach(function (e) { e.textContent = '$' + c.profileFeeUsd; });
     $('#cChain').innerHTML = c.chains.map(function (x) { return '<option value="' + x.key + '">' + fmt.esc(x.name) + '</option>'; }).join('');
     $('#cChain').value = qs.get('chain') || D.chain(); if (!$('#cChain').value) $('#cChain').selectedIndex = 0;
     if (qs.get('address')) $('#cAddr').value = qs.get('address');

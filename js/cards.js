@@ -131,6 +131,40 @@
       return save(b.cv, 'dexeyes-' + slug(t) + '-listing.png', opt);
     });
   }
+  // ---- Trending top 10 ----
+  function trending(v, opt) {
+    var rows = v.rows, sym = function (t) { return '$' + String(t.symbol || '').replace(/^\$/, '').toUpperCase(); };
+    return Promise.all([Promise.all(rows.map(logoImage)), brandLogo()]).then(function (r) {
+      var b = base(), c = b.c;
+      if (r[1]) c.drawImage(r[1], 46, 36, 186, 62);
+      c.font = '800 30px ' + FONT; var pw = c.measureText('TRENDING').width + 56;
+      c.fillStyle = GREEN; rr(c, W - 50 - pw, 40, pw, 54, 27); c.fill(); c.fillStyle = '#07100a'; c.textAlign = 'center'; c.fillText('TRENDING', W - 50 - pw / 2, 78);
+      var where = v.chain && v.chain !== 'all' && D.CHAINS[v.chain] ? ' on ' + D.CHAINS[v.chain].name : '';
+      c.fillStyle = '#f1f5f2'; c.font = '700 24px ' + FONT; c.fillText('Top ' + rows.length + ' tokens' + where, W / 2, 76);
+      function cell(t, i, cx, cy, s) {
+        badge(c, r[0][i], t, cx - s / 2, cy - s / 2, s);
+        var big = s > 120, n = big ? 21 : 16, nx = cx - s * .36, ny = cy - s * .36;
+        c.fillStyle = i ? '#f1f5f2' : GOLD; c.beginPath(); c.arc(nx, ny, n, 0, Math.PI * 2); c.fill(); c.strokeStyle = '#0c1a10'; c.lineWidth = 4; c.stroke();
+        c.textAlign = 'center'; c.fillStyle = '#07100a'; c.font = '800 ' + (big ? 22 : 17) + 'px ' + FONT; c.fillText(String(i + 1), nx, ny + (big ? 8 : 6));
+        var size = big ? 27 : 20, name = sym(t); c.font = '800 ' + size + 'px ' + FONT; while (c.measureText(name).width > (big ? 250 : 144) && size > 12) { size--; c.font = '800 ' + size + 'px ' + FONT; }
+        var y = cy + s / 2 + (big ? 36 : 28); c.fillStyle = '#f1f5f2'; c.fillText(name, cx, y);
+        // $EYES is pinned first by choice and boosted tokens paid for their place, so the picture says so, like the site does.
+        var tag = t.flagship ? 'Pinned' : t.boosted ? 'Ad' : '', ch = t.change24h == null ? '' : pct(t.change24h);
+        c.fillStyle = t.change24h == null ? '#93a398' : t.change24h >= 0 ? GREEN : RED; c.font = '700 ' + (big ? 21 : 17) + 'px ' + FONT; c.fillText(ch, cx, y + (big ? 29 : 24));
+        if (tag) { c.fillStyle = GOLD; c.font = '700 ' + (big ? 15 : 13) + 'px ' + FONT; c.fillText(tag, cx, y + (big ? 50 : 42)); }
+      }
+      // First place in the middle, second left, third right, the rest in a row below.
+      [[600, 200, 168], [290, 212, 138], [910, 212, 138]].forEach(function (p, i) { if (rows[i]) cell(rows[i], i, p[0], p[1], p[2]); });
+      var rest = rows.slice(3), step = 156, x0 = W / 2 - (rest.length - 1) * step / 2;
+      rest.forEach(function (t, i) { cell(t, i + 3, x0 + i * step, 448, 96); });
+      c.textAlign = 'left'; c.fillStyle = '#93a398'; c.font = '500 16px ' + FONT; c.fillText(new Date().toUTCString().slice(0, 22) + ' UTC · 24h change · Not financial advice', 50, 634);
+      c.textAlign = 'right'; c.fillStyle = GOLD; c.font = '700 20px ' + FONT; c.fillText(HOST, W - 50, 634); c.textAlign = 'left';
+      return save(b.cv, 'dexeyes-trending.png', opt);
+    });
+  }
+  function trendingText(v) {
+    return 'Trending on Dex Eyes right now\n\n' + v.rows.map(function (t, i) { return (i + 1) + '. $' + String(t.symbol || '').replace(/^\$/, '').toUpperCase() + (t.change24h == null ? '' : ' ' + pct(t.change24h)) + (t.flagship ? ' (pinned)' : t.boosted ? ' (ad)' : ''); }).join('\n');
+  }
   // Ready-to-post text to go with the image.
   function caption(t) {
     var m = t.market || {}, chain = (D.CHAINS[t.chain] || {}).name || t.chain, sym = '$' + (t.symbol || '').toUpperCase();
@@ -154,16 +188,16 @@
   }
   // The share window: shows the finished image, sends it straight to an app on phones, and links to each social site.
   function dialog(kind, t, candles) {
-    var make = kind === 'listing' ? listing(t, { blob: true }) : pnl(t, candles, { blob: true });
+    var tr = kind === 'trending', make = tr ? trending(t, { blob: true }) : kind === 'listing' ? listing(t, { blob: true }) : pnl(t, candles, { blob: true });
     return make.then(function (out) {
       var esc = function (v) { return String(v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
-      var url = URL.createObjectURL(out.blob), file = new File([out.blob], out.name, { type: 'image/png' }), page = link(t.chain, t.address);
-      var full = kind === 'listing' ? caption(t) : priceText(t) + '\n' + page, text = kind === 'listing' ? '$' + String(t.symbol || '').replace(/^\$/, '').toUpperCase() + ' is now listed on Dex Eyes. See the safety report and vote.' : priceText(t);
+      var url = URL.createObjectURL(out.blob), file = new File([out.blob], out.name, { type: 'image/png' }), page = tr ? ORIGIN + '/?tab=trending' : link(t.chain, t.address);
+      var full = tr ? trendingText(t) + '\n\n' + page : kind === 'listing' ? caption(t) : priceText(t) + '\n' + page, text = tr ? trendingText(t) : kind === 'listing' ? '$' + String(t.symbol || '').replace(/^\$/, '').toUpperCase() + ' is now listed on Dex Eyes. See the safety report and vote.' : priceText(t);
       var can = false; try { can = Boolean(navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { /* not supported */ }
       var canCopy = Boolean(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write), u = encodeURIComponent(page), x = encodeURIComponent(text);
       var sites = [['X', 'https://x.com/intent/post?text=' + x + '&url=' + u], ['Telegram', 'https://t.me/share/url?url=' + u + '&text=' + x], ['WhatsApp', 'https://wa.me/?text=' + encodeURIComponent(text + '\n' + page)], ['Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + u]];
       var w = document.createElement('div'); w.className = 'sh-wrap'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Share');
-      w.innerHTML = '<div class="sh-card"><button class="sh-x" type="button" aria-label="Close"><svg><use href="#i-x"/></svg></button><h2>' + (kind === 'listing' ? 'Share listing card' : 'Share price card') + '</h2><img class="sh-img" alt="Card image" src="' + url + '" />' +
+      w.innerHTML = '<div class="sh-card"><button class="sh-x" type="button" aria-label="Close"><svg><use href="#i-x"/></svg></button><h2>' + (tr ? 'Share trending image' : kind === 'listing' ? 'Share listing card' : 'Share price card') + '</h2><img class="sh-img" alt="Card image" src="' + url + '" />' +
         (can ? '<button class="btn sh-main" type="button" data-s="send">Share image to an app</button>' : '') +
         '<div class="sh-sites">' + sites.map(function (s) { return '<a class="btn' + (can ? ' ghost' : '') + '" target="_blank" rel="noopener" href="' + esc(s[1]) + '">' + s[0] + '</a>'; }).join('') + '</div>' +
         '<div class="sh-more"><button class="btn ghost" type="button" data-s="dl">Download</button>' + (canCopy ? '<button class="btn ghost" type="button" data-s="img">Copy image</button>' : '') + '<button class="btn ghost" type="button" data-s="text">Copy text</button></div>' +
@@ -197,5 +231,5 @@
       });
     }).catch(function () { box.innerHTML = '<p class="muted small" style="margin:0">We could not build the image just now. Open your token page and use <b>Listing card</b>.</p>'; });
   }
-  D.cards = { pnl: pnl, listing: listing, caption: caption, share: share, panel: panel, link: link, dialog: dialog };
+  D.cards = { pnl: pnl, trending: trending, listing: listing, caption: caption, share: share, panel: panel, link: link, dialog: dialog };
 })();

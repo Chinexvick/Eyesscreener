@@ -35,7 +35,7 @@ test('ads can be switched off, and $EYES is always in the rotation', async () =>
 });
 
 test('addresses are recognised on every kind of chain', () => {
-  assert.equal(ENABLED_CHAINS.length, 26);
+  assert.equal(ENABLED_CHAINS.length, 28);
   for (const c of ENABLED_CHAINS) assert.ok(CHAINS[c], c);
   for (const a of ['0xcBb6aFd32A53485681104f97CF52D2B0D28eF92f', 'TNUC9Qb1rRpS5CbWLmNMxXBjyFoydXjWFR', '0x2::sui::SUI', 'So11111111111111111111111111111111111111112']) assert.ok(isAddress(a), a);
   assert.ok(!isAddress('0x123')); assert.ok(!isAddress('<script>'));

@@ -415,3 +415,30 @@ img.see-through { object-fit: contain; box-sizing: border-box; }
 .sh-link { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 4px 4px 4px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card-2); font-size: 13px; } .sh-link span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sh-link .btn { width: auto; padding: 0 14px; }
 .sh-hint { margin: 12px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
 @media (max-width: 480px) { .sh-sites { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sh-card { padding: 16px; } .sh-more .btn { font-size: 13px; } }
+
+/* ---------- market strip: chart with the two indexes beside it ---------- */
+.mk-low { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: stretch; margin-top: 10px; }
+.mk-chart { display: flex; flex-direction: column; min-width: 0; } .mk .mk-chart .chart { margin: 0; min-height: 56px; }
+.idx { width: 128px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; color: var(--text); display: flex; flex-direction: column; justify-content: space-between; gap: 5px; }
+.idx[hidden] { display: none; } .idx:hover { border-color: var(--brand); }
+.idx small { font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.idx > b { font-size: 19px; line-height: 1.1; } .idx b i { font-style: normal; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.idx em { font-style: normal; font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; } #fgN { justify-content: center; font-weight: 600; white-space: nowrap; }
+.idx-bar { position: relative; height: 6px; border-radius: 6px; background: linear-gradient(90deg, #f7931a, #f7d9b0 50%, #4a7dff); }
+.idx-bar u { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--text); border: 2px solid var(--card); }
+.fg-g { position: relative; display: block; width: 84px; margin: 0 auto; } .fg-g svg { display: block; width: 100%; height: auto; overflow: visible; }
+.fg-g path { fill: none; stroke-width: 7; stroke-linecap: round; } .fg-g circle { fill: var(--text); stroke: var(--card); stroke-width: 3; }
+.fg-g b { position: absolute; left: 0; right: 0; bottom: -2px; text-align: center; font-size: 18px; line-height: 1; }
+.share-tr { margin-block: -6px; display: inline-flex; align-items: center; gap: 5px; margin-left: auto; padding: 5px 8px; border: 0; background: none; color: var(--brand); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.share-tr svg { width: 15px; height: 15px; } .share-tr + a { margin-left: 0 !important; }
+#shareTrend[hidden] { display: none; } #shareTrend svg { width: 16px; height: 16px; }
+/* ---------- follow links ---------- */
+.socials { display: flex; gap: 8px; }
+.socials a { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; padding: 0 14px; border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 13.5px; font-weight: 600; }
+.socials a:hover { border-color: var(--brand); } .socials svg { width: 16px; height: 16px; flex: none; }
+.sidebar .socials { margin-top: 16px; }
+.follow { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+@media (max-width: 760px) {
+  .mk-low { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mk-chart { order: 3; grid-column: 1 / -1; } .idx { width: auto; }
+  .follow .socials { flex: 1 1 100%; } .pager { flex-wrap: wrap; gap: 10px; }
+}
