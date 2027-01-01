@@ -420,7 +420,7 @@ img.see-through { object-fit: contain; box-sizing: border-box; }
 .mk-low { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: stretch; margin-top: 10px; }
 .mk-chart { display: flex; flex-direction: column; min-width: 0; } .mk .mk-chart .chart { margin: 0; min-height: 56px; }
 .idx { width: 128px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; color: var(--text); display: flex; flex-direction: column; justify-content: space-between; gap: 5px; }
-.idx[hidden] { display: none; } .idx:hover { border-color: var(--brand); }
+.idx[hidden] { display: none; }
 .idx small { font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .idx > b { font-size: 19px; line-height: 1.1; } .idx b i { font-style: normal; font-size: 12.5px; font-weight: 600; color: var(--muted); }
 .idx em { font-style: normal; font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; } #fgN { justify-content: center; font-weight: 600; white-space: nowrap; }

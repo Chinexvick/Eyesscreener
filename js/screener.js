@@ -98,7 +98,7 @@
   // Altcoin Index and Fear & Greed. Each one stays hidden while its source has no current number.
   function gauges(s) {
     var a = s.altcoin, f = s.fearGreed;
-    $('#idxAlt').hidden = !a; $('#idxFg').hidden = !f;
+    $('#idxAlt').hidden = !a; $('#idxFg').hidden = !f; $('#idxSrc').hidden = !a && !f;
     if (a) { $('#altV').textContent = a.value; $('#altDot').style.left = a.value + '%'; }
     if (f) { var r = Math.PI * (1 - f.value / 100); $('#fgV').textContent = f.value; $('#fgN').textContent = f.name; $('#fgDot').setAttribute('cx', 50 + 42 * Math.cos(r)); $('#fgDot').setAttribute('cy', 50 - 42 * Math.sin(r)); }
   }
