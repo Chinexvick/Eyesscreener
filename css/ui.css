@@ -64,7 +64,6 @@ svg { stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter; }
 .chain-select { border-radius: 10px; box-shadow: none; width: 158px; height: 42px; }
 .chain-select select { min-width: 0; width: 100%; text-overflow: ellipsis; color: var(--text); background: transparent; }
 .chain-select option { background: var(--card); color: var(--text); }
-.chain-dot { box-shadow: none; }
 .icon-btn { color: var(--brand); }
 .acct-btn { border-radius: 10px; }
 .acct-btn svg, .acct-menu svg { color: var(--brand); }
@@ -335,7 +334,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); width:
   .toast { bottom: calc(80px + env(safe-area-inset-bottom)); width: max-content; }
 }
 @media (min-width: 761px) { .icon-btn.search-btn { display: none; } }
-@media (max-width: 350px) { .chain-select { width: 98px; } .chain-select .chain-dot { display: none; } .brand-logo { height: 28px; } }
+@media (max-width: 350px) { .chain-select { width: 98px; } .brand-logo { height: 28px; } }
 
 /* Long token names may never push a table wider than its card. */
 .mini-table { table-layout: fixed; } .mini-table td:nth-child(2) { width: 104px; } .mini-table td:nth-child(3) { width: 82px; }

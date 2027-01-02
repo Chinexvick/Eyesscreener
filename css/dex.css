@@ -15,7 +15,6 @@
 .sidebar-head { display: none; }
 .topbar { gap: 18px; }
 .chain-select { width: 150px; cursor: pointer; }
-.chain-dot { width: 10px; height: 10px; border-radius: 50%; background: #f3ba2f; flex: none; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 12%, transparent); }
 .btn-list { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border-radius: 12px; background: var(--gold); color: #2a1f00; font-weight: 700; font-size: 13px; white-space: nowrap; }
 .btn-list svg { width: 16px; height: 16px; }
 .acct-wrap { position: relative; }

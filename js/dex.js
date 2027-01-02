@@ -532,9 +532,8 @@
     document.dispatchEvent(new CustomEvent('dex:theme', { detail: t }));
   }
   function paintChain() {
-    var sel = $('#chainSelect'), dot = $('#chainDot');
+    var sel = $('#chainSelect');
     if (sel) sel.value = view;
-    if (dot) dot.style.background = view === 'all' ? '#0b7d37' : CHAINS[chain].color;
   }
   function setNav(open) { document.body.classList.toggle('nav-open', open); }
 
